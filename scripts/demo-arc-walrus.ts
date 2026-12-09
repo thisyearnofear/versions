@@ -11,6 +11,7 @@ import { createListingsService } from '../src/services/listings';
 import { createChannelsService } from '../src/services/channels';
 import { createSettlementService } from '../src/services/settlement';
 import { createSlotsService } from '../src/services/slots';
+import { createUsageService } from '../src/services/usage';
 
 const supplierWallet = process.env.ARC_WALRUS_SUPPLIER_WALLET || '0x' + 'c'.repeat(40);
 const fallbackDemoWallet = '0x' + 'e'.repeat(40);
@@ -53,6 +54,7 @@ async function main() {
   });
   const settlement = createSettlementService({ arc: arc as never, platformWallet });
   const slots = createSlotsService({ settlement, arc: arc as never, platformWallet, morse });
+  const usage = createUsageService(slots);
 
   await ensureUser(supplierWallet, 'Demo Supplier');
   await ensureUser(platformWallet, 'Demo Platform Treasury');
@@ -128,9 +130,18 @@ async function main() {
   const activationPublish = await morse.publishPending({ limit: 20, includeFailed: true });
   console.log(`activation artifact publish: ${activationPublish.published} published, ${activationPublish.failed} failed, mock=${morse.mock}`);
 
-  const accrued = await slots.accrue({ slotId, impressions: 50, clicks: 2 });
-  if (!accrued.ok) throw new Error(`slot accrual failed: ${accrued.code} ${accrued.message}`);
-  console.log(`slot delivery accrued: 50 impressions, 2 clicks, delta=${accrued.delta_usdc}`);
+  const delivery = await usage.log({
+    listingId,
+    channelId,
+    slotId,
+    reporterWallet: buyerWallet,
+    externalContentId: `arc-walrus-demo-${slotId}`,
+    impressions: 50,
+    clicks: 2,
+    reportedBy: 'channel',
+  });
+  if (!delivery.ok) throw new Error(`usage delivery failed: ${delivery.code} ${delivery.message}`);
+  console.log(`slot delivery logged: 50 impressions, 2 clicks, spend=${delivery.usage.spend_usdc}, usage=${delivery.usage.id}`);
 
   const completion = await slots.complete(slotId, buyerWallet);
   if (!completion.ok) throw new Error(`slot completion failed: ${completion.code} ${completion.message}`);
