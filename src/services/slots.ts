@@ -304,7 +304,7 @@ export function createSlotsService({
   settlement: Pick<SettlementService, 'insertSlotLegsAtomic' | 'settleSlotLegsAsync' | 'getLegsForSlot'>;
   arc?: ArcAdapter | null;
   platformWallet?: string | null;
-  morse?: Pick<MorseService, 'enqueueSlotReceipt' | 'publishPending'>;
+  morse?: Pick<MorseService, 'enqueueSlotReceipt' | 'enqueueSlotReceiptRevision' | 'publishPending'>;
 }): SlotsService {
   async function loadSlot(slotId: string): Promise<SlotWithListing | null> {
     const [row] = await db
@@ -338,10 +338,14 @@ export function createSlotsService({
     return { hash: r.hash || null, mock: !!r.mock };
   }
 
-  async function queueReceipt(slotId: string): Promise<void> {
+  async function queueReceipt(slotId: string, opts: { revision?: boolean } = {}): Promise<void> {
     if (!morse) return;
     try {
-      await morse.enqueueSlotReceipt(slotId);
+      if (opts.revision) {
+        await morse.enqueueSlotReceiptRevision(slotId);
+      } else {
+        await morse.enqueueSlotReceipt(slotId);
+      }
       void morse.publishPending().catch((err) => {
         log.warn('morse slot receipt publish failed', { slot_id: slotId, err: err instanceof Error ? err.message : String(err) });
       });
@@ -987,6 +991,9 @@ export function createSlotsService({
             settlementLeaseId: null,
             settledAt: now,
             paymentMock: slot.paymentMock || refund.mock,
+            completionRefundTxHash: refundMicro > 0n ? refund.hash : null,
+            completionRefundUsdc: refundMicro > 0n ? fromMicroUsdc(refundMicro) : null,
+            completionRefundMock: refundMicro > 0n ? refund.mock : false,
             updatedAt: now,
           })
           .where(and(eq(slotsTable.id, slotId), eq(slotsTable.settlementLeaseId, leaseId)))
@@ -1035,6 +1042,7 @@ export function createSlotsService({
           });
         }
 
+        await queueReceipt(record.id, { revision: true });
         return {
           ok: true,
           slot: record,

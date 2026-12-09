@@ -53,6 +53,7 @@ export interface MorseService {
   network: string;
   enqueueListingSnapshot(listingId: string): Promise<MorseEntryRecord>;
   enqueueSlotReceipt(slotId: string): Promise<MorseEntryRecord>;
+  enqueueSlotReceiptRevision(slotId: string): Promise<MorseEntryRecord>;
   enqueueExistingArtifacts(): Promise<{ listings: number; slotReceipts: number }>;
   publishPending(opts?: { limit?: number; includeFailed?: boolean }): Promise<MorsePublishReport>;
   entriesFor(entityType: MorseEntityType, entityId: string): Promise<MorseEntryRecord[]>;
@@ -106,6 +107,8 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
     entityId: string;
     collectionName: string;
     entryName: string;
+    payload?: Record<string, unknown>;
+    refreshExisting?: boolean;
   }): Promise<MorseEntryRecord> {
     const now = new Date();
     await db
@@ -120,12 +123,30 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
         network: adapter.network,
         publicationId: adapter.publicationId,
         mock: adapter.mock,
+        payloadJson: input.payload ?? null,
         createdAt: now,
         updatedAt: now,
       })
       .onConflictDoNothing({
         target: [morseEntriesTable.entityType, morseEntriesTable.entityId, morseEntriesTable.collectionName],
       });
+    if (input.refreshExisting) {
+      await db
+        .update(morseEntriesTable)
+        .set({
+          status: 'pending',
+          payloadJson: input.payload ?? null,
+          error: null,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(morseEntriesTable.entityType, input.entityType),
+            eq(morseEntriesTable.entityId, input.entityId),
+            eq(morseEntriesTable.collectionName, input.collectionName),
+          ),
+        );
+    }
     const [row] = await db
       .select()
       .from(morseEntriesTable)
@@ -201,11 +222,22 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
         ),
       )
       .limit(1);
+    const [existingReceipt] = await db
+      .select()
+      .from(morseEntriesTable)
+      .where(
+        and(
+          eq(morseEntriesTable.entityType, 'slot_receipt'),
+          eq(morseEntriesTable.entityId, slotId),
+          eq(morseEntriesTable.collectionName, 'slot-receipts'),
+        ),
+      )
+      .limit(1);
     const { slot, listing } = row;
     return {
       schema: 'versions.morse.slot-receipt/v1',
       artifact: 'paid-placement-receipt',
-      receipt_type: 'activation',
+      receipt_type: slot.status === 'completed' ? 'completion' : 'activation',
       slot: {
         id: slot.id,
         listing_id: slot.listingId,
@@ -216,6 +248,8 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
         cpm_usdc: slot.cpmUsdc,
         budget_usdc: slot.budgetUsdc,
         spent_usdc: slot.spentUsdc,
+        impressions_delivered: slot.impressionsDelivered,
+        clicks_delivered: slot.clicksDelivered,
         status: slot.status,
       },
       listing: {
@@ -237,10 +271,28 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
             mock: listingArtifact.mock,
           }
         : null,
+      revision_chain: existingReceipt?.entryId
+        ? {
+            entry_id: existingReceipt.entryId,
+            previous_revision_id: existingReceipt.revisionId,
+            previous_blob_id: existingReceipt.blobId,
+            previous_blob_url: existingReceipt.blobUrl,
+            previous_content_sha256: existingReceipt.contentSha256,
+            previous_digest: existingReceipt.digest,
+          }
+        : null,
       arc: {
         payment_tx_hash: slot.paymentTxHash,
         payment_mock: slot.paymentMock,
         charged_usdc: slot.pricingModel === 'flat' ? slot.flatFeeUsdc : slot.budgetUsdc,
+        spent_usdc: slot.spentUsdc,
+        completion_refund: slot.completionRefundUsdc
+          ? {
+              amount_usdc: slot.completionRefundUsdc,
+              tx_hash: slot.completionRefundTxHash,
+              mock: slot.completionRefundMock,
+            }
+          : null,
         split: { supplier: 0.6, channel: 0.3, platform: 0.1 },
         legs: legs.map((leg) => ({
           recipient_role: leg.recipientRole,
@@ -263,6 +315,7 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
   }
 
   async function payloadFor(row: Row): Promise<Uint8Array> {
+    if (row.payloadJson) return canonicalJson(row.payloadJson);
     const payload = row.entityType === 'listing'
       ? await listingPayload(row.entityId)
       : await slotReceiptPayload(row.entityId);
@@ -275,6 +328,7 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
       entityId: listingId,
       collectionName: 'listings',
       entryName: `listing-${listingId}`,
+      payload: await listingPayload(listingId),
     });
   }
 
@@ -284,6 +338,18 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
       entityId: slotId,
       collectionName: 'slot-receipts',
       entryName: `slot-receipt-${slotId}`,
+      payload: await slotReceiptPayload(slotId),
+    });
+  }
+
+  async function enqueueSlotReceiptRevision(slotId: string): Promise<MorseEntryRecord> {
+    return insertPending({
+      entityType: 'slot_receipt',
+      entityId: slotId,
+      collectionName: 'slot-receipts',
+      entryName: `slot-receipt-${slotId}`,
+      payload: await slotReceiptPayload(slotId),
+      refreshExisting: true,
     });
   }
 
@@ -315,6 +381,7 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
 
     enqueueListingSnapshot,
     enqueueSlotReceipt,
+    enqueueSlotReceiptRevision,
 
     async enqueueExistingArtifacts() {
       const listings = await db
@@ -353,17 +420,30 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
           try {
             const bytes = await payloadFor(row);
             const contentSha256 = hashBytes(bytes);
-            const result = await adapter.publishEntry({
+            const write = {
               collectionName: row.collectionName,
               name: row.entryName,
               bytes,
               contentType: 'application/json',
-            });
+            };
+            const result = row.entityType === 'slot_receipt' && row.entryId
+              ? await adapter.appendRevision({
+                  ...write,
+                  entryId: row.entryId,
+                  currentRevisionId: row.revisionId,
+                })
+              : await adapter.publishEntry(write);
             const now = new Date();
+            const [current] = await db
+              .select({ status: morseEntriesTable.status, updatedAt: morseEntriesTable.updatedAt })
+              .from(morseEntriesTable)
+              .where(eq(morseEntriesTable.id, row.id))
+              .limit(1);
+            const requeuedDuringWrite = current?.status === 'pending' && current.updatedAt.getTime() > row.updatedAt.getTime();
             const [updated] = await db
               .update(morseEntriesTable)
               .set({
-                status: 'published',
+                status: requeuedDuringWrite ? 'pending' : 'published',
                 network: result.network,
                 publicationId: result.publicationId,
                 entryId: result.entryId,

@@ -61,7 +61,7 @@ personally relevant result before the visitor meets a wallet.
 
 Three doors, as mandated (`src/components/SiteHeader.tsx`): Browse
 `/discover` · Supply `/submit` · Channels `/channels`. Public extras:
-`/listings/:id` · `/placements/:slotId` · `/t/:code` · `/legal/agreement`.
+`/listings/:id` · `/placements/:slotId` · `/proof/slots/:slotId` · `/t/:code` · `/legal/agreement`.
 
 | Surface | Files | Job today | Marketplace read | Gap |
 |---|---|---|---|---|
@@ -70,6 +70,7 @@ Three doors, as mandated (`src/components/SiteHeader.tsx`): Browse
 | `/listings/:id` | `src/app/listings/[id]/page.tsx`, `src/components/marketplace/BuyBox.tsx`, `PublishingKit.tsx` | Decide + act | **OK** | ✅ sticky price-first `BuyBox` (price headline + `PriceBadge` + campaign left + disclosure + 60/30/10 + ONE primary CTA) is the decision surface; ✅ `PublishingKit` de-prioritized to archival reference below the fold; ✅ tags + supplier are browse links; ✅ free `Copy credit — use it now` with toast + credit panel in the box; paid `Reserve/Buy` → placement pay step |
 | `/channels` workspace | `src/components/channels/{ChannelWorkspace,ChannelEarnings}.tsx`, `src/app/api/v1/channels/[channelId]/earnings/route.ts`, `src/services/slots.ts:earningsForChannel` | Prove you get paid | **OK** | ✅ `ChannelEarnings` — `You keep 30%` from `SLOT_SPLITS`, settled vs pending from `slot_legs` on Arc, recent legs with tx links; ✅ non-owner explainer (`60/30/10` + `slot_legs` note, no amounts) |
 | `/placements/:slotId` | `src/app/placements/[slotId]/page.tsx`, `src/components/placements/PlacementWorkspace.tsx` | Pay, run, report, settle | **Strong** | Best-built surface; voice is internal ("Payout status", "model", "accrued spend"); no stage rail; report form demands impressions/clicks the operator does not track |
+| `/proof/slots/:slotId` | `src/app/proof/slots/[slotId]/page.tsx`, `src/services/proof-verification.ts` | Independently verify the placement evidence | **OK** | Public verifier: Walrus bytes are re-downloaded and hashed, listing cross-links checked, Arc payment/settlement/refund receipts checked; supports the artifact proof without becoming a buyer door |
 | `/submit` Supply | `src/app/submit/page.tsx`, `src/components/supply/{SupplyPanel,SupplyCreator,SupplierListings}.tsx` | Create listing; manage; see activity | **Partial** | First-run supplier sees an empty state and a `0.50 USDC` upload toll before any value; no example to fork; two-column form + live preview is good |
 | `/channels` | `src/app/channels/page.tsx`, `src/components/channels/{ChannelProbePanel,ChannelOnboarding}.tsx` | Connect + verify reach | **OK** | ✅ guest-first `ChannelProbePanel` first (paste URL/@handle + vibe → `browseHref({ q })`, no auth/wallet, `probe_run surface:channels`) sits above the fold; ✅ `Save & verify — make it yours` second with `you keep 30%` + `60/30/10 on Arc`, white inputs, `Save & verify →` CTA (`aria-label Save and verify`). Workspace at `/channels/[channelId]` remains the earnings surface |
 | `/auth/signin` | `src/app/auth/signin/page.tsx`, `src/lib/auth.ts`, `src/components/wallet/WagmiConnectButton.tsx` | Identity | **Partial** | ✅ dead-thesis copy purged ("Channel access", marketplace promise, header tooltip). Open `decision`: still wallet-only (`Credentials({ name: "Wallet" })`) so the wedge persona meets a wallet before value |

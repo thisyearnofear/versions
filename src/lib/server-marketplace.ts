@@ -6,6 +6,7 @@
 import { apiUrl, getApiBase } from "./api-base";
 import type { ListingRecord } from "../services/listings";
 import type { MorseEntryRecord } from "../services/morse";
+import type { SlotProofVerification } from "../services/proof-verification";
 
 function remoteApiOrigin(): string {
   const internal = (process.env.INTERNAL_API_URL ?? "").replace(/\/$/, "");
@@ -55,6 +56,18 @@ export async function fetchListingMorseEntries(id: string): Promise<MorseEntryRe
     `/api/v1/listings/${encodeURIComponent(id)}`,
   );
   return data?.morse ?? [];
+}
+
+
+export async function fetchSlotProofVerification(slotId: string): Promise<SlotProofVerification | null> {
+  if (!usesRemoteMarketplaceApi()) {
+    const { verifySlotProof } = await import("../services/proof-verification");
+    return verifySlotProof(slotId);
+  }
+  const data = await remoteJson<{ proof?: SlotProofVerification }>(
+    `/api/v1/proof/slots/${encodeURIComponent(slotId)}/verify`,
+  );
+  return data?.proof ?? null;
 }
 
 export async function fetchActiveListingIds(limit = 500): Promise<

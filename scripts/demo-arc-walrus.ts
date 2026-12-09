@@ -18,7 +18,7 @@ const platformWallet = process.env.ARC_WALRUS_DEMO_WALLET || process.env.PLATFOR
 const buyerWallet = process.env.ARC_WALRUS_BUYER_WALLET || platformWallet;
 const buyerWalletPrivateKey = process.env.ARC_WALRUS_BUYER_PRIVATE_KEY;
 
-const demoListingTitle = 'Arc + Walrus Demo Sponsor Pack';
+const demoListingTitle = 'Arc + Walrus CPM Demo Sponsor Pack';
 const demoChannelUrl = process.env.DEMO_CHANNEL_URL || 'https://www.youtube.com/@LofiGirl';
 const demoChannelNiche = process.env.DEMO_CHANNEL_NICHE || 'lo-fi night drive / study streams';
 const demoChannelEthos = process.env.DEMO_CHANNEL_ETHOS || 'Lo-fi night drive streams, study beats, chillhop, midnight focus';
@@ -37,7 +37,7 @@ async function main() {
       privateKey: process.env.MORSE_PUBLISHER_PRIVATE_KEY,
       publicationId: process.env.MORSE_PUBLICATION_ID,
       publisherCapId: process.env.MORSE_PUBLISHER_CAP_ID,
-      epochs: Number(process.env.MORSE_EPOCHS ?? 3),
+      epochs: process.env.MORSE_EPOCHS ? Number(process.env.MORSE_EPOCHS) : undefined,
     }),
   });
   const listings = createListingsService({ morse });
@@ -71,7 +71,7 @@ async function main() {
       tags: ['night drive', 'lo-fi', 'sponsor', 'arc', 'walrus'],
       images: ['https://picsum.photos/seed/versions-arc-walrus/600/400'],
       tier: 'paid',
-      pricing: { model: 'flat', flatFeeUsdc: '1' },
+      pricing: { model: 'cpm', cpmUsdc: '10' },
       budgetCapUsdc: '5',
       agreementVersion: AGREEMENT_VERSION,
     });
@@ -122,8 +122,19 @@ async function main() {
     console.log(`slot paid: charged=${payment.charged_usdc} tx=${payment.tx_hash ?? '(none)'} mock=${payment.mock} legs=${payment.legs.length}`);
   }
 
+  const activationPublish = await morse.publishPending({ limit: 20, includeFailed: true });
+  console.log(`activation artifact publish: ${activationPublish.published} published, ${activationPublish.failed} failed, mock=${morse.mock}`);
+
+  const accrued = await slots.accrue({ slotId, impressions: 50, clicks: 2 });
+  if (!accrued.ok) throw new Error(`slot accrual failed: ${accrued.code} ${accrued.message}`);
+  console.log(`slot delivery accrued: 50 impressions, 2 clicks, delta=${accrued.delta_usdc}`);
+
+  const completion = await slots.complete(slotId, buyerWallet);
+  if (!completion.ok) throw new Error(`slot completion failed: ${completion.code} ${completion.message}`);
+  console.log(`slot completed: charged=${completion.charged_usdc} refund_or_payment_tx=${completion.tx_hash ?? '(none)'} mock=${completion.mock} legs=${completion.legs.length}`);
+
   const finalPublish = await morse.publishPending({ limit: 20, includeFailed: true });
-  console.log(`final artifact publish: ${finalPublish.published} published, ${finalPublish.failed} failed, mock=${morse.mock}`);
+  console.log(`completion artifact publish: ${finalPublish.published} published, ${finalPublish.failed} failed, mock=${morse.mock}`);
 
   const artifacts = [
     ...(await morse.entriesFor('listing', listingId)),

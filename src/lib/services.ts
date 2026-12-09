@@ -216,7 +216,7 @@ function build(): ServiceRegistry {
     privateKey: process.env.MORSE_PUBLISHER_PRIVATE_KEY,
     publicationId: process.env.MORSE_PUBLICATION_ID,
     publisherCapId: process.env.MORSE_PUBLISHER_CAP_ID,
-    epochs: Number(process.env.MORSE_EPOCHS ?? 3),
+    epochs: process.env.MORSE_EPOCHS ? Number(process.env.MORSE_EPOCHS) : undefined,
   });
   const morse = createMorseService({ adapter: morseAdapter });
   const listings = createListingsService({ morse });

@@ -4,7 +4,9 @@
 // service layer owns queueing/retry semantics — this adapter only writes.
 
 import { createHash } from 'crypto';
+import { bcs } from '@mysten/sui/bcs';
 import { SuiGrpcClient } from '@mysten/sui/grpc';
+import type { Transaction } from '@mysten/sui/transactions';
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
 import {
   addEntryFromBytes,
@@ -34,6 +36,11 @@ export interface MorsePublishInput {
   contentType: string;
 }
 
+export interface MorseAppendRevisionInput extends MorsePublishInput {
+  entryId: string;
+  currentRevisionId?: string | null;
+}
+
 export interface MorsePublishResult {
   mock: boolean;
   network: MorseNetwork;
@@ -51,6 +58,7 @@ export interface MorseAdapter {
   network: MorseNetwork;
   publicationId: string | null;
   publishEntry(input: MorsePublishInput): Promise<MorsePublishResult>;
+  appendRevision(input: MorseAppendRevisionInput): Promise<MorsePublishResult>;
 }
 
 function normalizeNetwork(raw: string | null | undefined): MorseNetwork {
@@ -74,6 +82,58 @@ function mockResult(input: MorsePublishInput, network: MorseNetwork, publication
     digest: null,
     blobUrl: null,
   };
+}
+
+function mockRevisionResult(input: MorseAppendRevisionInput, network: MorseNetwork, publicationId: string | null): MorsePublishResult {
+  const digest = sha256(new TextEncoder().encode(`${input.collectionName}:${input.entryId}:${sha256(input.bytes)}`));
+  const current = Number.parseInt(input.currentRevisionId ?? '0', 10);
+  return {
+    mock: true,
+    network,
+    publicationId: publicationId ?? `mock-publication-${network}`,
+    entryId: input.entryId,
+    revisionId: String((Number.isFinite(current) ? current : 0) + 1),
+    blobId: `mock-${digest.slice(0, 43)}`,
+    blobObjectId: null,
+    digest: null,
+    blobUrl: null,
+  };
+}
+
+function noPatchIdArg(tx: Transaction) {
+  return tx.pure(bcs.option(bcs.vector(bcs.u8())).serialize(null));
+}
+
+function appendPublishDirectCall(tx: Transaction, args: {
+  packageId: string;
+  publicationId: string;
+  publisherCapId: string;
+  collectionName: string;
+  entryId: number;
+  blobObjectId: string;
+  contentType: string;
+}) {
+  return tx.moveCall({
+    target: `${args.packageId}::publication::publish_collection_entry_direct`,
+    arguments: [
+      tx.object(args.publicationId),
+      tx.object(args.publisherCapId),
+      tx.pure.string(args.collectionName),
+      tx.pure.u64(args.entryId),
+      tx.object(args.blobObjectId),
+      noPatchIdArg(tx),
+      tx.pure.string(args.contentType),
+    ],
+  });
+}
+
+function decodeU64ReturnValue(values: ReadonlyArray<readonly Uint8Array[]>, commandIndex: number, returnIndex: number): number {
+  const bytes = values[commandIndex]?.[returnIndex];
+  if (!bytes) throw new Error(`simulation missing u64 return value at ${commandIndex}/${returnIndex}`);
+  const decoded = bcs.u64().parse(bytes);
+  const value = Number(decoded);
+  if (!Number.isSafeInteger(value)) throw new Error(`simulated u64 return value ${decoded} is not a safe integer`);
+  return value;
 }
 
 function requiredLive(config: {
@@ -101,7 +161,8 @@ export function createMorseAdapter(config: MorseAdapterConfig = {}): MorseAdapte
   const privateKey = config.privateKey?.trim() || null;
   const publicationId = config.publicationId?.trim() || null;
   const publisherCapId = config.publisherCapId?.trim() || null;
-  const epochs = Math.max(1, Math.floor(config.epochs ?? 3));
+  const defaultEpochs = network === 'testnet' ? 14 : 3;
+  const epochs = Math.max(1, Math.floor(config.epochs ?? defaultEpochs));
   const mock = !privateKey || !publicationId || !publisherCapId;
 
   let live: ReturnType<typeof requiredLive> | null = null;
@@ -143,6 +204,40 @@ export function createMorseAdapter(config: MorseAdapterConfig = {}): MorseAdapte
         blobObjectId: result.blobObjectId,
         digest: result.digest,
         blobUrl: aggregator ? `${aggregator}/v1/blobs/${encodeURIComponent(result.blobId)}` : null,
+      };
+    },
+    async appendRevision(input) {
+      if (mock) return mockRevisionResult(input, network, publicationId);
+      const entryId = Number(input.entryId);
+      if (!Number.isSafeInteger(entryId) || entryId < 0) throw new Error(`invalid Morse entry id for revision: ${input.entryId}`);
+      const env = clients();
+      const upload = await env.walrus.startBlobUpload(input.bytes, { epochs, deletable: true });
+      const tx = upload.certifyTransaction;
+      appendPublishDirectCall(tx, {
+        packageId: env.sdkConfig.packageId,
+        publicationId: publicationId!,
+        publisherCapId: publisherCapId!,
+        collectionName: input.collectionName,
+        entryId,
+        blobObjectId: upload.blobObjectId,
+        contentType: input.contentType,
+      });
+      const simulated = await env.wallet.simulateTransaction(tx);
+      // certify_blob is command 0 and publish_collection_entry_direct is
+      // command 1 in the combined PTB, mirroring addEntryFromBytes.
+      const revisionId = decodeU64ReturnValue(simulated, 1, 0);
+      const receipt = await env.wallet.signAndExecuteTransaction(tx);
+      const aggregator = env.sdkConfig.walrusEndpoints.aggregator.replace(/\/+$/, '');
+      return {
+        mock: false,
+        network,
+        publicationId: publicationId!,
+        entryId: input.entryId,
+        revisionId: String(revisionId),
+        blobId: upload.blobId,
+        blobObjectId: upload.blobObjectId,
+        digest: receipt.digest,
+        blobUrl: aggregator ? `${aggregator}/v1/blobs/${encodeURIComponent(upload.blobId)}` : null,
       };
     },
   };

@@ -17,22 +17,28 @@ const { createSettlementService } = await import('../../src/services/settlement'
 const { createArcAdapter } = await import('../../src/adapters/arc');
 const { createMorseAdapter } = await import('../../src/adapters/morse');
 const { AGREEMENT_VERSION } = await import('../../src/lib/agreement');
-const { users, channels } = await import('../../src/lib/schema');
+const { users, channels, slots: slotsTable } = await import('../../src/lib/schema');
 const { randomUUID } = await import('crypto');
+const { eq } = await import('drizzle-orm');
 
 const SUPPLIER = '0x' + 'a'.repeat(40);
 const BUYER = '0x' + 'b'.repeat(40);
 const PLATFORM = '0x' + 'd'.repeat(40);
 
+type WriteInput = { collectionName: string; name: string; bytes: Uint8Array; contentType: string };
+type RevisionInput = WriteInput & { entryId: string; currentRevisionId?: string | null };
+
 function fakeMorseAdapter() {
-  const published: Array<{ collectionName: string; name: string; bytes: Uint8Array; contentType: string }> = [];
+  const published: WriteInput[] = [];
+  const revisions: RevisionInput[] = [];
   return {
     published,
+    revisions,
     adapter: {
       mock: false,
       network: 'testnet' as const,
       publicationId: '0x' + '1'.repeat(64),
-      async publishEntry(input: { collectionName: string; name: string; bytes: Uint8Array; contentType: string }) {
+      async publishEntry(input: WriteInput) {
         published.push(input);
         return {
           mock: false,
@@ -44,6 +50,20 @@ function fakeMorseAdapter() {
           blobObjectId: '0x' + '2'.repeat(64),
           digest: '0x' + '3'.repeat(64),
           blobUrl: `https://aggregator.walrus-testnet.walrus.space/v1/blobs/blob-${published.length}`,
+        };
+      },
+      async appendRevision(input: RevisionInput) {
+        revisions.push(input);
+        return {
+          mock: false,
+          network: 'testnet' as const,
+          publicationId: '0x' + '1'.repeat(64),
+          entryId: input.entryId,
+          revisionId: String(Number(input.currentRevisionId ?? '0') + 1),
+          blobId: `blob-revision-${revisions.length}`,
+          blobObjectId: '0x' + '4'.repeat(64),
+          digest: '0x' + '5'.repeat(64),
+          blobUrl: `https://aggregator.walrus-testnet.walrus.space/v1/blobs/blob-revision-${revisions.length}`,
         };
       },
     },
@@ -185,6 +205,70 @@ describe('Morse evidence queue', () => {
     expect(artifact.arc.legs.map((l: { recipient_role: string }) => l.recipient_role).sort()).toEqual(['channel', 'platform', 'supplier']);
   });
 
+
+  it('appends a completion revision carrying delivery, settlement, and refund evidence', async () => {
+    const fake = fakeMorseAdapter();
+    const morse = createMorseService({ adapter: fake.adapter });
+    const listings = createListingsService({ morse });
+    const arc = createArcAdapter({ rpcUrl: null, usdcContract: null, platformWallet: PLATFORM });
+    const settlement = createSettlementService({ arc, platformWallet: PLATFORM });
+    const slots = createSlotsService({ settlement, arc, platformWallet: PLATFORM, morse });
+
+    const created = await listings.create({
+      supplierWallet: SUPPLIER,
+      kind: 'placement',
+      title: 'CPM Completion Evidence Case',
+      supplierName: 'Cold Brew Co',
+      tags: ['coffee'],
+      images: ['ipfs://creative-1'],
+      tier: 'paid',
+      pricing: { model: 'cpm', cpmUsdc: '10' },
+      agreementVersion: AGREEMENT_VERSION,
+    });
+    if (!created.ok) throw new Error('listing seed failed');
+    await seedChannel('channel-cpm');
+    const reserved = await slots.create({ listingId: created.listing.id, channelId: 'channel-cpm', buyerWallet: BUYER, budgetUsdc: '1' });
+    if (!reserved.ok) throw new Error(`slot seed failed: ${reserved.code}`);
+    const paid = await slots.pay(reserved.slot.id, BUYER);
+    if (!paid.ok) throw new Error(`slot payment failed: ${paid.code}`);
+    await morse.publishPending();
+    const [activation] = await morse.entriesFor('slot_receipt', reserved.slot.id);
+    expect(activation.status).toBe('published');
+    expect(activation.revision_id).toBe('0');
+
+    const accrued = await slots.accrue({ slotId: reserved.slot.id, impressions: 50, clicks: 2 });
+    expect(accrued.ok).toBe(true);
+    const completed = await slots.complete(reserved.slot.id, BUYER);
+    expect(completed.ok).toBe(true);
+    if (!completed.ok) return;
+    expect(completed.charged_usdc).toBe('0.5');
+
+    await morse.publishPending({ includeFailed: true });
+    const [receipt] = await morse.entriesFor('slot_receipt', reserved.slot.id);
+    expect(receipt.status).toBe('published');
+    expect(receipt.entry_id).toBe(activation.entry_id);
+    expect(receipt.revision_id).toBe('1');
+    expect(fake.revisions).toHaveLength(1);
+
+    const artifact = JSON.parse(new TextDecoder().decode(fake.revisions[0].bytes));
+    expect(artifact.schema).toBe('versions.morse.slot-receipt/v1');
+    expect(artifact.receipt_type).toBe('completion');
+    expect(artifact.revision_chain.entry_id).toBe(activation.entry_id);
+    expect(artifact.revision_chain.previous_revision_id).toBe('0');
+    expect(artifact.revision_chain.previous_blob_id).toBeTruthy();
+    expect(artifact.revision_chain.previous_content_sha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(artifact.slot.impressions_delivered).toBe(50);
+    expect(artifact.slot.clicks_delivered).toBe(2);
+    expect(artifact.arc.spent_usdc).toBe('0.5');
+    expect(artifact.arc.completion_refund.amount_usdc).toBe('0.5');
+    expect(artifact.arc.completion_refund.tx_hash).toBeTruthy();
+    expect(artifact.arc.legs).toHaveLength(3);
+
+    const [slotRow] = await _getTestDb().select().from(slotsTable).where(eq(slotsTable.id, reserved.slot.id));
+    expect(slotRow.completionRefundUsdc).toBe('0.5');
+    expect(slotRow.completionRefundTxHash).toBeTruthy();
+  });
+
   it('defers a slot receipt until its listing artifact is published', async () => {
     let fail = true;
     let writes = 0;
@@ -192,7 +276,7 @@ describe('Morse evidence queue', () => {
       mock: false,
       network: 'testnet' as const,
       publicationId: '0x' + '1'.repeat(64),
-      async publishEntry(input: { collectionName: string; name: string; bytes: Uint8Array; contentType: string }) {
+      async publishEntry(input: WriteInput) {
         if (fail) throw new Error('walrus unavailable');
         writes += 1;
         return {
@@ -206,6 +290,9 @@ describe('Morse evidence queue', () => {
           digest: '0x' + '3'.repeat(64),
           blobUrl: `https://aggregator.walrus-testnet.walrus.space/v1/blobs/blob-${writes}`,
         };
+      },
+      async appendRevision() {
+        throw new Error('unexpected revision in deferral test');
       },
     };
     const morse = createMorseService({ adapter });
@@ -250,6 +337,9 @@ describe('Morse evidence queue', () => {
       network: 'testnet' as const,
       publicationId: '0x' + '1'.repeat(64),
       async publishEntry() {
+        throw new Error('walrus unavailable');
+      },
+      async appendRevision() {
         throw new Error('walrus unavailable');
       },
     };

@@ -43,15 +43,22 @@ to replace the audio streaming path.
 
 ### Slot receipt (`versions.morse.slot-receipt/v1`)
 
-Published after payment activates a slot. JSON content with:
+Published after payment activates a slot, then revised after completion. JSON
+content with:
 
+- `receipt_type`: `activation` or `completion`;
 - slot id, listing id, channel id, buyer wallet;
-- pricing model, charged amount, spend at publication time;
+- pricing model, budget, charged amount, delivered impressions/clicks, spend;
 - Arc payment transaction hash and mock/live flag;
 - supplier/channel/platform split legs with recipient, amount, status, tx hash;
+- CPM completion refund amount/hash when unused budget is returned;
 - tracking code/url and exact attribution/disclosure snapshot;
 - the linked listing artifact's Walrus/Morse identifiers and content hash;
+- for revisions after activation, the previous revision's blob/hash/digest;
 - timestamps.
+
+Revision semantics matter: activation and completion stay on the same Morse
+entry. Completion is not a disconnected second receipt.
 
 A Morse receipt is evidence, never money state. `slots` and `slot_legs` remain
 the source of truth for money; a missing or failed Morse write must never roll
@@ -62,19 +69,26 @@ back or reopen a payment.
 ```text
 listing created ─┐
                  ├─▶ morse_entries row (pending)
-slot paid ───────┘            │
-                              ▼
-                    services().morse.publishPending()
+slot paid ───────┤            │
+                 │            ▼
+slot completed ──┘  services().morse.publishPending()
                               │
                               ▼
                   Morse SDK → Walrus bytes
                               │
                               ▼
-             Sui entry registration + row marked published
+       Sui entry registration or direct revision append
+                              │
+                              ▼
+                    row marked published/pending
 ```
 
 - `morse_entries` is a retryable publication queue. Rows are additive and
   idempotent by `(entity_type, entity_id, collection_name)`.
+- `payload_json` snapshots the exact artifact at enqueue time. A delayed Walrus
+  write cannot silently turn an activation receipt into a completion receipt,
+  and a completion requeued during an in-flight activation write remains pending
+  for the next revision append.
 - `runSweep()` / `POST /api/cron/sweep` drains pending rows alongside the
   existing receipt/outbox maintenance work.
 - Publication failure is recorded on the row with `status='failed'` and can be
@@ -85,7 +99,9 @@ slot paid ───────┘            │
 
 
 Schema note: `drizzle/20261209031500_morse_entries/migration.sql` is the
-additive DDL for the queue. Production application must go through the backup +
+additive DDL for the queue. `20261209123000_slot_completion_refund` adds refund
+evidence to slots and `20261209132000_morse_payload_snapshots` adds immutable
+queued payload snapshots. Production application must go through the backup +
 `db:prod:*` workflow in `docs/deploy.md`; do not apply it casually.
 
 ## Configuration
@@ -97,7 +113,7 @@ MORSE_NETWORK=testnet
 MORSE_PUBLISHER_PRIVATE_KEY=suiprivkey1...
 MORSE_PUBLICATION_ID=0x...
 MORSE_PUBLISHER_CAP_ID=0x...
-MORSE_EPOCHS=3
+MORSE_EPOCHS=14
 ```
 
 Bootstrap creates one publication and both collections, then prints these env
@@ -131,6 +147,9 @@ Operational requirements:
 - the publisher wallet needs testnet SUI for gas;
 - it also needs WAL for storage;
 - Walrus/Sui testnets reset periodically, so testnet content can disappear;
+- Walrus storage is epoch-bound. Testnet epochs last about one day, so use the
+  14-epoch testnet default for challenge evidence and run `morse:extend` before
+  important demos if objects approach expiry;
 - private keys stay server-side only. Never expose `MORSE_PUBLISHER_PRIVATE_KEY`
   through `NEXT_PUBLIC_*` or client payloads.
 
@@ -145,6 +164,8 @@ breaks `next build` page-data collection. Do not remove that config entry.
 npm run morse:bootstrap   # one-time publication + listings/slot-receipts collections
 npm run morse:backfill    # queue existing artifacts and drain pending rows
 npm run morse:backfill -- --retry-failed
+npm run morse:extend -- <blob-object-id> --epochs-ahead 14 --dry-run
+npm run morse:extend -- <blob-object-id> --epochs-ahead 14
 ```
 
 `npm run seed:marketplace` is also Morse-aware: it wires the same adapter into
@@ -166,6 +187,16 @@ Each published row stores:
 The public proof link is the Walrus aggregator blob URL. Sui/Morse object ids
 are retained for audit and later indexer/explorer links.
 
+The independent verifier is exposed at:
+
+- `GET /api/v1/proof/slots/:slotId/verify` — machine-readable checks;
+- `/proof/slots/:slotId` — public verification page.
+
+It downloads receipt/listing bytes again, recomputes SHA-256, validates schema
+and slot id, checks that the receipt references the exact listing artifact,
+verifies claimed Arc transaction receipts through `ARC_RPC_URL`, and reports the
+Morse revision lifecycle state. It does not trust marketplace UI copy.
+
 ## Non-goals for the challenge build
 
 - No Seal encryption. Marketplace artifacts are public commercial evidence.
@@ -177,18 +208,27 @@ are retained for audit and later indexer/explorer links.
 
 ## Demo path
 
-1. Create or reuse a paid listing.
+1. Create or reuse a paid CPM listing.
 2. Show its Morse listing manifest on Walrus.
-3. Reserve and pay a slot on Arc testnet.
-4. Run `npm run morse:backfill` (or the sweep once) if the receipt is still pending.
-5. Open the slot receipt on Walrus and the three leg transactions on ArcScan.
-6. Narrate the causal link: the receipt names the exact listing manifest the
-   payment settled against.
+3. Reserve and pay a budgeted slot on Arc testnet.
+4. Let activation revision 0 publish before delivery.
+5. Accrue delivery, complete the placement, settle actual spend, and refund the
+   unused budget.
+6. Let completion revision 1 publish on the same Morse entry.
+7. Open `/proof/slots/:slotId` and show independent hash/cross-link/transaction
+   checks passing.
+8. Narrate the causal link: the receipt names the exact listing manifest, the
+   delivery outcome, and the Arc transactions that settled it.
+
+`npm run demo:arc-walrus` performs this lifecycle against the configured DB and
+testnet wallets.
 
 ## Validated challenge artifact
 
-On 2026-12-09 the local isolated demo database produced a real Arc testnet paid
-slot and a Morse/Walrus receipt with `payment_mock=false`. The canonical proof
-is documented in [arc-walrus-challenge.md](./arc-walrus-challenge.md#verified-testnet-evidence--2026-12-09).
+On 2026-12-09 the local isolated demo database produced a real Arc testnet CPM
+lifecycle: budget payment, activation revision 0, delivery accrual, three
+settlement legs, unused-budget refund, and completion revision 1 on the same
+Morse entry. The canonical proof is documented in
+[arc-walrus-challenge.md](./arc-walrus-challenge.md#verified-cpm-lifecycle-evidence--2026-12-09).
 Earlier rehearsal receipts in the same collection must not be presented as the
-canonical evidence; use the documented `f70a985c…` receipt.
+canonical evidence.

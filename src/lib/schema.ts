@@ -294,6 +294,12 @@ export const slots = pgTable('slots', {
   status: text('status').notNull().default('pending_payment').$type<SlotStatus>(),
   paymentTxHash: text('payment_tx_hash'),
   paymentMock: boolean('payment_mock').notNull().default(false),
+  // CPM completion returns undelivered escrow to the buyer. Persist that
+  // refund independently of the mutable receipt stream so completion evidence
+  // can point at every money movement after outbox retention runs.
+  completionRefundTxHash: text('completion_refund_tx_hash'),
+  completionRefundUsdc: text('completion_refund_usdc'),
+  completionRefundMock: boolean('completion_refund_mock').notNull().default(false),
   // Opaque owner token for a fail-closed settlement claim, same pattern as
   // licenses.settlement_lease_id: a stale worker cannot release or complete
   // another worker's settlement.
@@ -367,6 +373,7 @@ export const morseEntries = pgTable('morse_entries', {
   digest: text('digest'),
   blobUrl: text('blob_url'),
   contentSha256: text('content_sha256'),
+  payloadJson: jsonb('payload_json').$type<Record<string, unknown>>(),
   error: text('error'),
   mock: boolean('mock').notNull().default(false),
   attemptCount: integer('attempt_count').notNull().default(0),

@@ -38,7 +38,8 @@
     "seed:marketplace": "mkdir -p .demo/esm && esbuild scripts/seed-marketplace.ts --bundle --platform=node --format=esm --target=node20 --packages=external '--alias:@=./src' --outfile=.demo/esm/seed-marketplace.mjs --log-limit=0 && node .demo/esm/seed-marketplace.mjs",
     "seed:all": "tsx scripts/seed-catalog.ts && npm run seed:marketplace",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm test && npm run lint"
+    "verify": "npm run typecheck && npm test && npm run lint",
+    "morse:extend": "mkdir -p .demo/esm && esbuild scripts/morse-extend-blobs.ts --bundle --platform=node --format=esm --target=node20 --packages=external --alias:@=./src --outfile=.demo/esm/morse-extend-blobs.mjs --log-limit=0 && node .demo/esm/morse-extend-blobs.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.74",

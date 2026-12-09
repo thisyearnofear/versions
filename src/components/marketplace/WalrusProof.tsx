@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { MorseEntryRecord } from "@/lib/marketplace-client";
 
 function label(entry: MorseEntryRecord): { title: string; note: string } {
@@ -31,16 +32,26 @@ export function WalrusProof({ entries }: { entries: MorseEntryRecord[] }) {
                 </span>
               </div>
               <p className="mt-0.5 font-serif text-[13px] leading-snug text-[var(--color-ink-2)]">{state.note}</p>
-              {entry.blob_url && !entry.mock && (
-                <a
-                  href={entry.blob_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 inline-block font-mono text-[12px] text-[var(--color-rust)] underline"
-                >
-                  Read the Walrus artifact
-                </a>
-              )}
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                {entry.blob_url && !entry.mock && (
+                  <a
+                    href={entry.blob_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block font-mono text-[12px] text-[var(--color-rust)] underline"
+                  >
+                    Read the Walrus artifact
+                  </a>
+                )}
+                {entry.entity_type === "slot_receipt" && (
+                  <Link
+                    href={`/proof/slots/${entry.entity_id}`}
+                    className="inline-block font-mono text-[12px] text-[var(--color-rust)] underline"
+                  >
+                    Verify independently
+                  </Link>
+                )}
+              </div>
               {entry.error && entry.status === "failed" && (
                 <p className="mt-1 font-mono text-[11px] leading-snug text-[var(--color-ink-3)]">{entry.error}</p>
               )}
