@@ -13,6 +13,7 @@ import {
   settlementLabel,
   type ChannelRecord,
   type MarketplaceListing,
+  type MorseEntryRecord,
   type SlotLegRecord,
   type SlotRecord,
   type UsageRecord,
@@ -22,6 +23,7 @@ import { txUrl, shortHash } from "@/lib/explorer";
 import { ListingMedia } from "@/components/marketplace/ListingMedia";
 import { PublishingKit } from "@/components/marketplace/PublishingKit";
 import { UsageHistory } from "@/components/marketplace/UsageHistory";
+import { WalrusProof } from "@/components/marketplace/WalrusProof";
 import { UsageReporter } from "@/components/usage/UsageReporter";
 import { WagmiConnectButton } from "@/components/wallet/WagmiConnectButton";
 
@@ -31,6 +33,7 @@ const ECONOMICS =
 interface SlotDetail {
   slot: SlotRecord;
   legs: SlotLegRecord[];
+  morse?: MorseEntryRecord[];
 }
 
 function statusLabel(status: SlotRecord["status"]): string {
@@ -53,6 +56,7 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
 
   const [slot, setSlot] = useState<SlotRecord | null>(null);
   const [legs, setLegs] = useState<SlotLegRecord[]>([]);
+  const [morse, setMorse] = useState<MorseEntryRecord[]>([]);
   const [listing, setListing] = useState<MarketplaceListing | null>(null);
   const [listingError, setListingError] = useState<string | null>(null);
   const [channel, setChannel] = useState<ChannelRecord | null>(null);
@@ -98,6 +102,7 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
       if (!isCurrent()) return;
       setSlot(detail.slot);
       setLegs(detail.legs ?? []);
+      setMorse(detail.morse ?? []);
 
       const [listingRes, usageRes, channelRes] = await Promise.allSettled([
         marketplaceRequest<{ listing: MarketplaceListing }>(
@@ -168,6 +173,7 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
       if (!isCurrent()) return;
       setSlot(detail.slot);
       setLegs(detail.legs ?? []);
+      setMorse(detail.morse ?? []);
     } catch {
       if (isCurrent()) setUsageError("Refresh failed — showing the last loaded record.");
     }
@@ -556,6 +562,10 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
           >
             Refresh status
           </button>
+        </div>
+
+        <div className="mt-4">
+          <WalrusProof entries={morse} />
         </div>
 
         <div className="marketplace-kit mt-4">

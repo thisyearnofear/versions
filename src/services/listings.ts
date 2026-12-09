@@ -34,6 +34,7 @@ import {
   type Attribution,
 } from '../lib/attribution';
 import { log } from '../lib/logger';
+import type { MorseService } from './morse';
 import type {
   AudioFeatures,
   Disclosure,
@@ -211,7 +212,11 @@ function validatePricing(
   return { ok: false, message: "pricing.model must be 'flat' or 'cpm'." };
 }
 
-export function createListingsService(): ListingsService {
+export function createListingsService({
+  morse,
+}: {
+  morse?: Pick<MorseService, 'enqueueListingSnapshot' | 'publishPending'>;
+} = {}): ListingsService {
   async function ensureUser(wallet: string) {
     const now = new Date();
     await db
@@ -363,6 +368,16 @@ export function createListingsService(): ListingsService {
         tier: input.tier,
         tags: tags.length,
       });
+      if (morse) {
+        try {
+          await morse.enqueueListingSnapshot(id);
+          void morse.publishPending().catch((err) => {
+            log.warn('morse listing publish failed', { listingId: id, err: err instanceof Error ? err.message : String(err) });
+          });
+        } catch (err) {
+          log.warn('morse listing enqueue failed', { listingId: id, err: err instanceof Error ? err.message : String(err) });
+        }
+      }
       return { ok: true, listing: toRecord(inserted) };
     },
 

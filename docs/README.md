@@ -5,6 +5,8 @@
 | [../STRATEGY.md](../STRATEGY.md) | Why we win (moat, incumbents, wedge) |
 | [../POSITIONING.md](../POSITIONING.md) | One-pager |
 | [arc.md](./arc.md) | USDC, x402, ERC-8183/8004, App Kit + slot settlement |
+| [morse.md](./morse.md) | Walrus-through-Morse publication layer for listing manifests + slot receipts |
+| [arc-walrus-challenge.md](./arc-walrus-challenge.md) | Challenge submission plan, live-demo checklist, and video shot list |
 | [primitive-api.md](./primitive-api.md) | Marketplace HTTP contract (listings / channels / slots / usage) + legacy brief→license |
 | [interface.md](./interface.md) | **Surface spec** — marketplace read, surface contracts, onboarding ladder, copy rules |
 | [search.md](./search.md) | Browse, supply, matching, channel ethos |
@@ -52,6 +54,6 @@ npm run verify        # typecheck + tests + lint (the CI gate)
 npm run dev
 ```
 
-`GET /api/health/ready` reports `arc` / `llm` / `embedding` / `channelProbe` mock flags.
+`GET /api/health/ready` reports `arc` / `llm` / `embedding` / `channelProbe` / `morse` mock flags.
 Inference keeps a provider fallback chain for LLM (Venice → HF Qwen → TokenRouter → OpenRouter → mock); set `VENICE_API_KEY` / `HF_QWEN_API_URL` / `TOKENROUTER_API_KEY` + `TOKENROUTER_API_URL` / `OPENROUTER_API_KEY`. Channel verification needs `YOUTUBE_API_KEY` to reach `verified`; without it, onboarding still works but stays `pending` (mock source, cannot buy).
 Arc: `ARC_RPC_URL` + platform wallet key. Embeddings backfill: `POST /api/v1/embeddings/backfill` (add `?scope=marketplace` or `?scope=all`, needs pgvector: `npm run db:pgvector`).

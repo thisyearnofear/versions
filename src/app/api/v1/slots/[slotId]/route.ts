@@ -16,7 +16,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ slotId: str
   const slot = await services().slots.get(slotId);
   if (!slot) return errorResponse(requestId, 404, 'SLOT_NOT_FOUND', 'No placement with that id.');
   const legs = await services().slots.legs(slotId);
-  return successResponse(200, { slot, legs }, requestId);
+  const morse = await services().morse.entriesFor('slot_receipt', slotId).catch(() => []);
+  return successResponse(200, { slot, legs, morse }, requestId);
 }
 
 export async function PATCH(req: NextRequest, ctx: { params: Promise<{ slotId: string }> }) {

@@ -38,6 +38,8 @@ import { createSlotsService, type SlotsService } from '../services/slots';
 import { createUsageService, type UsageService } from '../services/usage';
 import { createMarketplaceService, type MarketplaceService } from '../services/marketplace';
 import { createChannelProbeAdapter } from '../adapters/youtube';
+import { createMorseAdapter } from '../adapters/morse';
+import { createMorseService, type MorseService } from '../services/morse';
 import { log } from './logger';
 
 // MODULAR: deterministic agent wallets when env is missing. With
@@ -69,6 +71,7 @@ export interface ServiceRegistry {
   slots: SlotsService;
   usage: UsageService;
   marketplace: MarketplaceService;
+  morse: MorseService;
   audioLimiter: RateLimiter;
   generalLimiter: RateLimiter;
   usageLimiter: RateLimiter;
@@ -91,6 +94,8 @@ export interface ServiceRegistry {
     embeddingMock: boolean;
     ccmixterMock: boolean;
     channelProbeMock: boolean;
+    morseMock: boolean;
+    morseNetwork: string;
     uploadDir: string;
     ipfsConfigured: boolean;
   };
@@ -206,7 +211,15 @@ function build(): ServiceRegistry {
   // 'verified' while this is true.
   const channelProbe = createChannelProbeAdapter();
   const channels = createChannelsService(channelProbe);
-  const listings = createListingsService();
+  const morseAdapter = createMorseAdapter({
+    network: process.env.MORSE_NETWORK,
+    privateKey: process.env.MORSE_PUBLISHER_PRIVATE_KEY,
+    publicationId: process.env.MORSE_PUBLICATION_ID,
+    publisherCapId: process.env.MORSE_PUBLISHER_CAP_ID,
+    epochs: Number(process.env.MORSE_EPOCHS ?? 3),
+  });
+  const morse = createMorseService({ adapter: morseAdapter });
+  const listings = createListingsService({ morse });
   // MODULAR: the paid tier. Reuses the settlement service's slot legs (flat
   // three-way split, leg-count invariant asserted there) and the same arc
   // adapter + platform wallet the publish-fee path uses, so slot money and
@@ -215,6 +228,7 @@ function build(): ServiceRegistry {
     settlement,
     arc: arc as ArcAdapter,
     platformWallet: platformWallet ?? undefined,
+    morse,
   });
   // MODULAR: usage instrumentation. Takes the slots service so sponsored
   // delivery accrues through the single place that enforces the budget cap —
@@ -275,6 +289,7 @@ function build(): ServiceRegistry {
     slots,
     usage,
     marketplace,
+    morse,
     sweeper,
     audioLimiter,
     generalLimiter,
@@ -300,6 +315,8 @@ function build(): ServiceRegistry {
       embeddingMock: embeddingAdapter.mock,
       ccmixterMock: ccmixter.mock,
       channelProbeMock: channelProbe.mock,
+      morseMock: morse.mock,
+      morseNetwork: morse.network,
       uploadDir,
       ipfsConfigured: ipfs.isConfigured(),
     },

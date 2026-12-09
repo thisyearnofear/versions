@@ -5,6 +5,7 @@
 
 import { apiUrl, getApiBase } from "./api-base";
 import type { ListingRecord } from "../services/listings";
+import type { MorseEntryRecord } from "../services/morse";
 
 function remoteApiOrigin(): string {
   const internal = (process.env.INTERNAL_API_URL ?? "").replace(/\/$/, "");
@@ -43,6 +44,17 @@ export async function fetchListingById(id: string): Promise<ListingRecord | null
     `/api/v1/listings/${encodeURIComponent(id)}`,
   );
   return data?.listing ?? null;
+}
+
+export async function fetchListingMorseEntries(id: string): Promise<MorseEntryRecord[]> {
+  if (!usesRemoteMarketplaceApi()) {
+    const { services } = await import("./services");
+    return services().morse.entriesFor("listing", id).catch(() => []);
+  }
+  const data = await remoteJson<{ morse?: MorseEntryRecord[] }>(
+    `/api/v1/listings/${encodeURIComponent(id)}`,
+  );
+  return data?.morse ?? [];
 }
 
 export async function fetchActiveListingIds(limit = 500): Promise<

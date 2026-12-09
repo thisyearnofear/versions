@@ -208,6 +208,12 @@ export type UsageStatus = 'logged' | 'deduped' | 'rejected';
 // platform that matched and settled it.
 export type SlotRecipientRole = 'supplier' | 'channel' | 'platform';
 
+// Morse/Walrus publication queue. These rows are evidence pointers only —
+// never payment state. `listing` is the immutable commercial pack being sold;
+// `slot_receipt` is the public receipt for the Arc settlement that bought it.
+export type MorseEntityType = 'listing' | 'slot_receipt';
+export type MorseEntryStatus = 'pending' | 'published' | 'failed';
+
 // Audio features extracted from the source audio for agent scoring.
 // Used to make agent ratings defensible — the agents evaluate actual
 // audio characteristics (tempo, energy, key, loudness, etc.) rather

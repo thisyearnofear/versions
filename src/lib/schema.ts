@@ -11,6 +11,8 @@ import type {
   ListingPricing,
   ListingStatus,
   ListingTier,
+  MorseEntityType,
+  MorseEntryStatus,
   PricingModel,
   SlotRecipientRole,
   SlotStatus,
@@ -343,6 +345,40 @@ export const slotLegs = pgTable('slot_legs', {
   index('idx_slot_legs_slot').on(table.slotId),
   index('idx_slot_legs_recipient').on(table.recipientWallet, table.status),
   check('slot_legs_role_check', sql`${table.recipientRole} IN ('supplier', 'channel', 'platform')`),
+]);
+
+// ── Morse/Walrus publication queue ────────────────────
+// Evidence pointers for artifacts published through Morse. These rows are
+// never money state: they make Walrus publication retryable and auditable
+// without letting a storage failure reopen or mutate an Arc settlement.
+export const morseEntries = pgTable('morse_entries', {
+  id: text('id').primaryKey(),
+  entityType: text('entity_type').notNull().$type<MorseEntityType>(), // listing | slot_receipt
+  entityId: text('entity_id').notNull(),
+  collectionName: text('collection_name').notNull(),
+  entryName: text('entry_name').notNull(),
+  status: text('status').notNull().default('pending').$type<MorseEntryStatus>(), // pending|published|failed
+  network: text('network').notNull().default('testnet'),
+  publicationId: text('publication_id'),
+  entryId: text('entry_id'),
+  revisionId: text('revision_id'),
+  blobId: text('blob_id'),
+  blobObjectId: text('blob_object_id'),
+  digest: text('digest'),
+  blobUrl: text('blob_url'),
+  contentSha256: text('content_sha256'),
+  error: text('error'),
+  mock: boolean('mock').notNull().default(false),
+  attemptCount: integer('attempt_count').notNull().default(0),
+  publishedAt: timestamp('published_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (table) => [
+  unique('uq_morse_entity_collection').on(table.entityType, table.entityId, table.collectionName),
+  index('idx_morse_entity').on(table.entityType, table.entityId),
+  index('idx_morse_status').on(table.status, table.createdAt),
+  check('morse_entity_type_check', sql`${table.entityType} IN ('listing', 'slot_receipt')`),
+  check('morse_status_check', sql`${table.status} IN ('pending', 'published', 'failed')`),
 ]);
 
 // ── Usage events (the data flywheel) ──────────────────

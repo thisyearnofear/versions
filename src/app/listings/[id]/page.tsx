@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { cache } from "react";
 import type { Metadata } from "next";
-import { fetchListingById } from "@/lib/server-marketplace";
+import { fetchListingById, fetchListingMorseEntries } from "@/lib/server-marketplace";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Container } from "@/components/ui/primitives";
@@ -11,6 +11,7 @@ import { ListingMedia } from "@/components/marketplace/ListingMedia";
 import { BuyBox } from "@/components/marketplace/BuyBox";
 import { PublishingKit } from "@/components/marketplace/PublishingKit";
 import { KitBar } from "@/components/marketplace/KitBar";
+import { WalrusProof } from "@/components/marketplace/WalrusProof";
 import { APP_URL } from "@/lib/attribution";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +58,7 @@ export default async function ListingPage({
   const channelId = typeof sp.channelId === "string" ? sp.channelId : "";
   const row = await getListing(id);
   if (!row) return notFound();
+  const morse = await fetchListingMorseEntries(id);
 
   const tierLabel =
     row.tier === "free"
@@ -153,6 +155,9 @@ export default async function ListingPage({
                         images={row.images}
                         reportHint={false}
                       />
+                    </div>
+                    <div className="mt-4">
+                      <WalrusProof entries={morse} />
                     </div>
                   </div>
                 )}

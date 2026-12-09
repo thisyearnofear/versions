@@ -30,6 +30,14 @@ Campaign cap: `listings.budget_spent_usdc` is committed spend (moved once when a
 Both rails emit the durable receipt stream (`settlement-event`) via `emitDurable`
 → `outbox_events` → `drainOutbox` (cron + SSE reconnect).
 
+## Morse / Walrus proof layer
+
+Paid placement settlement has a public artifact counterpart: listing manifests
+and slot receipts are published through Morse onto Walrus. Arc remains the money
+rail and source of truth for settlement; Morse stores the revisioned commercial
+artifact and receipt evidence. See [morse.md](./morse.md) for the publication
+schema, queue semantics, env, and demo path.
+
 Go mainnet: swap `ARC_RPC_URL` / `ARC_USDC_CONTRACT` and the
 `NEXT_PUBLIC_ARC_*` build args, rebuild, fund the treasury, `npm run check:arc`.
 

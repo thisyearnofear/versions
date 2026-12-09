@@ -550,8 +550,8 @@ endpoint for best throughput; tune `DB_POOL_MAX` (default 10) if you see
 `connectionTimeoutMillis` (10s) failures under load.
 
 **Sweep — traffic-driven, with a daily safety net.** The sweep body
-(stuck-leg retry via the settlement sweeper, the authoritative outbox
-drain, retention pruning) runs from two places, not from a fast clock:
+(stuck-leg retry via the settlement sweeper, Morse evidence publication,
+the authoritative outbox drain, retention pruning) runs from two places, not from a fast clock:
 
 1. **Traffic-driven**: every SSE connect calls `maybeSweep()`
    (`src/services/sweep.ts`) — throttled in-process to at most once per
@@ -563,8 +563,8 @@ drain, retention pruning) runs from two places, not from a fast clock:
    env-overridable days: `RETENTION_OUTBOX_DAYS` (14, processed rows only),
    `RETENTION_TELEMETRY_DAYS` (30), `RETENTION_SEARCHES_DAYS` (90),
    `RETENTION_AUDIT_DAYS` (365 — x402 proofs, play/listen events). Money
-   state (`settlement_legs`, `slot_legs`, `licenses`, unprocessed outbox
-   rows) is never pruned.
+   state (`settlement_legs`, `slot_legs`, `licenses`, unprocessed outbox)
+   is never pruned; Morse evidence rows are retained too.
 
 > **Hard rule (learned 2026-09-21 — Neon CU-hr allowance exhausted):**
 > never schedule any DB-touching job at an interval at or below Neon's

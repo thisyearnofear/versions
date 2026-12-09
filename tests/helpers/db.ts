@@ -195,6 +195,34 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_slot_legs_slot_wallet_role ON slot_legs(slo
 CREATE INDEX IF NOT EXISTS idx_slot_legs_slot ON slot_legs(slot_id);
 CREATE INDEX IF NOT EXISTS idx_slot_legs_recipient ON slot_legs(recipient_wallet, status);
 
+-- Morse/Walrus evidence queue. Evidence pointers only — never payment state.
+CREATE TABLE IF NOT EXISTS morse_entries (
+  id TEXT PRIMARY KEY,
+  entity_type TEXT NOT NULL CHECK (entity_type IN ('listing', 'slot_receipt')),
+  entity_id TEXT NOT NULL,
+  collection_name TEXT NOT NULL,
+  entry_name TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'published', 'failed')),
+  network TEXT NOT NULL DEFAULT 'testnet',
+  publication_id TEXT,
+  entry_id TEXT,
+  revision_id TEXT,
+  blob_id TEXT,
+  blob_object_id TEXT,
+  digest TEXT,
+  blob_url TEXT,
+  content_sha256 TEXT,
+  error TEXT,
+  mock BOOLEAN NOT NULL DEFAULT FALSE,
+  attempt_count INTEGER NOT NULL DEFAULT 0,
+  published_at TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_morse_entity_collection ON morse_entries(entity_type, entity_id, collection_name);
+CREATE INDEX IF NOT EXISTS idx_morse_entity ON morse_entries(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_morse_status ON morse_entries(status, created_at);
+
 -- MODULAR: the data flywheel. Every use of every listing is logged, with
 -- reported_by recorded rather than assumed so a channel-reported row is never
 -- indistinguishable from a platform-verified one.
@@ -630,6 +658,7 @@ export async function resetTestDb(): Promise<void> {
   const tables = [
     'usage_events',
     'slot_legs',
+    'morse_entries',
     'slots',
     'channel_embeddings',
     'listing_embeddings',

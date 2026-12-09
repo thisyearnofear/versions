@@ -184,6 +184,10 @@ CI (`.github/workflows/ci.yml`) hard-gates on typecheck + tests. The lint step
 is **non-blocking** until the pre-existing `react-hooks/set-state-in-effect`
 errors are cleared — do not reintroduce them, and new code should lint clean.
 
+Walrus note: `@mysten/walrus` and `@mysten/walrus-wasm` must stay in
+`serverExternalPackages` in `next.config.ts`. Bundling the SDK rewrites the
+WASM path to `/ROOT/node_modules/...` and production page-data collection fails.
+
 ## Mock-first architecture
 
 All external adapters fall back to deterministic mock mode when their
@@ -191,7 +195,7 @@ env vars are absent. The full demo loop (submit → pay → review →
 publish → tip) runs with zero external dependencies. Check mock status
 via `GET /api/health/ready` — it reports `arc.mock`, `llm.mock`,
 `llm.provider`, `embedding.mock`, `embedding.provider`, `gateway.mock`,
-and `ipfs.configured`.
+`ipfs.configured`, and `morse.mock` / `morse.network`.
 
 ## Marketplace search (ethos-personalized)
 
@@ -217,7 +221,8 @@ Browse ranking is now personalized: `GET /api/v1/marketplace/search?q=&channelId
 Services are accessed via `services()` from `src/lib/services.ts`. The
 registry is a singleton (cached on first call). It exposes:
 `submissions`, `curation`, `feed`, `settlement`, `agents`, `ar`,
-`tasteGraph`, `embeddings`, `marketplace`, `channels`, `listings`, `slots`, `usage`, and `config` (mock flags, upload dir, etc.).
+`tasteGraph`, `embeddings`, `marketplace`, `channels`, `listings`, `slots`, `usage`,
+`morse`, and `config` (mock flags, upload dir, etc.).
 
 ## Integration tests
 

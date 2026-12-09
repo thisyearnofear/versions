@@ -6,6 +6,9 @@ const projectRoot = path.resolve(__dirname);
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Walrus ships Node WASM bindings; bundling them rewrites the wasm path
+  // and breaks production page-data collection. Keep the SDK external.
+  serverExternalPackages: ["@mysten/walrus", "@mysten/walrus-wasm"],
   outputFileTracingExcludes: {
     "*": [
       ".git/**",

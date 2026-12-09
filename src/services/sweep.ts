@@ -17,6 +17,7 @@
 
 import { services } from '../lib/services';
 import { drainOutbox, pruneRetention, type DrainResult, type RetentionReport } from './outbox';
+import type { MorsePublishReport } from './morse';
 import { log } from '../lib/logger';
 
 export const MIN_SWEEP_INTERVAL_MS = Number(
@@ -27,6 +28,7 @@ let lastSweepStartedAt = 0;
 let sweeping = false;
 
 export interface SweepReport {
+  morse: MorsePublishReport;
   outbox: DrainResult;
   retention: RetentionReport;
 }
@@ -40,9 +42,18 @@ export interface SweepOutcome {
 /** The sweep body, no throttle — used by the daily cron route too. */
 export async function runSweep(): Promise<SweepReport> {
   await services().sweeper.tick();
+  let morse: MorsePublishReport;
+  try {
+    morse = await services().morse.publishPending({ limit: 20 });
+  } catch (err) {
+    log.warn('morse publication sweep failed', {
+      err: err instanceof Error ? err.message : String(err),
+    });
+    morse = { attempted: 0, published: 0, failed: 0, skipped: true, entries: [] };
+  }
   const outbox = await drainOutbox(200, { throttle: false });
   const retention = await pruneRetention();
-  return { outbox, retention };
+  return { morse, outbox, retention };
 }
 
 /**

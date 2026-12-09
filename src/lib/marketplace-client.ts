@@ -4,9 +4,10 @@ import type { ChannelRecord } from '../services/channels';
 import type { SlotRecord, SlotLegRecord } from '../services/slots';
 import type { UsageRecord } from '../services/usage';
 import type { MarketplaceCounts, MarketplaceSort } from '../services/marketplace';
+import type { MorseEntryRecord } from '../services/morse';
 
 export type { ListingRecord, ChannelRecord, SlotRecord, SlotLegRecord, UsageRecord };
-export type { MarketplaceCounts, MarketplaceSort };
+export type { MarketplaceCounts, MarketplaceSort, MorseEntryRecord };
 
 /** Browse sorts the API understands. `fit` is the default ranking order. */
 export const MARKETPLACE_SORTS: readonly MarketplaceSort[] = ['fit', 'newest', 'price_asc', 'price_desc'];

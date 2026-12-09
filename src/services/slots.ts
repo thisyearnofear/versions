@@ -49,6 +49,7 @@ import type {
   SlotStatus,
 } from '../lib/types';
 import type { ArcAdapter } from '../adapters/arc';
+import type { MorseService } from './morse';
 
 export type SlotFailureCode =
   | 'LISTING_NOT_FOUND'
@@ -298,10 +299,12 @@ export function createSlotsService({
   settlement,
   arc = null,
   platformWallet = null,
+  morse,
 }: {
   settlement: Pick<SettlementService, 'insertSlotLegsAtomic' | 'settleSlotLegsAsync' | 'getLegsForSlot'>;
   arc?: ArcAdapter | null;
   platformWallet?: string | null;
+  morse?: Pick<MorseService, 'enqueueSlotReceipt' | 'publishPending'>;
 }): SlotsService {
   async function loadSlot(slotId: string): Promise<SlotWithListing | null> {
     const [row] = await db
@@ -333,6 +336,18 @@ export function createSlotsService({
     if (!arc) return { hash: null, mock: true };
     const r = await arc.sendTransfer({ from, to, amountUsdc });
     return { hash: r.hash || null, mock: !!r.mock };
+  }
+
+  async function queueReceipt(slotId: string): Promise<void> {
+    if (!morse) return;
+    try {
+      await morse.enqueueSlotReceipt(slotId);
+      void morse.publishPending().catch((err) => {
+        log.warn('morse slot receipt publish failed', { slot_id: slotId, err: err instanceof Error ? err.message : String(err) });
+      });
+    } catch (err) {
+      log.warn('morse slot receipt enqueue failed', { slot_id: slotId, err: err instanceof Error ? err.message : String(err) });
+    }
   }
 
   /**
@@ -803,6 +818,7 @@ export function createSlotsService({
           });
         }
 
+        await queueReceipt(record.id);
         return { ok: true, slot: record, charged_usdc: charge, tx_hash: tx.hash, mock: tx.mock, legs };
       } catch (err) {
         // Money may already have left the buyer. Leave the lease held so a

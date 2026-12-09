@@ -18,7 +18,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ listingId: 
   if (!listing) {
     return errorResponse(requestId, 404, 'LISTING_NOT_FOUND', 'No listing with that id.');
   }
-  return successResponse(200, { listing }, requestId);
+  const morse = await services().morse.entriesFor('listing', listingId).catch(() => []);
+  return successResponse(200, { listing, morse }, requestId);
 }
 
 export async function PATCH(req: NextRequest, ctx: { params: Promise<{ listingId: string }> }) {

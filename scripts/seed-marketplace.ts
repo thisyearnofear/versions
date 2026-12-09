@@ -27,6 +27,8 @@ import { createSettlementService } from '../src/services/settlement';
 import { createArcAdapter } from '../src/adapters/arc';
 import { createChannelProbeAdapter } from '../src/adapters/youtube';
 import { createEmbeddingService } from '../src/services/embeddings';
+import { createMorseAdapter } from '../src/adapters/morse';
+import { createMorseService } from '../src/services/morse';
 
 // ── Identities (deterministic, distinct from seed-catalog.ts artist) ──
 // Buyer/channel-owner defaults to PLATFORM_WALLET when set: the payment charge
@@ -39,9 +41,6 @@ const WALLETS = {
   buyer: process.env.PLATFORM_WALLET || '0x' + 'e'.repeat(40), // same as channelOwner so the channel can buy
   platform: process.env.PLATFORM_WALLET || '0x' + 'a'.repeat(40),
 };
-
-// ── Beachhead tags (tight, discriminating) ──
-const NICHE_TAGS = ['lo-fi', 'night drive', 'study', 'focus', 'midnight', 'chill', 'analog', 'ambient'];
 
 type SeedListing = {
   kind: 'music' | 'placement';
@@ -132,7 +131,16 @@ function makeSilentSubmission(id: string, wallet: string, title: string, artist:
 async function main() {
   console.log('🌱 Beachhead marketplace seed — lo-fi night drive / study / focus\n');
 
-  const listingsSvc = createListingsService();
+  const morseSvc = createMorseService({
+    adapter: createMorseAdapter({
+      network: process.env.MORSE_NETWORK,
+      privateKey: process.env.MORSE_PUBLISHER_PRIVATE_KEY,
+      publicationId: process.env.MORSE_PUBLICATION_ID,
+      publisherCapId: process.env.MORSE_PUBLISHER_CAP_ID,
+      epochs: Number(process.env.MORSE_EPOCHS ?? 3),
+    }),
+  });
+  const listingsSvc = createListingsService({ morse: morseSvc });
   const channelProbe = createChannelProbeAdapter();
   const channelsSvc = createChannelsService(channelProbe);
   // Wire Arc from env so settlement legs land on-chain when the seed runs
@@ -145,7 +153,7 @@ async function main() {
     platformWalletPrivateKey: process.env.PLATFORM_WALLET_PRIVATE_KEY,
   });
   const settlement = createSettlementService({ arc: arc as never, platformWallet: WALLETS.platform });
-  const slotsSvc = createSlotsService({ settlement, arc: arc as never, platformWallet: WALLETS.platform });
+  const slotsSvc = createSlotsService({ settlement, arc: arc as never, platformWallet: WALLETS.platform, morse: morseSvc });
   const usageSvc = createUsageService(slotsSvc);
   const embeddings = createEmbeddingService();
 
@@ -308,6 +316,15 @@ async function main() {
       }
     }
   }
+
+  // Drain the Morse/Walrus evidence queue after all listing/slot writes. Live
+  // writes are asynchronous inside the product flow; the seed waits so the
+  // demo can end with concrete artifact rows/links.
+  console.log('\n  Publishing Morse/Walrus evidence...');
+  const backfill = await morseSvc.enqueueExistingArtifacts();
+  const morseReport = await morseSvc.publishPending({ limit: 100, includeFailed: true });
+  console.log(`    queued existing artifacts: ${backfill.listings} listings + ${backfill.slotReceipts} slot receipts`);
+  console.log(`    morse: ${morseReport.published} published, ${morseReport.failed} failed, mock=${morseSvc.mock}`);
 
   const sum = await usageSvc.summary();
   console.log(`\n✅ Beachhead seed done — ${created.length} listings, ${channelIds.length} channels, usage: ${sum.total_events} events (${sum.sponsored_events} sponsored, ${sum.organic_events} organic), spend ${sum.spend_usdc} USDC`);

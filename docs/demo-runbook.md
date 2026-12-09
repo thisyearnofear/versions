@@ -18,6 +18,35 @@ with attribution or paid as a sponsor slot, settled 60/30/10 on Arc.
   split into three confirmed legs (see proof below).
 - **2 usage events** — 1 sponsored + 1 organic, `by_reporter` split visible.
 
+
+## Arc + Walrus challenge proof layer
+
+The challenge demo now has a second artifact surface: listing manifests and
+paid-slot receipts publish through Morse onto Walrus while Arc remains the
+settlement rail. The causal demo is:
+
+1. open a paid listing and its **Public artifact** panel;
+2. open the Walrus JSON manifest and show the pricing/disclosure/attribution;
+3. pay the placement on Arc testnet;
+4. open the placement's public artifact and show the Arc payment hash plus the
+   supplier/channel/platform legs embedded in the receipt;
+5. open the same hashes on ArcScan.
+
+Local/operator commands:
+
+```bash
+npm run morse:bootstrap   # one-time, after funding publisher key with testnet SUI + WAL
+npm run seed:marketplace  # seeds catalog + paid proof, then drains artifact queue
+npm run morse:backfill    # queue/drain artifacts for an existing database
+```
+
+If Morse env is absent the UI says **Demo artifact** / artifact queued honestly;
+never narrate those rows as live Walrus writes. `GET /api/health/ready` reports
+`providers.morse.mock` and `providers.morse.network`.
+
+Validated live testnet evidence (real payment, `payment_mock=false`) is recorded in
+`docs/arc-walrus-challenge.md`; use the `f70a985c…` receipt, not the earlier rehearsal receipts.
+
 ## Click-through (5 min)
 
 1. **Browse** — https://versions.persidian.com/discover
