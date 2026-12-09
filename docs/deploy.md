@@ -39,6 +39,37 @@ Emergencies:
 
 Hosting direction: [architecture-split.md](./architecture-split.md).
 
+## Netlify UI deploys
+
+The Netlify site is normally deployed manually after the API is healthy. Build
+first, then deploy the **plugin-generated static root**, not raw `.next`:
+
+```bash
+netlify build --context production
+netlify deploy --no-build --dir .netlify/static --message "<deploy note>"
+```
+
+Deploying `--dir .next` (or accepting the configured `.next` publish directory)
+can create HTML routes that return 200 while `/_next/static/*` assets return
+404, leaving production unstyled. The correct static root is `.netlify/static`;
+the already-generated Next server-handler function is still picked up from
+`.netlify/functions` and its manifest. Always verify the draft by extracting a
+referenced CSS and JS chunk from the draft HTML and requiring both to return
+200 before promoting.
+
+Direct production deploy creation may be forbidden on the current free team.
+The supported recovery path is to create a draft deploy, verify it, then promote
+that draft through the API:
+
+```bash
+netlify api restoreSiteDeploy --data '{"site_id":"<site-id>","deploy_id":"<draft-id>"}'
+```
+
+If a bad publish reaches production, restore the previous known-good deploy
+through the same endpoint before continuing diagnosis. Do not work around the
+Free-plan “Powered by Netlify” badge with CSS or script injection; Netlify
+controls it at the edge and unlocking the setting is a plan/account decision.
+
 ### Disk / uploads (box)
 
 Object storage is **Grove** (Lens) — no Pinata JWT. Set `GROVE_CHAIN_ID=232`

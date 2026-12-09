@@ -138,11 +138,11 @@ settlement/refund transaction receipts.
 
 | Leg | Amount | ArcScan |
 |-----|--------|---------|
-| CPM budget payment, buyer → platform | 1.00 USDC | [`0x1d09…e849d`](https://testnet.arcscan.app/tx/0x0fa89a4705d07262a2fb4f36986d36a25dfd20767101f841796c5a3caea80465) |
-| Supplier 60% of actual spend | 0.30 USDC | [`0x8ed6…506fb`](https://testnet.arcscan.app/tx/0x0da6b8853a7f4a75dcca2cd3e251a531fd70226483591a64664793036a1b4aaa) |
-| Channel 30% of actual spend | 0.15 USDC | [`0x2b5b…a1514`](https://testnet.arcscan.app/tx/0x0693105f75228d9c45f0c38a41a4ca8896ea82538417f6b9548c43e22ffac5bc) |
-| Platform 10% of actual spend | 0.05 USDC | [`0x5fc9…7d0b9`](https://testnet.arcscan.app/tx/0x4a319bf78d855c6b4439e6a6564781940221b1ebffccf71a63b86fa97b6d1585) |
-| Unused budget refund, platform → buyer | 0.50 USDC | [`0x5f1b…7f7b7`](https://testnet.arcscan.app/tx/0x61c62e0f48abf9fee9962642d4d808ff97535a4e82a9ff60e106f6c3b8df6439) |
+| CPM budget payment, buyer → platform | 1.00 USDC | [`0x0fa8…0465`](https://testnet.arcscan.app/tx/0x0fa89a4705d07262a2fb4f36986d36a25dfd20767101f841796c5a3caea80465) |
+| Supplier 60% of actual spend | 0.30 USDC | [`0x0da6…4aaa`](https://testnet.arcscan.app/tx/0x0da6b8853a7f4a75dcca2cd3e251a531fd70226483591a64664793036a1b4aaa) |
+| Channel 30% of actual spend | 0.15 USDC | [`0x0693…c5bc`](https://testnet.arcscan.app/tx/0x0693105f75228d9c45f0c38a41a4ca8896ea82538417f6b9548c43e22ffac5bc) |
+| Platform 10% of actual spend | 0.05 USDC | [`0x4a31…1585`](https://testnet.arcscan.app/tx/0x4a319bf78d855c6b4439e6a6564781940221b1ebffccf71a63b86fa97b6d1585) |
+| Unused budget refund, platform → buyer | 0.50 USDC | [`0x61c6…6439`](https://testnet.arcscan.app/tx/0x61c62e0f48abf9fee9962642d4d808ff97535a4e82a9ff60e106f6c3b8df6439) |
 
 Production readiness at verification time: `status=ready`, `morse.mock=false`,
 `morse.network=testnet`, `arc.mock=false`. The public slot API also exposes the
@@ -311,7 +311,7 @@ revision chain prove the ordering.
 - Independent proof page: <https://versions.persidian.com/proof/slots/708a73a1-6290-4c7e-b3a5-6383c8e8143d>
 - Verifier JSON: <https://api.versions.persidian.com/api/v1/proof/slots/708a73a1-6290-4c7e-b3a5-6383c8e8143d/verify>
 - Walrus listing manifest: <https://aggregator.walrus-testnet.walrus.space/v1/blobs/QFaRgTaWdDdbZnIpZRuOrtb28GP9VE0TZ_1dCJvfqRU>
-- Activation revision 0: <https://aggregator.walrus-testnet.walrus.space/v1/blobs/rgHJz7f_TsZ_DBf4diPav9li3xy2KGGXAcPYU1rdRv0>
+- Activation revision 0: <https://aggregator.walrus-testnet.walrus.space/v1/blobs/lWeYOtuIWGF1zaPmO1t9SvCbkzQzWuQOb2Vxb-FaskU>
 - Completion revision 1: <https://aggregator.walrus-testnet.walrus.space/v1/blobs/rgHJz7f_TsZ_DBf4diPav9li3xy2KGGXAcPYU1rdRv0>
 - Arc payment: <https://testnet.arcscan.app/tx/0x0fa89a4705d07262a2fb4f36986d36a25dfd20767101f841796c5a3caea80465>
 - Arc refund: <https://testnet.arcscan.app/tx/0x61c62e0f48abf9fee9962642d4d808ff97535a4e82a9ff60e106f6c3b8df6439>
