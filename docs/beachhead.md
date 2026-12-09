@@ -21,11 +21,42 @@ not the whole catalog.
 
 **Batch / script:** `npm run seed` still seeds the legacy demo catalog; `npm run seed:marketplace` / `npm run seed:all` are the beachhead primitives. Both call the service layer directly — no HTTP, works against PGlite and Neon alike.
 
+## House channel (dogfood demand)
+
+We operate our own distribution — a faceless YouTube automation
+channel and a podcast, both in the beachhead ethos — built with the
+same creation tooling our target operators use. The house channel is
+a real customer of the rail: it sources free-tier listings and renders
+`attribution_text` unmodified, buys paid slots through the self-serve
+Arc checkout at list price on the same 60/30/10 split, and reports
+where each use ran (`videoUrl` / episode URL) via `POST /api/v1/usage`.
+
+The output is the case-study kit — video URL → rendered attribution →
+`/t/:code` clicks → settled `slot_leg` with tx hash → `platform_api`
+reach — a receipt trail a partner can walk end-to-end, and the logged
+uses that feed the ethos embeddings.
+
+Discipline:
+
+- House-channel IDs are flagged internally; internal `slot_legs` /
+  `usage_events` must be excludable from every partner-facing
+  aggregate. The house channel proves the rail works — never that
+  external demand exists.
+- No inventory priority; the channel is disclosed as ours wherever it
+  transacts.
+- Timeboxed experiment with a written exit criterion — if the channel
+  can't reach its logged-uses/subscriber threshold in the window, the
+  ethos demand signal is thin; kill or pivot the niche.
+- Platform-policy incidents (demonetization, strikes on faceless/
+  automated content) are market research — the same walls our
+  operators hit.
+
 **What not to claim**
 
 - A high match count is not liquidity — liquidity is **logged uses**.
 - A `mock`-sourced channel is not verified demand — `can_buy_slots` must be `true`.
 - Channel-reported `usage_events` are not platform-verified delivery — always quote the `by_reporter` split.
+- A house-channel purchase is not external demand — internal legs are flagged and quoted separately.
 
 Success (post-seed this is already true locally): ≥2 distinct ethos queries that each return ≥10 relevant listings; ≥1 verified external channel; ≥1 paid slot that settled and logged a usage with a video URL. Then widen the niche — add a second ethos (e.g. thriller tension or morning routine) rather than scattering tags.
 

@@ -61,6 +61,11 @@ settlement as flat **60/30/10 supplier / channel / platform** legs on
 Arc. We sell the **placed, trackable outcome** — not a similarity API,
 not a bespoke license, not a streaming surface.
 
+We run the loop ourselves: a house channel (faceless YouTube +
+podcast) buys through the same checkout at the same split, so every
+claim above resolves to a live receipt. Internal legs are flagged —
+they never inflate the demand story.
+
 ## The honesty is the product
 
 - **Reach:** only platform-API numbers count; self-reported numbers

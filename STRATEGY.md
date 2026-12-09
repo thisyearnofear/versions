@@ -149,6 +149,13 @@ listing.
   settled and every `usage_event` with spend is a verifiable receipt.
 - **We are the best operator, not network-neutral.** Win our own
   marketplace liquidity first; let others consume the rail later.
+- **The house channel is the proof surface.** We run our own channel —
+  faceless YouTube automation + a podcast — in the beachhead ethos
+  with the same tooling our target operators use, buying paid slots
+  through the real Arc checkout at list price. It manufactures the
+  video-URL → `/t/:code` → `slot_leg` receipt trail that is the sales
+  artifact; internal legs are flagged so they never inflate demand
+  metrics. Discipline + exit criterion: [docs/beachhead.md](./docs/beachhead.md).
 
 ## 6. Beachhead → expand
 
@@ -160,7 +167,9 @@ listing.
    and logs usage where it ran. Go/no-go by evidence:
    - *Supply:* ≥50 listings across both catalogs, ≥1 tag that actually
      discriminates (not "music"), ≥1 paid listing with cap+disclosure.
-   - *Demand:* ≥3 verified channels; ≥1 paid slot bought self-serve;
+   - *Demand:* ≥3 verified **external** channels (the house channel —
+     §5 — manufactures the receipt trail but never counts toward this
+     bar); ≥1 paid slot bought self-serve;
      ≥1 channel reports where it ran (video URL) without being chased.
    - *Ops:* every paid listing shows `remaining_budget`; every spend
      event resolves to a slot leg; no spend without a slot; no self-
@@ -183,6 +192,16 @@ listing.
   versioned (`marketplace-1.0.0` stamped on every row) and auditable.
 - **Two-sided cold start.** Invited supply + invited channels only at
   first; open supply without channel verification invites fraud.
+- **House-channel self-dealing.** Running our own channel validates
+  the rail, not the marketplace — a house purchase is a demo, not
+  demand. Internal slots/usage are flagged and excludable from every
+  partner-facing aggregate; the house channel pays list price at the
+  same 60/30/10 and is disclosed as ours (channel-conflict optics are
+  real — no inventory priority, ever).
+- **Platform policy risk.** Faceless/automated YouTube content can be
+  demonetized or struck — the same risk our beachhead operators face,
+  so incidents are market research, not just cost. The house channel
+  is a timeboxed experiment with a written exit criterion.
 - **Claim honesty.** "Settled" only for uses VERSIONS tracks and caps;
   "verified reach" only for `stats_source = 'platform_api'`. Never
   upgrade a `mock` or `channel`-reported row in copy.
@@ -196,7 +215,10 @@ and settlement for artist-authorized versions" (STRATEGY.md @ 2026-08).
 Weak demand for per-program bespoke licensing + the need for a
 distribution-side monetization wedge drove the 2026-09 pivot to a
 dual-vertical marketplace with NCS as the model. The settlement, Arc,
-and embedding rails are unchanged; the thesis and supply primitive are.*
+and embedding rails are unchanged; the thesis and supply primitive are.
+2026-11: formalized the house-channel dogfood program (§5/§6/§7) — we
+operate a channel ourselves to manufacture the receipt trail, with
+internal legs flagged so they never pass as external demand.*
 
 *This file is the source of truth for product strategy. Do not duplicate
 the reasoning in README.md — link here. Implementation: [docs/README.md](./docs/README.md).*
