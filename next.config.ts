@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
   // Walrus ships Node WASM bindings; bundling them rewrites the wasm path
   // and breaks production page-data collection. Keep the SDK external.
   serverExternalPackages: ["@mysten/walrus", "@mysten/walrus-wasm"],
+  outputFileTracingIncludes: {
+    "/*": [
+      // @mysten/sui 2.38 has transaction-data internals that static tracing
+      // misses when @mysten/walrus is kept external for its WASM bindings.
+      "node_modules/@mysten/sui/dist/transactions/data/internal.mjs",
+      "node_modules/@mysten/sui/dist/transactions/data/v1.mjs",
+      "node_modules/@mysten/sui/dist/transactions/data/v2.mjs",
+    ],
+  },
   outputFileTracingExcludes: {
     "*": [
       ".git/**",
