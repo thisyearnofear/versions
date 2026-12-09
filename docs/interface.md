@@ -65,12 +65,12 @@ Three doors, as mandated (`src/components/SiteHeader.tsx`): Browse
 
 | Surface | Files | Job today | Marketplace read | Gap |
 |---|---|---|---|---|
-| `/` Home | `src/app/page.tsx`, `src/components/home/LandingExperience.tsx` | Route each side; prove rails | **OK** | ✅ shelf line (`N listings live · N free with credit · N paid placements`) read from the API, ✅ `LiveDemoButton` remounted in the proof section, ✅ secondary CTA → `/discover#channel-probe`. Still open: price on the hero's featured match |
-| `/discover` Browse | `src/app/discover/page.tsx`, `src/components/discovery/{MarketplaceBrowse,InventoryHeader,ChannelProbe}.tsx`, `src/components/marketplace/{PriceBadge,FitNote}.tsx` | Shop | **OK** | ✅ inventory header (`total` + pre-facet `counts`), ✅ server-side sort, ✅ price overlay badge in the first two card fields, ✅ prose-first `FitNote`, ✅ guest `ChannelProbe` with no auth. ✅ guest kit (`Add to kit` + `KitBar`). Still open: desktop facets rail, load-more cadence |
+| `/` Home | `src/app/page.tsx`, `src/components/home/LandingExperience.tsx` | Route each side; prove rails | **OK** | ✅ shelf line (`N listings live · N free with credit · N paid placements`) read from the API, ✅ featured match media + price label, ✅ primary `Browse the catalog` CTA above the fold, ✅ latest public proof strip when a live receipt exists, ✅ `LiveDemoButton` remounted in the proof section, ✅ secondary CTA → `/discover#channel-probe` |
+| `/discover` Browse | `src/app/discover/page.tsx`, `src/components/discovery/{MarketplaceBrowse,InventoryHeader,ChannelProbe}.tsx`, `src/components/marketplace/{PriceBadge,FitNote}.tsx` | Shop | **OK** | ✅ inventory header (`total` + pre-facet `counts`), ✅ server-side sort, ✅ price overlay badge in the first two card fields, ✅ prose-first `FitNote`, ✅ guest `ChannelProbe` with no auth. ✅ guest kit (`Add to kit` + `KitBar`), ✅ desktop rail: compact probe + kind/tier/sort rail beside a shelf that starts above the fold. Still open: load-more cadence |
 | `/listings/:id` | `src/app/listings/[id]/page.tsx`, `src/components/marketplace/BuyBox.tsx`, `PublishingKit.tsx` | Decide + act | **OK** | ✅ sticky price-first `BuyBox` (price headline + `PriceBadge` + campaign left + disclosure + 60/30/10 + ONE primary CTA) is the decision surface; ✅ `PublishingKit` de-prioritized to archival reference below the fold; ✅ tags + supplier are browse links; ✅ free `Copy credit — use it now` with toast + credit panel in the box; paid `Reserve/Buy` → placement pay step |
 | `/channels` workspace | `src/components/channels/{ChannelWorkspace,ChannelEarnings}.tsx`, `src/app/api/v1/channels/[channelId]/earnings/route.ts`, `src/services/slots.ts:earningsForChannel` | Prove you get paid | **OK** | ✅ `ChannelEarnings` — `You keep 30%` from `SLOT_SPLITS`, settled vs pending from `slot_legs` on Arc, recent legs with tx links; ✅ non-owner explainer (`60/30/10` + `slot_legs` note, no amounts) |
-| `/placements/:slotId` | `src/app/placements/[slotId]/page.tsx`, `src/components/placements/PlacementWorkspace.tsx` | Pay, run, report, settle | **Strong** | Best-built surface; voice is internal ("Payout status", "model", "accrued spend"); no stage rail; report form demands impressions/clicks the operator does not track |
-| `/proof/slots/:slotId` | `src/app/proof/slots/[slotId]/page.tsx`, `src/services/proof-verification.ts` | Independently verify the placement evidence | **OK** | Public verifier: Walrus bytes are re-downloaded and hashed, listing cross-links checked, Arc payment/settlement/refund receipts checked; supports the artifact proof without becoming a buyer door |
+| `/placements/:slotId` | `src/app/placements/[slotId]/page.tsx`, `src/components/placements/PlacementWorkspace.tsx` | Pay, run, report, settle | **Strong** | ✅ dark `PlacementStageRail` (`Reserved → Paid → Live → Delivered → Settled`) with budget/spend/refund metrics and a public proof CTA; ✅ owner panel now uses `Budget & settlement` / `Where the money went`; still open: report form demands impressions/clicks the operator does not track |
+| `/proof/slots/:slotId` | `src/app/proof/slots/[slotId]/page.tsx`, `src/services/proof-verification.ts` | Independently verify the placement evidence | **OK** | Public verifier: Walrus bytes are re-downloaded and hashed, listing cross-links checked, Arc payment/settlement/refund receipts checked; ✅ judge-legible KPI hero (`budget · spend · refund · legs · revision · checks passed`), ✅ four-step proof explainer, grouped artifact and transaction cards |
 | `/submit` Supply | `src/app/submit/page.tsx`, `src/components/supply/{SupplyPanel,SupplyCreator,SupplierListings}.tsx` | Create listing; manage; see activity | **Partial** | First-run supplier sees an empty state and a `0.50 USDC` upload toll before any value; no example to fork; two-column form + live preview is good |
 | `/channels` | `src/app/channels/page.tsx`, `src/components/channels/{ChannelProbePanel,ChannelOnboarding}.tsx` | Connect + verify reach | **OK** | ✅ guest-first `ChannelProbePanel` first (paste URL/@handle + vibe → `browseHref({ q })`, no auth/wallet, `probe_run surface:channels`) sits above the fold; ✅ `Save & verify — make it yours` second with `you keep 30%` + `60/30/10 on Arc`, white inputs, `Save & verify →` CTA (`aria-label Save and verify`). Workspace at `/channels/[channelId]` remains the earnings surface |
 | `/auth/signin` | `src/app/auth/signin/page.tsx`, `src/lib/auth.ts`, `src/components/wallet/WagmiConnectButton.tsx` | Identity | **Partial** | ✅ dead-thesis copy purged ("Channel access", marketplace promise, header tooltip). Open `decision`: still wallet-only (`Credentials({ name: "Wallet" })`) so the wedge persona meets a wallet before value |
@@ -272,8 +272,8 @@ what it costs, what you must render, who gets paid. Three short clauses.
   **density** — `.marketplace-grid` should reach 4 columns ≥1400px with a
   tighter gap; mobile keeps 1 → 2.
 - **Add:** image-forward cards. Music: cropped generated cover + waveform.
-  Products: first image as hero, `object-cover` (today `ListingMedia`
-  letterboxes with `object-contain` and falls back to a text tile).
+  Products: first image as hero, `object-cover` (`ListingMedia` now
+  cover-crops and falls back to a generated editorial tile rather than a blank panel).
 - **Add:** exactly one dark, high-contrast surface per page maximum — the
   buy box or the proof strip. Today `marketplace-stage` on `/` is the only
   one and it's showing a *demo*, not a *price*.
@@ -331,19 +331,19 @@ typecheck fails otherwise:
 6. ✅ `BuyBox` on `/listings/:id` — sticky price-first decision surface; single CTA per tier; clipboard panel de-prioritized to archival reference below the fold. *Files:* `src/components/marketplace/BuyBox.tsx`, `src/app/listings/[id]/page.tsx`; **deleted** `src/components/marketplace/ListingActions.tsx`.
 7. ✅ `KitBar` (guest localStorage, cross-tab) + `Copy credits` / `Export .txt` + expandable shortlist. Only free credit lines ship; paid rows stay a shortlist with `Reserve →`.
 8. ✅ Channel earnings — `You keep 30%` from `SLOT_SPLITS`, settled vs pending from `slot_legs` on Arc, owner-only amounts, public split explainer. *Files:* `src/components/channels/ChannelEarnings.tsx`, `src/app/api/v1/channels/[channelId]/earnings/route.ts`, `src/services/slots.ts:earningsForChannel`.
-9. Media treatment: cover-cropped cards + play affordance (music), hero image (placements) — still open.
+9. ✅ Media treatment: cover-cropped cards with `object-cover` + generated no-media artwork (music waveform / placement road-line variants).
 10. Supplier identity: make the supplier name link to `/discover?supplier=` (minimum) — **partial** (listing page supplier + tags now link to `/discover?q=` / `?kind=`; browse filter still by `q`).
 11. ✅ `/channels` guest-first — `ChannelProbePanel` first (`See what fits this channel` → `browseHref({ q })`, no auth), `Save & verify — make it yours` second with `you keep 30%` + `60/30/10` + `Save & verify →` (white inputs, `aria-label Save and verify`). *Files:* `src/app/channels/page.tsx`, `src/components/channels/ChannelProbePanel.tsx`, `src/components/channels/ChannelOnboarding.tsx`.
 
 **P2 — polish + de-orphan**
 
-12. `StageRail` on `/placements/:slotId` + marketplace voice in
-    `PlacementWorkspace`.
+12. ✅ `StageRail` on `/placements/:slotId` + marketplace voice in
+    `PlacementWorkspace` — shipped as `PlacementStageRail` with budget/spend/refund metrics and the public proof CTA.
 13. Simplify `UsageReporter` defaults (impressions/clicks optional with
     honest `channel-reported` labelling; never infer platform-verified).
 14. Supply first-run: waive or absorb the `0.50 USDC` upload toll for a
     first marketplace listing; add a forkable example listing.
-15. Desktop facets rail; keep chips on mobile.
+15. ✅ Desktop facets/context rail; shelf starts beside it above the fold. Load-more cadence remains open.
 16. Delete `WaveformGallery`, `SpectrumOrb`, `PaginationControls`,
     `AudioPlayer`; resolve `HowItWorks` / `WedgeDiagram` /
     `WalletGlossary` (remount or remove); keep the three doors.

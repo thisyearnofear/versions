@@ -14,12 +14,13 @@ export default function DiscoverPage() {
       <div className="flex flex-col flex-1">
         <SiteHeader active="browse" />
         <main className="flex-1">
-          <Container size="wide" className="py-10">
+          <Container size="xwide" className="py-6">
             <FadeIn>
               <PageIntro
                 eyebrow="Browse"
-                title="Find listings that fit your channel."
-                intro="Search the vibe you publish — tracks and product placements ranked to your channel's ethos. Free listings carry a required credit; paid placements show flat-fee or CPM pricing up front."
+                title="Supply that fits your channel."
+                intro="Tracks and product placements with prices, fit notes, disclosure, and proof up front."
+                compact
               />
             </FadeIn>
             <FadeIn delay={0.06}>

@@ -334,6 +334,12 @@ body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (min-width: 1400px) {
+  .marketplace-grid {
+    gap: 0.875rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 .marketplace-columns {
   display: grid;
   gap: 1.5rem;

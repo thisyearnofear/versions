@@ -82,6 +82,14 @@ interface SearchResult {
   degraded?: boolean;
 }
 
+interface LatestProof {
+  slot_id: string;
+  entry_id: string | null;
+  revision_id: string | null;
+  network: string;
+  updated_at: string;
+}
+
 function pricingLabel(l: MarketplaceListing): string {
   if (l.tier === "free") return "Free · required credit";
   const p = l.pricing;
@@ -101,8 +109,10 @@ export function LandingExperience() {
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<MarketplaceCounts | null>(null);
+  const [latestProof, setLatestProof] = useState<LatestProof | null>(null);
   const [scope] = useState(() => createRequestScope());
   const [catalogScope] = useState(() => createRequestScope());
+  const [proofScope] = useState(() => createRequestScope());
 
   const selected = rows.find((r) => r.id === selectedId) ?? rows[0] ?? null;
   const rowKey = rows.map((r) => r.id).join("|");
@@ -211,6 +221,18 @@ export function LandingExperience() {
     return () => catalogScope.cancel();
   }, [catalogScope]);
 
+  useEffect(() => {
+    const { signal, isCurrent } = proofScope.start();
+    marketplaceRequest<{ proof?: LatestProof | null }>("/api/v1/proof/latest", { signal })
+      .then((data) => {
+        if (isCurrent()) setLatestProof(data.proof ?? null);
+      })
+      .catch(() => {
+        if (isCurrent()) setLatestProof(null);
+      });
+    return () => proofScope.cancel();
+  }, [proofScope]);
+
   // MODULAR: hero search routes to the marketplace browse (?q=), not the
   // legacy supervisor brief search (?brief=). Music + placements rank by
   // channel-ethos semantic / tag match on /discover; ?brief= stays the
@@ -225,7 +247,7 @@ export function LandingExperience() {
   return (
     <main className="flex-1">
       <section className="px-4 sm:px-6" aria-label="Find your fit">
-        <div className="mx-auto grid max-w-6xl gap-10 py-12 md:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+        <div className="mx-auto grid max-w-6xl gap-8 py-8 md:py-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
           <motion.div initial="hidden" animate="show">
             <motion.p variants={rise} custom={0} className="kicker kicker--accent mb-3">
               Music + product placements
@@ -233,7 +255,7 @@ export function LandingExperience() {
             <motion.h1
               variants={rise}
               custom={1}
-              className="font-serif text-4xl font-black leading-[1.02] tracking-tight sm:text-5xl md:text-6xl"
+              className="font-serif text-4xl font-black leading-[1.02] tracking-tight sm:text-5xl"
             >
               Music and products that <em className="italic text-[var(--color-rust)]">belong</em> on
               your channel.
@@ -245,14 +267,6 @@ export function LandingExperience() {
             >
               Find listings that fit what you publish. Use free listings with the required credit, or
               buy a paid placement with clear pricing, disclosure, and tracking.
-            </motion.p>
-            <motion.p
-              variants={rise}
-              custom={3}
-              className="mt-3 max-w-lg font-serif text-[15px] leading-snug text-[var(--color-ink-3)]"
-            >
-              One marketplace for both sides of a placement — suppliers list a track or product once
-              under a blanket agreement; every use leaves a record.
             </motion.p>
             {catalog && catalog.total > 0 && (
               <motion.p
@@ -274,7 +288,7 @@ export function LandingExperience() {
                 e.preventDefault();
                 submit(q);
               }}
-              className="card-surface mt-6 flex flex-col gap-2 p-2 sm:flex-row sm:items-stretch sm:gap-0 sm:p-1.5"
+              className="card-surface mt-5 flex flex-col gap-2 p-2 sm:flex-row sm:items-stretch sm:gap-0 sm:p-1.5"
             >
               <input
                 value={q}
@@ -289,7 +303,7 @@ export function LandingExperience() {
               </button>
             </motion.form>
             <motion.div variants={rise} custom={6} className="mt-3 flex flex-wrap items-center gap-2">
-              <Link href="/discover" className="btn-secondary inline-flex">
+              <Link href="/discover" className="btn-primary inline-flex">
                 Browse the catalog
               </Link>
               <Link href="/discover#channel-probe" className="btn-secondary inline-flex">
@@ -297,7 +311,7 @@ export function LandingExperience() {
               </Link>
             </motion.div>
 
-            <motion.nav variants={rise} custom={7} aria-label="Who this is for" className="mt-8">
+            <motion.nav variants={rise} custom={7} aria-label="Who this is for" className="mt-6">
               <p className="marketplace-label">Who it&apos;s for</p>
               <ul className="mt-2 flex flex-wrap gap-x-7 gap-y-2">
                 {WAYFINDERS.map((w, i) => (
@@ -320,7 +334,7 @@ export function LandingExperience() {
             </motion.nav>
 
             <motion.div variants={rise} custom={8}>
-              <p className="marketplace-label mt-8">Example channel context · live catalog matches</p>
+              <p className="marketplace-label mt-6">Example channel context · live catalog matches</p>
               <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Example channel contexts">
                 {CONTEXT_CHIPS.map((chip) => (
                   <button
@@ -749,7 +763,45 @@ export function LandingExperience() {
               </dd>
             </motion.div>
           </motion.dl>
-          <div className="mt-10">
+          {latestProof && (
+            <motion.div
+              variants={rise}
+              initial="hidden"
+              whileInView="show"
+              viewport={VIEW_ONCE}
+              className="mt-8 overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-ink)] p-5 text-[var(--color-paper)] shadow-[var(--shadow-lift)]"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="max-w-xl">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-paper)]/60">
+                    Live public proof · {latestProof.network}
+                  </p>
+                  <h3 className="mt-1 font-serif text-xl font-black tracking-tight">
+                    A completed placement receipt is already verifiable.
+                  </h3>
+                  <p className="mt-2 font-serif text-[14px] leading-snug text-[var(--color-paper)]/72">
+                    Entry {latestProof.entry_id ?? "—"}, revision {latestProof.revision_id ?? "0"} — Walrus bytes,
+                    cross-links, Arc payment, settlement legs, and refund checks are recomputed independently.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    href={`/proof/slots/${latestProof.slot_id}`}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-paper)] px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-ink)] transition-colors hover:bg-[var(--color-rust)] hover:text-[var(--color-paper)]"
+                  >
+                    Verify the receipt →
+                  </Link>
+                  <Link
+                    href={`/placements/${latestProof.slot_id}`}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-paper)]/30 px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-paper)] transition-colors hover:border-[var(--color-rust)] hover:bg-[var(--color-rust)]"
+                  >
+                    View placement
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          )}
+          <div className="mt-8">
             <LiveDemoButton />
           </div>
           <div className="mt-8">

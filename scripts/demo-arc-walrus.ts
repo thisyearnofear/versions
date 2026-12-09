@@ -19,7 +19,7 @@ const platformWallet = process.env.ARC_WALRUS_DEMO_WALLET || process.env.PLATFOR
 const buyerWallet = process.env.ARC_WALRUS_BUYER_WALLET || platformWallet;
 const buyerWalletPrivateKey = process.env.ARC_WALRUS_BUYER_PRIVATE_KEY;
 
-const demoListingTitle = 'Arc + Walrus CPM Demo Sponsor Pack';
+const demoListingTitle = process.env.ARC_WALRUS_DEMO_LISTING_TITLE || 'Noir Optics Night Drive Sponsor Pack';
 const demoChannelUrl = process.env.DEMO_CHANNEL_URL || 'https://www.youtube.com/@LofiGirl';
 const demoChannelNiche = process.env.DEMO_CHANNEL_NICHE || 'lo-fi night drive / study streams';
 const demoChannelEthos = process.env.DEMO_CHANNEL_ETHOS || 'Lo-fi night drive streams, study beats, chillhop, midnight focus';
@@ -69,9 +69,9 @@ async function main() {
       kind: 'placement',
       title: demoListingTitle,
       supplierName: 'Noir Optics',
-      summary: 'A night-drive sponsor artifact for the Arc + Walrus challenge: product placement creative, attribution terms, price, and settlement metadata published as a portable commercial manifest.',
-      tags: ['night drive', 'lo-fi', 'sponsor', 'arc', 'walrus'],
-      images: ['https://picsum.photos/seed/versions-arc-walrus/600/400'],
+      summary: 'A cinematic night-drive sponsorship pack: product placement creative, attribution terms, price, and settlement metadata carried as one portable commercial artifact.',
+      tags: ['night drive', 'lo-fi', 'sponsor', 'optics', 'cinematic'],
+      images: ['https://versions.persidian.com/demo/noir-optics-night-drive.svg'],
       tier: 'paid',
       pricing: { model: 'cpm', cpmUsdc: '10' },
       budgetCapUsdc: '5',

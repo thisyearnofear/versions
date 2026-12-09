@@ -30,7 +30,7 @@ export function handleFromChannelInput(raw: string): string {
   return "";
 }
 
-export function ChannelProbe() {
+export function ChannelProbe({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const [channel, setChannel] = useState("");
   const [vibe, setVibe] = useState("");
@@ -55,15 +55,16 @@ export function ChannelProbe() {
         e.preventDefault();
         submit();
       }}
-      className="card-surface scroll-mt-24 p-4 sm:p-5"
+      className={compact ? "card-surface scroll-mt-24 p-3" : "card-surface scroll-mt-24 p-4 sm:p-5"}
       aria-label="Preview supply for your channel"
     >
       <p className="kicker kicker--accent">Preview for your channel</p>
       <p className="mt-1 font-serif text-[15px] leading-snug text-[var(--color-ink-2)]">
-        Paste your channel and the vibe you publish — we rank the catalog against it. No account,
-        nothing saved.
+        {compact
+          ? "Paste a channel and vibe — no account, nothing saved."
+          : "Paste your channel and the vibe you publish — we rank the catalog against it. No account, nothing saved."}
       </p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <div className={compact ? "mt-3 grid gap-2" : "mt-3 grid gap-2 sm:grid-cols-2"}>
         <label className="grid gap-1">
           <span className="marketplace-label">Your channel (URL, @handle, or name)</span>
           <input

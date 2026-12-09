@@ -3,10 +3,11 @@
 // and Arc transaction success without trusting the marketplace UI copy.
 
 import { createHash } from 'crypto';
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { db } from '../lib/db';
 import { morseEntries as morseEntriesTable, slotLegs as slotLegsTable, slots as slotsTable } from '../lib/schema';
 import { requestJson } from '../lib/http';
+import { fromMicroUsdc, toMicroUsdc } from './settlement';
 
 export type ProofCheckStatus = 'pass' | 'fail' | 'pending' | 'skipped';
 
@@ -44,6 +45,26 @@ export interface SlotProofVerification {
     payment_mock: boolean;
     explorer_urls: string[];
   };
+  facts?: {
+    pricing_model: string;
+    budget_usdc: string | null;
+    flat_fee_usdc: string | null;
+    cpm_usdc: string | null;
+    spent_usdc: string;
+    budget_remaining_usdc: string | null;
+    completion_refund_usdc: string | null;
+    impressions_delivered: number;
+    clicks_delivered: number;
+    settlement_legs: Array<{ recipient_role: string; amount_usdc: string; tx_hash: string | null }>;
+  };
+}
+
+
+function remainingBudget(spent: string, budget: string | null): string | null {
+  if (!budget) return null;
+  const cap = toMicroUsdc(budget);
+  const used = toMicroUsdc(spent);
+  return fromMicroUsdc(cap > used ? cap - used : 0n);
 }
 
 function sha256(bytes: Uint8Array): string {
@@ -103,6 +124,45 @@ function overall(checks: ProofCheck[]): ProofCheckStatus {
   if (checks.some((item) => item.status === 'pending')) return 'pending';
   if (checks.every((item) => item.status === 'skipped')) return 'skipped';
   return 'pass';
+}
+
+
+export interface LatestPublishedSlotProof {
+  slot_id: string;
+  entry_id: string | null;
+  revision_id: string | null;
+  network: string;
+  updated_at: string;
+}
+
+export async function findLatestPublishedSlotProof(): Promise<LatestPublishedSlotProof | null> {
+  const [row] = await db
+    .select({
+      entityId: morseEntriesTable.entityId,
+      entryId: morseEntriesTable.entryId,
+      revisionId: morseEntriesTable.revisionId,
+      network: morseEntriesTable.network,
+      updatedAt: morseEntriesTable.updatedAt,
+    })
+    .from(morseEntriesTable)
+    .where(
+      and(
+        eq(morseEntriesTable.entityType, 'slot_receipt'),
+        eq(morseEntriesTable.collectionName, 'slot-receipts'),
+        eq(morseEntriesTable.status, 'published'),
+        eq(morseEntriesTable.mock, false),
+      ),
+    )
+    .orderBy(desc(morseEntriesTable.updatedAt))
+    .limit(1);
+  if (!row) return null;
+  return {
+    slot_id: row.entityId,
+    entry_id: row.entryId,
+    revision_id: row.revisionId,
+    network: row.network,
+    updated_at: row.updatedAt.toISOString(),
+  };
 }
 
 export async function verifySlotProof(slotId: string): Promise<SlotProofVerification | null> {
@@ -316,6 +376,22 @@ export async function verifySlotProof(slotId: string): Promise<SlotProofVerifica
       payment_tx_hash: claimedPayment ?? null,
       payment_mock: slot.paymentMock,
       explorer_urls: explorerUrls,
+    },
+    facts: {
+      pricing_model: slot.pricingModel,
+      budget_usdc: slot.budgetUsdc,
+      flat_fee_usdc: slot.flatFeeUsdc,
+      cpm_usdc: slot.cpmUsdc,
+      spent_usdc: slot.spentUsdc,
+      budget_remaining_usdc: remainingBudget(slot.spentUsdc, slot.budgetUsdc),
+      completion_refund_usdc: slot.completionRefundUsdc,
+      impressions_delivered: slot.impressionsDelivered,
+      clicks_delivered: slot.clicksDelivered,
+      settlement_legs: dbLegs.map((leg) => ({
+        recipient_role: leg.recipientRole,
+        amount_usdc: leg.amountUsdc,
+        tx_hash: leg.txHash,
+      })),
     },
   };
 }

@@ -6,6 +6,7 @@ import type { ProofCheckStatus } from "@/services/proof-verification";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Container } from "@/components/ui/primitives";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,10 @@ function shortHash(value: string | null | undefined): string {
   return value.length > 18 ? `${value.slice(0, 10)}…${value.slice(-8)}` : value;
 }
 
+function metric(label: string, value: string, tone: "light" | "dark" = "dark") {
+  return { label, value, tone };
+}
+
 function ArtifactCard({
   title,
   artifact,
@@ -50,32 +55,34 @@ function ArtifactCard({
 }) {
   if (!artifact) {
     return (
-      <div className="rounded-[var(--radius-md)] border border-[var(--color-hair)] p-4">
+      <div className="card-surface p-4">
         <h3 className="font-serif text-[16px] font-semibold">{title}</h3>
         <p className="mt-2 font-serif text-[14px] text-[var(--color-ink-2)]">No evidence artifact is recorded.</p>
       </div>
     );
   }
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--color-hair)] p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-serif text-[16px] font-semibold">{title}</h3>
-        <span className="font-mono text-[11px] uppercase tracking-wide text-[var(--color-ink-3)]">
-          {artifact.status}{artifact.mock ? " · demo" : ""}
-        </span>
+    <div className="card-surface overflow-hidden">
+      <div className="border-b border-[var(--color-hair)] px-4 py-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-serif text-[16px] font-semibold">{title}</h3>
+          <span className="rounded-full border border-[var(--color-hair)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-[var(--color-ink-3)]">
+            {artifact.status}{artifact.mock ? " · demo" : ""}
+          </span>
+        </div>
       </div>
-      <dl className="mt-3 grid gap-2 font-mono text-[12px] leading-snug text-[var(--color-ink-2)]">
+      <dl className="grid gap-3 px-4 py-4 font-mono text-[12px] leading-snug text-[var(--color-ink-2)]">
         <div>
-          <dt className="text-[var(--color-ink-3)]">Morse entry / revision</dt>
-          <dd>{shortHash(artifact.entry_id)} / {artifact.revision_id ?? "—"}</dd>
+          <dt className="text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-3)]">Morse entry / revision</dt>
+          <dd className="mt-0.5">{shortHash(artifact.entry_id)} / {artifact.revision_id ?? "—"}</dd>
         </div>
         <div>
-          <dt className="text-[var(--color-ink-3)]">Walrus blob</dt>
-          <dd>{shortHash(artifact.blob_id)}</dd>
+          <dt className="text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-3)]">Walrus blob</dt>
+          <dd className="mt-0.5 break-all">{shortHash(artifact.blob_id)}</dd>
         </div>
         <div>
-          <dt className="text-[var(--color-ink-3)]">Recorded SHA-256</dt>
-          <dd>{shortHash(artifact.content_sha256)}</dd>
+          <dt className="text-[10px] uppercase tracking-[0.14em] text-[var(--color-ink-3)]">Recorded SHA-256</dt>
+          <dd className="mt-0.5 break-all">{shortHash(artifact.content_sha256)}</dd>
         </div>
       </dl>
       {artifact.blob_url && !artifact.mock && (
@@ -83,9 +90,9 @@ function ArtifactCard({
           href={artifact.blob_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-block font-mono text-[12px] text-[var(--color-rust)] underline"
+          className="block border-t border-[var(--color-hair)] px-4 py-3 font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--color-rust)] hover:bg-[var(--color-rust-soft)]"
         >
-          Download bytes from Walrus
+          Download bytes from Walrus ↗
         </a>
       )}
     </div>
@@ -101,87 +108,150 @@ export default async function SlotProofPage({
   const proof = await fetchSlotProofVerification(slotId);
   if (!proof) return notFound();
 
+  const passCount = proof.checks.filter((item) => item.status === "pass").length;
+  const facts = proof.facts;
+  const budget = facts?.pricing_model === "cpm" ? facts.budget_usdc : facts?.flat_fee_usdc;
+  const refund = facts?.completion_refund_usdc;
+  const legCount = facts?.settlement_legs.length ?? 0;
+  const revision = proof.artifacts.receipt?.revision_id ?? "0";
+  const txLabels = new Map<string, string>();
+  if (proof.arc.payment_tx_hash) txLabels.set(proof.arc.payment_tx_hash.toLowerCase(), "Buyer payment");
+  for (const leg of facts?.settlement_legs ?? []) {
+    if (leg.tx_hash) txLabels.set(leg.tx_hash.toLowerCase(), `${leg.recipient_role} settlement`);
+  }
+
+  const heroMetrics = [
+    metric(facts?.pricing_model === "cpm" ? "Budget held" : "Placement price", `${budget ?? "—"} USDC`, "light"),
+    metric("Delivered spend", `${facts?.spent_usdc ?? "—"} USDC`, "light"),
+    metric(refund ? "Unused budget returned" : "Budget remaining", `${refund ?? facts?.budget_remaining_usdc ?? "—"} USDC`, "light"),
+    metric("Settlement legs", `${legCount}`, "light"),
+    metric("Receipt revision", `${revision}${proof.receipt_type ? ` · ${proof.receipt_type}` : ""}`, "light"),
+    metric("Checks passed", `${passCount}/${proof.checks.length}`, "light"),
+  ];
+
   return (
     <div className="flex min-h-[100dvh] flex-col">
       <SiteHeader active="channels" />
-      <main className="flex-1 py-10">
-        <Container size="wide">
+      <main className="flex-1 py-8">
+        <Container size="xwide">
           <p className="mb-4 font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-3)]">
             <Link href={`/placements/${slotId}`} className="hover:text-[var(--color-rust)]">
               ← Placement
             </Link>
           </p>
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-            <div className="min-w-0">
-              <p className="kicker">Independent proof</p>
-              <h1 className="mt-2 font-serif text-3xl font-black tracking-tight">Verify the commercial receipt</h1>
-              <p className="mt-3 max-w-2xl font-serif text-[15px] leading-snug text-[var(--color-ink-2)]">
-                This page treats the Walrus artifact as the claim, downloads the bytes again, recomputes hashes,
-                follows the listing cross-reference, and checks the claimed Arc transactions through RPC. It does
-                not ask you to trust the marketplace dashboard copy.
-              </p>
-
-              <div className={`mt-5 rounded-[var(--radius-md)] border px-4 py-3 ${STATUS_CLASS[proof.overall_status]}`}>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="font-mono text-[12px] uppercase tracking-[0.14em]">
+          <section className="overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-ink)] text-[var(--color-paper)] shadow-[var(--shadow-lift)]">
+            <div className="grid gap-6 px-5 py-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:px-7">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--color-paper)]/60">Independent proof</p>
+                <h1 className="mt-2 font-serif text-3xl font-black tracking-tight sm:text-4xl">
+                  Verify the commercial receipt
+                </h1>
+                <p className="mt-3 max-w-xl font-serif text-[15px] leading-snug text-[var(--color-paper)]/72">
+                  The Walrus artifact is treated as the claim: bytes are downloaded again, hashes are recomputed,
+                  listing cross-links are followed, and Arc transactions are checked through RPC.
+                </p>
+                <div className="mt-5 inline-flex flex-wrap items-center gap-3 rounded-full border border-[var(--color-paper)]/20 px-4 py-2">
+                  <span className={cn(
+                    "h-2.5 w-2.5 rounded-full",
+                    proof.overall_status === "pass" && "bg-emerald-400",
+                    proof.overall_status === "fail" && "bg-red-400",
+                    proof.overall_status === "pending" && "bg-amber-300",
+                    proof.overall_status === "skipped" && "bg-[var(--color-paper)]/50",
+                  )} />
+                  <span className="font-mono text-[12px] uppercase tracking-[0.16em]">
                     Overall · {STATUS_TEXT[proof.overall_status]}
                   </span>
-                  <span className="font-mono text-[11px] uppercase tracking-wide">
-                    slot {proof.slot_status}{proof.receipt_type ? ` · ${proof.receipt_type} receipt` : ""}
+                  <span className="font-mono text-[11px] uppercase tracking-wide text-[var(--color-paper)]/55">
+                    slot {proof.slot_status}
                   </span>
                 </div>
-                <p className="mt-1 font-serif text-[13px] leading-snug">
-                  Generated at {new Date(proof.generated_at).toLocaleString()} for placement {shortHash(proof.slot_id)}.
+              </div>
+              <div className="grid auto-rows-fr gap-px overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-paper)]/14 bg-[var(--color-paper)]/14 sm:grid-cols-2 lg:grid-cols-3">
+                {heroMetrics.map((item) => (
+                  <div key={item.label} className="bg-[var(--color-ink)] px-4 py-4">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-paper)]/55">{item.label}</p>
+                    <p className="mt-1 font-serif text-xl font-black tracking-tight">{item.value}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="mt-6 grid gap-3 md:grid-cols-4" aria-label="How the proof resolves">
+            {[
+              ["01", "Bytes", "Walrus blobs are downloaded and hashed again."],
+              ["02", "Cross-link", "The receipt must name the exact listing artifact."],
+              ["03", "Money", "Payment, settlement, and refund transactions are checked on Arc."],
+              ["04", "Revision", "Activation and completion stay connected through Morse."],
+            ].map(([num, title, copy]) => (
+              <div key={num} className="border-t-2 border-[var(--color-ink)] pt-3">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--color-rust)]">{num}</p>
+                <h2 className="mt-1 font-serif text-lg font-bold">{title}</h2>
+                <p className="mt-1 font-serif text-[13px] leading-snug text-[var(--color-ink-2)]">{copy}</p>
+              </div>
+            ))}
+          </section>
+
+          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+            <section className="min-w-0">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--color-hair)] pb-3">
+                <div>
+                  <p className="marketplace-label">Verification checks</p>
+                  <h2 className="mt-1 font-serif text-2xl font-black tracking-tight">What was independently checked</h2>
+                </div>
+                <p className="font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-3)]">
+                  Generated {new Date(proof.generated_at).toLocaleString()}
                 </p>
               </div>
+              <ol className="mt-4 grid gap-2">
+                {proof.checks.map((item) => (
+                  <li key={item.id} className="card-surface px-4 py-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-serif text-[15px] font-semibold text-[var(--color-ink)]">{item.label}</span>
+                      <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide ${STATUS_CLASS[item.status]}`}>
+                        {STATUS_TEXT[item.status]}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-serif text-[13px] leading-snug text-[var(--color-ink-2)]">{item.detail}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
 
-              <section className="mt-6">
-                <h2 className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--color-ink-3)]">
-                  Verification checks
-                </h2>
-                <ol className="mt-3 grid gap-2">
-                  {proof.checks.map((item) => (
-                    <li key={item.id} className="rounded-[var(--radius-md)] border border-[var(--color-hair)] px-3 py-2">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="font-serif text-[14px] font-semibold text-[var(--color-ink)]">{item.label}</span>
-                        <span className={`rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide ${STATUS_CLASS[item.status]}`}>
-                          {STATUS_TEXT[item.status]}
-                        </span>
-                      </div>
-                      <p className="mt-1 font-serif text-[13px] leading-snug text-[var(--color-ink-2)]">{item.detail}</p>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            </div>
-
-            <aside className="grid gap-4 lg:sticky lg:top-20">
+            <aside className="grid gap-4 lg:sticky lg:top-24">
               <ArtifactCard title="Slot receipt" artifact={proof.artifacts.receipt} />
               <ArtifactCard title="Listing manifest" artifact={proof.artifacts.listing} />
 
-              <div className="rounded-[var(--radius-md)] border border-[var(--color-hair)] p-4">
-                <h3 className="font-serif text-[16px] font-semibold">Arc transactions</h3>
-                <p className="mt-1 font-mono text-[12px] text-[var(--color-ink-2)]">
-                  Payment {shortHash(proof.arc.payment_tx_hash)}{proof.arc.payment_mock ? " · demo" : ""}
-                </p>
+              <div className="card-surface overflow-hidden">
+                <div className="border-b border-[var(--color-hair)] px-4 py-3">
+                  <h3 className="font-serif text-[16px] font-semibold">Arc transactions</h3>
+                  <p className="mt-0.5 font-serif text-[13px] text-[var(--color-ink-2)]">
+                    Every claimed money movement is linked for inspection.
+                  </p>
+                </div>
                 {proof.arc.explorer_urls.length > 0 ? (
-                  <ul className="mt-3 grid gap-1.5">
-                    {proof.arc.explorer_urls.map((url) => (
-                      <li key={url}>
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-[12px] text-[var(--color-rust)] underline"
-                        >
-                          Inspect {shortHash(url.split("/").pop())}
-                        </a>
-                      </li>
-                    ))}
+                  <ul className="divide-y divide-[var(--color-hair)]">
+                    {proof.arc.explorer_urls.map((url) => {
+                      const hash = url.split("/").pop() ?? "";
+                      const label = txLabels.get(hash.toLowerCase()) ?? "Arc transaction";
+                      return (
+                        <li key={url}>
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-baseline justify-between gap-3 px-4 py-3 hover:bg-[var(--color-rust-soft)]"
+                          >
+                            <span className="font-serif text-[14px] font-semibold capitalize text-[var(--color-ink)]">{label}</span>
+                            <span className="font-mono text-[12px] text-[var(--color-rust)]">{shortHash(hash)} ↗</span>
+                          </a>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
-                  <p className="mt-3 font-serif text-[13px] text-[var(--color-ink-3)]">
+                  <p className="px-4 py-4 font-serif text-[13px] text-[var(--color-ink-3)]">
                     No live Arc transaction links are available for this proof.
                   </p>
                 )}

@@ -26,6 +26,7 @@ import { UsageHistory } from "@/components/marketplace/UsageHistory";
 import { WalrusProof } from "@/components/marketplace/WalrusProof";
 import { UsageReporter } from "@/components/usage/UsageReporter";
 import { WagmiConnectButton } from "@/components/wallet/WagmiConnectButton";
+import { PlacementStageRail } from "@/components/placements/PlacementStageRail";
 
 const ECONOMICS =
   "The channel operator pays for this placement. Paid spend is allocated 60% to the supplier, 30% to the channel, and 10% to VERSIONS.";
@@ -241,7 +242,17 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
   );
 
   if (loading) {
-    return <p className="py-10 font-serif text-[15px] text-[var(--color-ink-2)]">Loading placement…</p>;
+    return (
+      <div className="grid gap-6 py-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" aria-label="Loading placement">
+        <div>
+          <div className="skel h-9 w-3/5 rounded" />
+          <div className="skel mt-2 h-4 w-2/5 rounded" />
+          <div className="skel mt-5 h-36 rounded-[var(--radius-lg)]" />
+          <div className="skel mt-5 aspect-[4/3] rounded-[var(--radius-md)]" />
+        </div>
+        <div className="skel h-96 rounded-[var(--radius-lg)]" />
+      </div>
+    );
   }
   if (loadError || !slot) {
     return (
@@ -297,8 +308,10 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
           </div>
         )}
 
+        <PlacementStageRail slot={slot} usageCount={usage.length} />
+
         {listing && (
-          <div className="mt-4">
+          <div className="mt-5">
             <ListingMedia
               title={listing.title}
               kind={listing.kind}
@@ -345,7 +358,7 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
         {!isPending && !isLive && (
           <div className="mt-6">
             <p className="marketplace-label mb-2">
-              Historical publishing materials — this placement is not accepting delivery
+              What was published — this placement is not accepting delivery
             </p>
             <PublishingKit
               attributionText={slot.attribution_text}
@@ -398,7 +411,7 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
 
       <aside className="min-w-0">
         <div className="marketplace-kit">
-          <h3 className="marketplace-heading">Placement</h3>
+          <h3 className="marketplace-heading">Budget & settlement</h3>
           <dl className="mt-3 grid gap-2 font-serif text-[14px] text-[var(--color-ink-2)]">
             <div className="flex justify-between gap-3">
               <dt className="marketplace-label shrink-0">Model</dt>
@@ -588,7 +601,7 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
         )}
 
         <div className="marketplace-kit mt-4">
-          <h3 className="marketplace-heading">Payout status</h3>
+          <h3 className="marketplace-heading">Where the money went</h3>
           {legs.length === 0 ? (
             <p className="mt-2 font-serif text-[14px] text-[var(--color-ink-2)]">
               {slot.payment_mock

@@ -20,10 +20,11 @@ export function Container({
 }: {
   children: ReactNode;
   className?: string;
-  size?: "narrow" | "default" | "wide";
+  size?: "narrow" | "default" | "wide" | "xwide";
 }) {
   return (
-    <div className={cn("mx-auto w-full px-4 sm:px-6 md:px-8", size === "narrow" && "max-w-2xl", size === "default" && "max-w-3xl", size === "wide" && "max-w-5xl", className)}>
+    <div className={cn("mx-auto w-full px-4 sm:px-6 md:px-8", size === "narrow" && "max-w-2xl", size === "default" && "max-w-3xl", size === "wide" && "max-w-5xl",
+        size === "xwide" && "max-w-7xl", className)}>
       {children}
     </div>
   );
