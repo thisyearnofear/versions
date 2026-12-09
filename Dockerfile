@@ -29,7 +29,7 @@ ENV NEXT_PUBLIC_ARC_RPC_URL=${NEXT_PUBLIC_ARC_RPC_URL} \
     VERSIONS_ROLE=${VERSIONS_ROLE}
 
 COPY package.json package-lock.json* ./
-RUN npm ci
+RUN npm install -g npm@11.20.0 && npm ci
 
 COPY . .
 
