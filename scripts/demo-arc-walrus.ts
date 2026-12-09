@@ -84,7 +84,7 @@ async function main() {
     console.log(`listing reused: ${listingId}`);
   }
 
-  const firstPublish = await morse.publishPending({ limit: 20, includeFailed: true });
+  const firstPublish = await morse.publishPending({ limit: 20, includeFailed: false });
   console.log(`listing artifact publish: ${firstPublish.published} published, ${firstPublish.failed} failed, mock=${morse.mock}`);
 
   const channelResult = await channels.register({
@@ -127,7 +127,7 @@ async function main() {
     console.log(`slot paid: charged=${payment.charged_usdc} tx=${payment.tx_hash ?? '(none)'} mock=${payment.mock} legs=${payment.legs.length}`);
   }
 
-  const activationPublish = await morse.publishPending({ limit: 20, includeFailed: true });
+  const activationPublish = await morse.publishPending({ limit: 20, includeFailed: false });
   console.log(`activation artifact publish: ${activationPublish.published} published, ${activationPublish.failed} failed, mock=${morse.mock}`);
 
   const delivery = await usage.log({
@@ -147,7 +147,7 @@ async function main() {
   if (!completion.ok) throw new Error(`slot completion failed: ${completion.code} ${completion.message}`);
   console.log(`slot completed: charged=${completion.charged_usdc} refund_or_payment_tx=${completion.tx_hash ?? '(none)'} mock=${completion.mock} legs=${completion.legs.length}`);
 
-  const finalPublish = await morse.publishPending({ limit: 20, includeFailed: true });
+  const finalPublish = await morse.publishPending({ limit: 20, includeFailed: false });
   console.log(`completion artifact publish: ${finalPublish.published} published, ${finalPublish.failed} failed, mock=${morse.mock}`);
 
   const artifacts = [
