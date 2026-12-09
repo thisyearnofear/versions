@@ -96,9 +96,9 @@ commercial lifecycle rather than a flat one-off payment.
 
 ### Public verification links
 
-- Independent verifier JSON: [`GET /api/v1/proof/slots/2e184f32-46bb-46de-b9a9-6bd7beb3cc68/verify`](https://api.versions.persidian.com/api/v1/proof/slots/2e184f32-46bb-46de-b9a9-6bd7beb3cc68/verify)
-- Human verifier UI: [`/proof/slots/2e184f32-46bb-46de-b9a9-6bd7beb3cc68`](https://versions.persidian.com/proof/slots/2e184f32-46bb-46de-b9a9-6bd7beb3cc68)
-- Placement workspace: [`/placements/2e184f32-46bb-46de-b9a9-6bd7beb3cc68`](https://versions.persidian.com/placements/2e184f32-46bb-46de-b9a9-6bd7beb3cc68)
+- Independent verifier JSON: [`GET /api/v1/proof/slots/abb32301-8644-42a8-91cd-7d20bcc3c873/verify`](https://api.versions.persidian.com/api/v1/proof/slots/abb32301-8644-42a8-91cd-7d20bcc3c873/verify)
+- Human verifier UI: [`/proof/slots/abb32301-8644-42a8-91cd-7d20bcc3c873`](https://versions.persidian.com/proof/slots/abb32301-8644-42a8-91cd-7d20bcc3c873)
+- Placement workspace: [`/placements/abb32301-8644-42a8-91cd-7d20bcc3c873`](https://versions.persidian.com/placements/abb32301-8644-42a8-91cd-7d20bcc3c873)
 - Listing: [`/listings/a03e2109-f097-4072-b835-9d73078d3d8c`](https://versions.persidian.com/listings/a03e2109-f097-4072-b835-9d73078d3d8c)
 
 The verifier returned `overall_status=pass` on 2026-12-09 UTC with 10/10 checks:
@@ -117,19 +117,19 @@ settlement/refund transaction receipts.
 
 ### Slot receipt — revision 0, activation
 
-- Slot: `2e184f32-46bb-46de-b9a9-6bd7beb3cc68`
-- Morse entry: `4`, revision `0`
-- Walrus blob: [`ic59EV5N3vJsOrJW0AKTNWHGwa-jV40XuWsHLh7rnJg`](https://aggregator.walrus-testnet.walrus.space/v1/blobs/ic59EV5N3vJsOrJW0AKTNWHGwa-jV40XuWsHLh7rnJg)
-- SHA-256: `a416cd9a735886b134533fc0b80ca3a1e2fd6efb1a579e73ae20a87d11913ea7`
+- Slot: `abb32301-8644-42a8-91cd-7d20bcc3c873`
+- Morse entry: `5`, revision `0`
+- Walrus blob: [`Idb7BSoQGl1oilT8McQ4MOWk-Yl_78vhMNZrfK97jz8`](https://aggregator.walrus-testnet.walrus.space/v1/blobs/Idb7BSoQGl1oilT8McQ4MOWk-Yl_78vhMNZrfK97jz8)
+- SHA-256: `ec796efd4e010a3e559590952f74bf637dc3b25b38c8e62184c0ad82c2e32b61`
 - Payload: `receipt_type=activation`, slot `active`, spend `0`, payment mock `false`.
 - Buyer/channel wallet: `0x0CA85c069455b69Ba5C2CcEcb45786c7c2AeDA6D`
 - Platform treasury: `0x12318c7b5C63b7ACBD6c8083724657B5fC3B9a5a`
 
 ### Slot receipt — revision 1, completion
 
-- Same Morse entry: `4`, revision `1`
-- Walrus blob: [`j6XvqfIMgJOSwFQXtGD6AD7IjXxtVuZIIgM6PhdD13g`](https://aggregator.walrus-testnet.walrus.space/v1/blobs/j6XvqfIMgJOSwFQXtGD6AD7IjXxtVuZIIgM6PhdD13g)
-- SHA-256: `f3b04d3f5301c3f40148ce9002758d9095cb8e48ce42e0e5b2659e6d0d85b59b`
+- Same Morse entry: `5`, revision `1`
+- Walrus blob: [`hVmiO4uVD5ztfbIeZO2lG45tBi9W-dgqc0UShoHxcW8`](https://aggregator.walrus-testnet.walrus.space/v1/blobs/hVmiO4uVD5ztfbIeZO2lG45tBi9W-dgqc0UShoHxcW8)
+- SHA-256: `a7ee894bb455dbc3b397b0871561123b1a5f1469a594453881574295beba6617`
 - Payload: `receipt_type=completion`, slot `completed`, 50 impressions, 2 clicks,
   spend `0.5` of the `1` USDC budget, three split legs, and a `0.5` USDC refund.
 - Status: bytes fetched independently from the aggregator match the recorded hash.
@@ -138,17 +138,19 @@ settlement/refund transaction receipts.
 
 | Leg | Amount | ArcScan |
 |-----|--------|---------|
-| CPM budget payment, buyer → platform | 1.00 USDC | [`0x2e9c…ee31`](https://testnet.arcscan.app/tx/0x2e9c412355946a802555b8c1aaafadee473f119bd1bedb851d3e0813a514ee31) |
-| Supplier 60% of actual spend | 0.30 USDC | [`0x4b29…11930`](https://testnet.arcscan.app/tx/0x4b2915c9dacd2807ee11f7774d0025b26927dc43b02f22967466e026e8111930) |
-| Channel 30% of actual spend | 0.15 USDC | [`0x1102…8189e`](https://testnet.arcscan.app/tx/0x1102a4ae869432e7638300aa8ad997832a9523fb9422592ff1394c9a7458189e) |
-| Platform 10% of actual spend | 0.05 USDC | [`0x7ae4…27e0c`](https://testnet.arcscan.app/tx/0x7ae4568744cccb4f8b6dd0b4fa14c6dadf748184ebea86ee2b0862378c027e0c) |
-| Unused budget refund, platform → buyer | 0.50 USDC | [`0x3a7a…2bec`](https://testnet.arcscan.app/tx/0x3a7a502dd4fa482eef62caeff7cd4ec671c1fc721eaab5abc90f0e013cb52bec) |
+| CPM budget payment, buyer → platform | 1.00 USDC | [`0x1d09…e849d`](https://testnet.arcscan.app/tx/0x1d092fa8fbaccfc804bf44a7be21627050785d0add0fa39eea4b118b990e849d) |
+| Supplier 60% of actual spend | 0.30 USDC | [`0x8ed6…506fb`](https://testnet.arcscan.app/tx/0x8ed6fbdacfc31ab6176e053149389071747b7ea6142cc42739bf004ab49506fb) |
+| Channel 30% of actual spend | 0.15 USDC | [`0x2b5b…a1514`](https://testnet.arcscan.app/tx/0x2b5b22bbb2aca05c431d6ac59d4214c6810a84f9d093a0ee29e15ab493ca1514) |
+| Platform 10% of actual spend | 0.05 USDC | [`0x5fc9…7d0b9`](https://testnet.arcscan.app/tx/0x5fc9e12abf546b73dc23c75682dbda27c1d2e81cbe5082c875005485e317d0b9) |
+| Unused budget refund, platform → buyer | 0.50 USDC | [`0x5f1b…7f7b7`](https://testnet.arcscan.app/tx/0x5f1b73c581c62407c9ef0c581f9e6422244f3bebaa84559fe6da542557a7f7b7) |
 
 Production readiness at verification time: `status=ready`, `morse.mock=false`,
 `morse.network=testnet`, `arc.mock=false`. The public slot API also exposes the
 completion refund fields (`completion_refund_tx_hash`,
 `completion_refund_usdc`, `completion_refund_mock=false`) consumed by the
-placement workspace.
+placement workspace. The placement page now also shows the underlying sponsored
+usage row (`102e0528-852a-4441-a623-e73cdc16bb3c`): channel-reported, 50
+impressions, 2 clicks, and 0.5 USDC of accrued spend.
 
 ## Local rehearsal lifecycle evidence — 2026-12-09
 
@@ -222,7 +224,7 @@ revision chain prove the ordering.
 2. Confirm the verifier still passes:
 
    ```bash
-   curl -fsS https://api.versions.persidian.com/api/v1/proof/slots/2e184f32-46bb-46de-b9a9-6bd7beb3cc68/verify
+   curl -fsS https://api.versions.persidian.com/api/v1/proof/slots/abb32301-8644-42a8-91cd-7d20bcc3c873/verify
    ```
 
    Require `overall_status=pass` and 10/10 checks.
@@ -254,7 +256,7 @@ revision chain prove the ordering.
 4. **Money movement** — the Arc payment transaction, then quick cuts through the
    supplier/channel/platform legs and refund. Emphasize that settlement used
    actual spend, not the full escrowed budget.
-5. **Revisioned receipt** — completion revision 1. Highlight same entry `4`,
+5. **Revisioned receipt** — completion revision 1. Highlight same entry `5`,
    previous revision `0`, previous blob/hash, delivery counters, split legs, and
    refund hash.
 6. **Independent verification** — the proof page passing all checks, followed by
@@ -305,11 +307,11 @@ revision chain prove the ordering.
 ### Copy-ready submission evidence links
 
 - Live product surface: <https://versions.persidian.com/listings/a03e2109-f097-4072-b835-9d73078d3d8c>
-- Completed placement: <https://versions.persidian.com/placements/2e184f32-46bb-46de-b9a9-6bd7beb3cc68>
-- Independent proof page: <https://versions.persidian.com/proof/slots/2e184f32-46bb-46de-b9a9-6bd7beb3cc68>
-- Verifier JSON: <https://api.versions.persidian.com/api/v1/proof/slots/2e184f32-46bb-46de-b9a9-6bd7beb3cc68/verify>
+- Completed placement: <https://versions.persidian.com/placements/abb32301-8644-42a8-91cd-7d20bcc3c873>
+- Independent proof page: <https://versions.persidian.com/proof/slots/abb32301-8644-42a8-91cd-7d20bcc3c873>
+- Verifier JSON: <https://api.versions.persidian.com/api/v1/proof/slots/abb32301-8644-42a8-91cd-7d20bcc3c873/verify>
 - Walrus listing manifest: <https://aggregator.walrus-testnet.walrus.space/v1/blobs/JsikF7uqAOwam4-zyVHKyTm4PSMKJkudoKqT6Ec7dr0>
-- Activation revision 0: <https://aggregator.walrus-testnet.walrus.space/v1/blobs/ic59EV5N3vJsOrJW0AKTNWHGwa-jV40XuWsHLh7rnJg>
-- Completion revision 1: <https://aggregator.walrus-testnet.walrus.space/v1/blobs/j6XvqfIMgJOSwFQXtGD6AD7IjXxtVuZIIgM6PhdD13g>
-- Arc payment: <https://testnet.arcscan.app/tx/0x2e9c412355946a802555b8c1aaafadee473f119bd1bedb851d3e0813a514ee31>
-- Arc refund: <https://testnet.arcscan.app/tx/0x3a7a502dd4fa482eef62caeff7cd4ec671c1fc721eaab5abc90f0e013cb52bec>
+- Activation revision 0: <https://aggregator.walrus-testnet.walrus.space/v1/blobs/Idb7BSoQGl1oilT8McQ4MOWk-Yl_78vhMNZrfK97jz8>
+- Completion revision 1: <https://aggregator.walrus-testnet.walrus.space/v1/blobs/hVmiO4uVD5ztfbIeZO2lG45tBi9W-dgqc0UShoHxcW8>
+- Arc payment: <https://testnet.arcscan.app/tx/0x1d092fa8fbaccfc804bf44a7be21627050785d0add0fa39eea4b118b990e849d>
+- Arc refund: <https://testnet.arcscan.app/tx/0x5f1b73c581c62407c9ef0c581f9e6422244f3bebaa84559fe6da542557a7f7b7>
