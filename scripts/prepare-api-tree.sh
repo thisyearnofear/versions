@@ -17,6 +17,7 @@ rm -rf \
   src/app/placements \
   src/app/legal \
   src/app/listings \
+  src/app/proof \
   src/components
 
 rm -f \
