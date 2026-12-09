@@ -430,7 +430,7 @@ export function LandingExperience() {
                         audioPath={selected.audio_path}
                         images={selected.images}
                         coverSvg={selected.cover_svg}
-                        priority
+                        preload
                         fallbackTitle={false}
                       />
                       <div className="mt-3">

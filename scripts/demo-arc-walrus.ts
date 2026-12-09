@@ -71,7 +71,7 @@ async function main() {
       supplierName: 'Noir Optics',
       summary: 'A cinematic night-drive sponsorship pack: product placement creative, attribution terms, price, and settlement metadata carried as one portable commercial artifact.',
       tags: ['night drive', 'lo-fi', 'sponsor', 'optics', 'cinematic'],
-      images: ['https://versions.persidian.com/demo/noir-optics-night-drive.svg'],
+      images: ['https://api.versions.persidian.com/demo/noir-optics-night-drive.svg'],
       tier: 'paid',
       pricing: { model: 'cpm', cpmUsdc: '10' },
       budgetCapUsdc: '5',

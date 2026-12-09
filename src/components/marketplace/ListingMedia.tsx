@@ -19,7 +19,7 @@ export function ListingMedia({
   images,
   coverSvg,
   compact = false,
-  priority = false,
+  preload = false,
   fallbackTitle = true,
 }: {
   title: string;
@@ -28,7 +28,7 @@ export function ListingMedia({
   images?: string[] | null;
   coverSvg?: string | null;
   compact?: boolean;
-  priority?: boolean;
+  preload?: boolean;
   /* When false, the no-media fallback tile drops the title — for surfaces
      (like the landing stage) that render the title directly beneath. */
   fallbackTitle?: boolean;
@@ -64,8 +64,9 @@ export function ListingMedia({
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
             unoptimized
-            priority={priority}
-            loading={priority ? "eager" : "lazy"}
+            preload={preload}
+            loading={preload ? undefined : "lazy"}
+            fetchPriority={preload ? "high" : undefined}
             onError={() => setFailedSrc(src)}
             className="object-cover"
           />
