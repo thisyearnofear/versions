@@ -568,6 +568,25 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
           <WalrusProof entries={morse} />
         </div>
 
+        {slot.completion_refund_usdc && (
+          <div className="marketplace-kit mt-4">
+            <h3 className="marketplace-heading">Unused escrow refund</h3>
+            <p className="mt-2 font-serif text-[14px] text-[var(--color-ink-2)]">
+              {slot.completion_refund_usdc} USDC returned to the buyer{slot.completion_refund_mock ? " on the demo rail" : ""}.
+            </p>
+            {slot.completion_refund_tx_hash && !slot.completion_refund_mock && (
+              <a
+                href={txUrl(slot.completion_refund_tx_hash)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 inline-block font-mono text-[12px] text-[var(--color-rust)] underline"
+              >
+                {shortHash(slot.completion_refund_tx_hash)} on Arc
+              </a>
+            )}
+          </div>
+        )}
+
         <div className="marketplace-kit mt-4">
           <h3 className="marketplace-heading">Payout status</h3>
           {legs.length === 0 ? (

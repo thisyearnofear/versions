@@ -459,6 +459,9 @@ describe('CPM delivery and the budget cap', () => {
     if (!done.ok) return;
     expect(done.charged_usdc).toBe('4.5');
     expect(done.slot.status).toBe('completed');
+    expect(done.slot.completion_refund_usdc).toBe('85.5');
+    expect(done.slot.completion_refund_tx_hash).toBeTruthy();
+    expect(done.slot.completion_refund_mock).toBe(true);
     expect(done.legs).toHaveLength(3);
     const total = done.legs.reduce((sum, l) => sum + Number(l.amount_usdc), 0);
     expect(total).toBeCloseTo(4.5, 6);

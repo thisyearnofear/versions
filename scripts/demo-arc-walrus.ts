@@ -12,7 +12,7 @@ import { createChannelsService } from '../src/services/channels';
 import { createSettlementService } from '../src/services/settlement';
 import { createSlotsService } from '../src/services/slots';
 
-const supplierWallet = '0x' + 'c'.repeat(40);
+const supplierWallet = process.env.ARC_WALRUS_SUPPLIER_WALLET || '0x' + 'c'.repeat(40);
 const fallbackDemoWallet = '0x' + 'e'.repeat(40);
 const platformWallet = process.env.ARC_WALRUS_DEMO_WALLET || process.env.PLATFORM_WALLET || fallbackDemoWallet;
 const buyerWallet = process.env.ARC_WALRUS_BUYER_WALLET || platformWallet;
@@ -95,11 +95,14 @@ async function main() {
   if (!channelResult.ok) throw new Error(`channel register failed: ${channelResult.code} ${channelResult.message}`);
   const channelId = channelResult.channel.id;
   if (!channelResult.channel.can_buy_slots) {
+    if (process.env.ARC_WALRUS_ALLOW_MOCK_CHANNEL !== '1') {
+      throw new Error('channel was not platform-verified; refusing to patch verification outside an explicit local mock demo');
+    }
     await db
       .update(channelsTable)
       .set({ verificationStatus: 'verified', status: 'active' })
       .where(eq(channelsTable.id, channelId));
-    console.log('channel was not platform-verified; patched verification_status only for this local demo database');
+    console.log('channel was not platform-verified; patched verification_status because ARC_WALRUS_ALLOW_MOCK_CHANNEL=1');
   } else {
     console.log(`channel verified: ${channelResult.channel.name}`);
   }

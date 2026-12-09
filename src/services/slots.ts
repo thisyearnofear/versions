@@ -103,6 +103,9 @@ export interface SlotRecord {
   status: SlotStatus;
   payment_tx_hash: string | null;
   payment_mock: boolean;
+  completion_refund_tx_hash: string | null;
+  completion_refund_usdc: string | null;
+  completion_refund_mock: boolean;
   settled_at: string | null;
   created_at: string;
   updated_at: string;
@@ -268,6 +271,9 @@ function rowToSlot(row: SlotRow, listing: ListingRow): SlotRecord {
     status: row.status,
     payment_tx_hash: row.paymentTxHash,
     payment_mock: row.paymentMock,
+    completion_refund_tx_hash: row.completionRefundTxHash,
+    completion_refund_usdc: row.completionRefundUsdc,
+    completion_refund_mock: row.completionRefundMock,
     settled_at: toIso(row.settledAt),
     created_at: row.createdAt.toISOString(),
     updated_at: row.updatedAt.toISOString(),
