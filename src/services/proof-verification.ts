@@ -136,7 +136,7 @@ export async function verifySlotProof(slotId: string): Promise<SlotProofVerifica
   let receiptJson: Record<string, unknown> | null = null;
   let listingJson: Record<string, unknown> | null = null;
   const explorerUrls: string[] = [];
-  const rpcUrl = process.env.ARC_RPC_URL;
+  const rpcUrl = process.env.ARC_RPC_URL ?? process.env.NEXT_PUBLIC_ARC_RPC_URL;
 
   if (!receiptRow) {
     checks.push(check('receipt-row', 'Receipt evidence row exists', 'fail', 'No slot receipt evidence row is recorded.'));
@@ -255,7 +255,7 @@ export async function verifySlotProof(slotId: string): Promise<SlotProofVerifica
   } else if (slot.paymentMock || arcClaim?.payment_mock) {
     checks.push(check('arc-payment', 'Arc payment transaction succeeds on-chain', 'skipped', 'Payment is explicitly marked as a demo/mock payment.'));
   } else if (!rpcUrl) {
-    checks.push(check('arc-payment', 'Arc payment transaction succeeds on-chain', 'pending', 'ARC_RPC_URL is not configured in this environment.'));
+    checks.push(check('arc-payment', 'Arc payment transaction succeeds on-chain', 'pending', 'No Arc RPC URL is configured in this environment.'));
   } else {
     try {
       const hashes = Array.from(claimedHashes);
