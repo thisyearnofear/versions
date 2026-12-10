@@ -41,6 +41,7 @@ export interface SlotProofVerification {
     listing: ProofArtifactSummary | null;
   };
   arc: {
+    network: ArcEvidenceNetwork;
     payment_tx_hash: string | null;
     payment_mock: boolean;
     explorer_urls: string[];
@@ -101,9 +102,37 @@ async function fetchBytes(url: string): Promise<Uint8Array> {
   }
 }
 
-function explorerUrl(txHash: string, rpcUrl: string | undefined): string {
-  const base = rpcUrl?.includes('testnet') ? 'https://testnet.arcscan.app' : 'https://arcscan.app';
-  return `${base}/tx/${txHash}`;
+export type ArcEvidenceNetwork = 'mainnet' | 'testnet';
+
+export function normalizeArcNetwork(raw: string | null | undefined): ArcEvidenceNetwork {
+  return raw === 'mainnet' ? 'mainnet' : 'testnet';
+}
+
+const CANONICAL_ARC_RPC: Record<ArcEvidenceNetwork, string> = {
+  mainnet: 'https://rpc.mainnet.arc.io',
+  testnet: 'https://rpc.testnet.arc.io',
+};
+
+const ARC_EXPLORER: Record<ArcEvidenceNetwork, string> = {
+  mainnet: 'https://explorer.arc.io',
+  testnet: 'https://explorer.testnet.arc.io',
+};
+
+// Evidence rows carry their own network: a production environment configured
+// for testnet must still verify mainnet receipts against mainnet RPC, and vice
+// versa. Prefer the operator-configured RPC when it matches the evidence
+// network (it may be a keyed third-party endpoint); otherwise use the canonical
+// public endpoint for that network.
+export function arcRpcForNetwork(network: ArcEvidenceNetwork, configuredRpcUrl: string | undefined): string {
+  if (configuredRpcUrl) {
+    const isTestnetRpc = configuredRpcUrl.includes('testnet');
+    if ((network === 'testnet') === isTestnetRpc) return configuredRpcUrl;
+  }
+  return CANONICAL_ARC_RPC[network];
+}
+
+function explorerUrl(txHash: string, network: ArcEvidenceNetwork): string {
+  return `${ARC_EXPLORER[network]}/tx/${txHash}`;
 }
 
 async function arcTxSucceeded(rpcUrl: string, hash: string): Promise<boolean> {
@@ -197,7 +226,10 @@ export async function verifySlotProof(slotId: string): Promise<SlotProofVerifica
   let receiptJson: Record<string, unknown> | null = null;
   let listingJson: Record<string, unknown> | null = null;
   const explorerUrls: string[] = [];
-  const rpcUrl = process.env.ARC_RPC_URL ?? process.env.NEXT_PUBLIC_ARC_RPC_URL;
+  const evidenceNetwork = normalizeArcNetwork(receiptRow?.network ?? listingRow?.network);
+  const configuredRpcUrl = process.env.ARC_RPC_URL ?? process.env.NEXT_PUBLIC_ARC_RPC_URL;
+  const rpcUrl = arcRpcForNetwork(evidenceNetwork, configuredRpcUrl);
+  const networkLabel = evidenceNetwork === 'mainnet' ? 'Arc mainnet' : 'Arc testnet';
 
   if (!receiptRow) {
     checks.push(check('receipt-row', 'Receipt evidence row exists', 'fail', 'No slot receipt evidence row is recorded.'));
@@ -321,13 +353,13 @@ export async function verifySlotProof(slotId: string): Promise<SlotProofVerifica
     try {
       const hashes = Array.from(claimedHashes);
       const results = await Promise.all(hashes.map(async (hash) => ({ hash, ok: await arcTxSucceeded(rpcUrl, hash) })));
-      for (const item of results) explorerUrls.push(explorerUrl(item.hash, rpcUrl));
+      for (const item of results) explorerUrls.push(explorerUrl(item.hash, evidenceNetwork));
       const paymentOk = results.find((item) => item.hash === claimedPayment)?.ok === true;
       checks.push(check(
         'arc-payment',
-        'Arc payment transaction succeeds on-chain',
+        `Arc payment transaction succeeds on-chain (${networkLabel})`,
         paymentOk ? 'pass' : 'fail',
-        paymentOk ? `Payment receipt ${claimedPayment} is successful.` : `Payment receipt ${claimedPayment} was not found successful.`,
+        paymentOk ? `Payment receipt ${claimedPayment} is successful on ${networkLabel}.` : `Payment receipt ${claimedPayment} was not found successful on ${networkLabel}.`,
       ));
       const claimedLegCount = (arcClaim?.legs ?? []).filter((leg) => leg.tx_hash).length;
       const successfulClaims = results.filter((item) => item.ok && item.hash !== claimedPayment).length;
@@ -374,6 +406,7 @@ export async function verifySlotProof(slotId: string): Promise<SlotProofVerifica
       listing: artifactSummary(listingRow),
     },
     arc: {
+      network: evidenceNetwork,
       payment_tx_hash: claimedPayment ?? null,
       payment_mock: slot.paymentMock,
       explorer_urls: explorerUrls,

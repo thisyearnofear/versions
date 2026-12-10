@@ -184,6 +184,14 @@ export default async function SlotProofPage({
                   <span className="font-mono text-[11px] uppercase tracking-wide text-[var(--color-paper)]/55">
                     slot {proof.slot_status}
                   </span>
+                  <span className={cn(
+                    "rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em]",
+                    proof.arc.network === "mainnet"
+                      ? "border-emerald-300/50 text-emerald-300"
+                      : "border-[var(--color-paper)]/25 text-[var(--color-paper)]/55",
+                  )}>
+                    Arc {proof.arc.network}
+                  </span>
                 </div>
               </div>
               <div className="grid auto-rows-fr gap-px overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-paper)]/14 bg-[var(--color-paper)]/14 sm:grid-cols-2 lg:grid-cols-3">

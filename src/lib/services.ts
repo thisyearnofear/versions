@@ -217,6 +217,8 @@ function build(): ServiceRegistry {
     publicationId: process.env.MORSE_PUBLICATION_ID,
     publisherCapId: process.env.MORSE_PUBLISHER_CAP_ID,
     epochs: process.env.MORSE_EPOCHS ? Number(process.env.MORSE_EPOCHS) : undefined,
+    uploadRelayHost: process.env.MORSE_UPLOAD_RELAY_HOST,
+    uploadRelayMaxTipMist: process.env.MORSE_UPLOAD_RELAY_MAX_TIP_MIST ? Number(process.env.MORSE_UPLOAD_RELAY_MAX_TIP_MIST) : undefined,
   });
   const morse = createMorseService({ adapter: morseAdapter });
   const listings = createListingsService({ morse });

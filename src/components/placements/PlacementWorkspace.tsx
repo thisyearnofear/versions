@@ -19,7 +19,7 @@ import {
   type UsageRecord,
 } from "@/lib/marketplace-client";
 import { useSupervisorAuth } from "@/lib/use-supervisor-auth";
-import { txUrl, shortHash } from "@/lib/explorer";
+import { txUrlForNetwork, shortHash } from "@/lib/explorer";
 import { ListingMedia } from "@/components/marketplace/ListingMedia";
 import { PublishingKit } from "@/components/marketplace/PublishingKit";
 import { UsageHistory } from "@/components/marketplace/UsageHistory";
@@ -58,6 +58,7 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
   const [slot, setSlot] = useState<SlotRecord | null>(null);
   const [legs, setLegs] = useState<SlotLegRecord[]>([]);
   const [morse, setMorse] = useState<MorseEntryRecord[]>([]);
+  const evidenceNetwork: "mainnet" | "testnet" = morse.some((entry) => entry.network === "mainnet") ? "mainnet" : "testnet";
   const [listing, setListing] = useState<MarketplaceListing | null>(null);
   const [listingError, setListingError] = useState<string | null>(null);
   const [channel, setChannel] = useState<ChannelRecord | null>(null);
@@ -629,7 +630,7 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
             </p>
             {slot.completion_refund_tx_hash && !slot.completion_refund_mock && (
               <a
-                href={txUrl(slot.completion_refund_tx_hash)}
+                href={txUrlForNetwork(slot.completion_refund_tx_hash, evidenceNetwork)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-1 inline-block font-mono text-[12px] text-[var(--color-rust)] underline"
@@ -664,7 +665,7 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
                   </div>
                   {leg.tx_hash && !slot.payment_mock && (
                     <a
-                      href={txUrl(leg.tx_hash)}
+                      href={txUrlForNetwork(leg.tx_hash, evidenceNetwork)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-0.5 inline-block font-mono text-[12px] text-[var(--color-rust)] underline"

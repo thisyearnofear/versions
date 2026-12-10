@@ -10,6 +10,19 @@ export function txUrl(hash: string): string {
   return `${EXPLORER_BASE}/tx/${hash}`;
 }
 
+export type ArcNetworkName = 'mainnet' | 'testnet';
+
+// Evidence carries its own network: a deployment whose default explorer is
+// testnet still serves mainnet receipt links for mainnet-evidenced slots.
+const NETWORK_EXPLORER: Record<ArcNetworkName, string> = {
+  mainnet: 'https://explorer.arc.io',
+  testnet: 'https://explorer.testnet.arc.io',
+};
+
+export function txUrlForNetwork(hash: string, network: ArcNetworkName): string {
+  return `${NETWORK_EXPLORER[network]}/tx/${hash}`;
+}
+
 export function addressUrl(address: string): string {
   return `${EXPLORER_BASE}/address/${address}`;
 }

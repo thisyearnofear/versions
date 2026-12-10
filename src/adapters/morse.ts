@@ -27,6 +27,8 @@ export interface MorseAdapterConfig {
   publicationId?: string | null;
   publisherCapId?: string | null;
   epochs?: number | null;
+  uploadRelayHost?: string | null;
+  uploadRelayMaxTipMist?: number | null;
 }
 
 export interface MorsePublishInput {
@@ -141,6 +143,8 @@ function requiredLive(config: {
   publicationId: string;
   publisherCapId: string;
   network: MorseNetwork;
+  uploadRelayHost?: string | null;
+  uploadRelayMaxTipMist?: number | null;
 }) {
   const sdkConfig = morseConfig({ network: config.network });
   const client = new SuiGrpcClient({
@@ -149,8 +153,14 @@ function requiredLive(config: {
   });
   const keypair = Ed25519Keypair.fromSecretKey(config.privateKey);
   const wallet = KeypairAdapter.fromSecretKey(config.privateKey, client);
+  // Direct upload fans slivers out to ~100 storage nodes at once. When the
+  // host network cannot sustain that burst, the upload relay takes one
+  // connection instead — opt-in because it charges a small capped tip.
+  const uploadRelay = config.uploadRelayHost
+    ? { host: config.uploadRelayHost, sendTip: { max: config.uploadRelayMaxTipMist ?? 10_000_000 } }
+    : undefined;
   const walrus = DefaultWalrusWriteAdapter.fromConfig(
-    { network: config.network, suiClient: client },
+    { network: config.network, suiClient: client, ...(uploadRelay ? { uploadRelay } : {}) },
     keypair,
   );
   return { sdkConfig, client, keypair, wallet, walrus };
@@ -171,7 +181,14 @@ export function createMorseAdapter(config: MorseAdapterConfig = {}): MorseAdapte
       throw new Error('Morse live mode requires private key, publication id, and publisher cap id');
     }
     if (!live) {
-      live = requiredLive({ privateKey, publicationId, publisherCapId, network });
+      live = requiredLive({
+        privateKey,
+        publicationId,
+        publisherCapId,
+        network,
+        uploadRelayHost: config.uploadRelayHost?.trim() || null,
+        uploadRelayMaxTipMist: config.uploadRelayMaxTipMist ?? null,
+      });
     }
     return live;
   }
