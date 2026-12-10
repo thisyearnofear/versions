@@ -6,7 +6,7 @@
 | [../POSITIONING.md](../POSITIONING.md) | One-pager |
 | [arc.md](./arc.md) | USDC, x402, ERC-8183/8004, App Kit + slot settlement |
 | [morse.md](./morse.md) | Walrus-through-Morse publication layer for listing manifests + slot receipts |
-| [arc-walrus-challenge.md](./arc-walrus-challenge.md) | Challenge submission plan, live-demo checklist, and video shot list |
+| [arc-walrus-challenge.md](./arc-walrus-challenge.md) | Final Arc + Walrus submission package, canonical proof, video link, and evidence runbook |
 | [primitive-api.md](./primitive-api.md) | Marketplace HTTP contract (listings / channels / slots / usage) + legacy brief→license |
 | [interface.md](./interface.md) | **Surface spec** — marketplace read, surface contracts, onboarding ladder, copy rules |
 | [search.md](./search.md) | Browse, supply, matching, channel ethos |

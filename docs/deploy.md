@@ -46,7 +46,7 @@ first, then deploy the **plugin-generated static root**, not raw `.next`:
 
 ```bash
 netlify build --context production
-netlify deploy --no-build --dir .netlify/static --message "<deploy note>"
+netlify deploy --draft --no-build --dir .netlify/static --message "<deploy note>"
 ```
 
 Deploying `--dir .next` (or accepting the configured `.next` publish directory)
@@ -58,8 +58,8 @@ referenced CSS and JS chunk from the draft HTML and requiring both to return
 200 before promoting.
 
 Direct production deploy creation may be forbidden on the current free team.
-The supported recovery path is to create a draft deploy, verify it, then promote
-that draft through the API:
+The supported path is to create a draft deploy, verify its HTML plus referenced
+CSS/JS assets, then promote that draft through the API:
 
 ```bash
 netlify api restoreSiteDeploy --data '{"site_id":"<site-id>","deploy_id":"<draft-id>"}'

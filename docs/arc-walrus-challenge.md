@@ -1,6 +1,22 @@
-# Arc + Walrus challenge — submission plan
+# Arc + Walrus challenge — final submission
 
-Deadline: **Sunday, 13 December 2026, 14:00 UTC / 9:00 AM ET**.
+Baseline submitted: **Thursday, 10 December 2026**. The live form copy observed during submission referenced **Sunday, 13 December 2026, 9:00 AM ET** as the final deadline.
+
+## Final submission package — 2026-12-10
+
+- Demo video: [`VERSIONS — Portable commercial memory on Arc + Walrus`](https://youtu.be/fF9Ke5orXtQ) (YouTube, unlisted, 101 seconds)
+- Public repo: <https://github.com/thisyearnofear/versions>
+- Submission form: <https://docs.google.com/forms/d/e/1FAIpQLSeaaQ_brcgjl5z5l8mYRnrxJHPayEdNOtDE0P7l6MfS1sBbKA/viewform> — team confirmed submitted
+- Canonical proof: <https://versions.persidian.com/proof/slots/708a73a1-6290-4c7e-b3a5-6383c8e8143d>
+- Machine verifier: <https://api.versions.persidian.com/api/v1/proof/slots/708a73a1-6290-4c7e-b3a5-6383c8e8143d/verify>
+
+The uploaded video is the revised context-first edit: ElevenLabs v4 narration,
+burned-in captions, beat-aligned scene transitions, procedural motion backdrops,
+and live captured motion from the marketplace, placement, and proof surfaces.
+It opens with the sponsor/creator proof problem before showing the lifecycle,
+so judges understand the use case before the chain mechanics. Local source files
+are under `videos/arc-walrus/v2/`; those artifacts are working materials, not
+part of the application runtime.
 
 ## Submission sentence
 
@@ -181,6 +197,10 @@ Do not present earlier rehearsal entries (`payment_mock=true` or same-wallet
 artifacts) as canonical evidence.
 
 ## Demo-video shot list (90–110 seconds)
+
+> Historical capture plan. The uploaded final video follows the revised
+> context-first edit described above rather than this exact first-pass timeline;
+> the evidence ordering and honesty rules still apply.
 
 1. **0:00–0:10 — thesis.** “Versions sells distribution. Walrus carries the
    commercial evidence; Arc settles the money.”

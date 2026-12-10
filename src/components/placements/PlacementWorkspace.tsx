@@ -274,6 +274,13 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
   const servable = slot.status === "active";
   const spendLabel = slot.pricing_model === "flat" ? "Charged flat fee" : "Accrued spend";
   const mockSuffix = slot.payment_mock ? " · demo" : "";
+  const numeric = (value: string | null | undefined): number => {
+    const parsed = value ? Number.parseFloat(value) : Number.NaN;
+    return Number.isFinite(parsed) ? parsed : 0;
+  };
+  const budgetNumber = numeric(slot.budget_usdc);
+  const spentNumber = numeric(slot.spent_usdc);
+  const deliveredPct = budgetNumber > 0 ? Math.min(100, Math.max(0, (spentNumber / budgetNumber) * 100)) : 0;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -449,13 +456,46 @@ function PlacementWorkspaceContent({ slotId }: { slotId: string }) {
             </div>
             {slot.budget_remaining_usdc != null && (
               <div className="flex justify-between gap-3">
-                <dt className="marketplace-label shrink-0">Budget remaining</dt>
+                <dt className="marketplace-label shrink-0">
+                  {slot.completion_refund_usdc ? "Unused budget" : "Budget remaining"}
+                </dt>
                 <dd className="text-right">
                   {slot.budget_remaining_usdc} USDC{mockSuffix}
                 </dd>
               </div>
             )}
           </dl>
+          {slot.pricing_model === "cpm" && budgetNumber > 0 && (
+            <div className="mt-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="marketplace-label">Budget use</span>
+                <span className="font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-2)]">
+                  {deliveredPct.toFixed(0)}% delivered
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Budget delivered"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(deliveredPct)}
+                className="mt-2 h-2 overflow-hidden rounded-full border border-[var(--color-hair)] bg-[var(--color-paper-2)]"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--color-rust)]"
+                  style={{ width: `${deliveredPct}%`, minWidth: spentNumber > 0 ? "4px" : undefined }}
+                />
+              </div>
+              <div className="mt-1.5 flex justify-between gap-3 font-mono text-[11px] uppercase tracking-wide text-[var(--color-ink-3)]">
+                <span>{slot.spent_usdc} USDC delivered</span>
+                <span>
+                  {slot.completion_refund_usdc
+                    ? `${slot.completion_refund_usdc} USDC returned`
+                    : `${slot.budget_remaining_usdc ?? "—"} USDC remaining`}
+                </span>
+              </div>
+            </div>
+          )}
           <p className="mt-3 font-serif text-[13px] leading-snug text-[var(--color-ink-2)]">{ECONOMICS}</p>
           {slot.pricing_model === "cpm" && (
             <p className="mt-1 font-serif text-[13px] leading-snug text-[var(--color-ink-2)]">

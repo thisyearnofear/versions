@@ -4,8 +4,17 @@ Music & product placements for distribution channels — matched by ethos, free 
 
 Channels (YouTube automation, radio-style feeds) browse a feed of **music + placements** — same primitive — pick what fits their ethos, and use it. Free use carries a generated attribution you render unmodified; paid placements are flat-fee or CPM with a tracking code, disclosure, and budget cap — self-serve. Thesis: [STRATEGY.md](./STRATEGY.md) · [POSITIONING.md](./POSITIONING.md).
 
-**Live:** [versions.persidian.com](https://versions.persidian.com) — 32 listings · 5 verified channels · 1 slot settled for real on Arc (2026-09-17, runbook: [docs/demo-runbook.md](./docs/demo-runbook.md))
+**Live:** [versions.persidian.com](https://versions.persidian.com) — marketplace, placements, and revisioned commercial receipts
 **Repo:** [github.com/thisyearnofear/versions](https://github.com/thisyearnofear/versions)
+
+### Arc + Walrus submission
+
+- **Demo video:** [VERSIONS — Portable commercial memory on Arc + Walrus](https://youtu.be/fF9Ke5orXtQ) (101 seconds)
+- **Canonical proof:** [completed Noir Optics × NPR Music placement](https://versions.persidian.com/proof/slots/708a73a1-6290-4c7e-b3a5-6383c8e8143d)
+- **Machine verifier:** [`/api/v1/proof/slots/708a73a1-6290-4c7e-b3a5-6383c8e8143d/verify`](https://api.versions.persidian.com/api/v1/proof/slots/708a73a1-6290-4c7e-b3a5-6383c8e8143d/verify)
+- Evidence runbook: [docs/arc-walrus-challenge.md](./docs/arc-walrus-challenge.md)
+
+The canonical lifecycle escrowed **1 USDC**, delivered **50 impressions + 2 clicks**, settled **0.5 USDC** across supplier/channel/platform legs, refunded **0.5 USDC**, and kept activation → completion connected as Walrus/Morse revision **0 → 1**.
 
 ## In 30 seconds
 
@@ -13,7 +22,7 @@ Channels (YouTube automation, radio-style feeds) browse a feed of **music + plac
 2. **Supply** — [/submit](https://versions.persidian.com/submit): pick `music` (link an uploaded track) or `placement` (images + pitch). Choose free or set flat/CPM + cap. Live immediately under the blanket agreement; attribution + disclosure generated for you.
 3. **Channels** — [/channels](https://versions.persidian.com/channels): connect a YouTube URL/handle/UC…, verify against the platform, get `can_buy_slots`.
 4. **Paid** — buy a slot self-serve (budget, checkout on Arc → 60/30/10 supplier/channel/platform). Every slot mints a tracking code (`/t/:code` → listing). Serving stops atomically at the cap.
-5. **Proof** — `GET /api/health/ready` + `GET /api/v1/usage` summary (with `by_reporter` split: `channel | platform_api | manual`).
+5. **Proof** — placement receipts link Walrus bytes, Arc payment/settlement/refund transactions, delivery facts, and revision history. The public verifier recomputes hashes and checks claims independently; usage aggregates keep the `by_reporter` split (`channel | platform_api | manual`).
 
 Local, zero keys (mock adapters):
 

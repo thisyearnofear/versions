@@ -53,6 +53,7 @@ export interface SlotProofVerification {
     spent_usdc: string;
     budget_remaining_usdc: string | null;
     completion_refund_usdc: string | null;
+    completion_refund_tx_hash: string | null;
     impressions_delivered: number;
     clicks_delivered: number;
     settlement_legs: Array<{ recipient_role: string; amount_usdc: string; tx_hash: string | null }>;
@@ -385,6 +386,7 @@ export async function verifySlotProof(slotId: string): Promise<SlotProofVerifica
       spent_usdc: slot.spentUsdc,
       budget_remaining_usdc: remainingBudget(slot.spentUsdc, slot.budgetUsdc),
       completion_refund_usdc: slot.completionRefundUsdc,
+      completion_refund_tx_hash: slot.completionRefundTxHash,
       impressions_delivered: slot.impressionsDelivered,
       clicks_delivered: slot.clicksDelivered,
       settlement_legs: dbLegs.map((leg) => ({

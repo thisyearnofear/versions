@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Container } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
+import { apiUrl } from "@/lib/api-base";
 
 export const dynamic = "force-dynamic";
 
@@ -116,9 +117,27 @@ export default async function SlotProofPage({
   const revision = proof.artifacts.receipt?.revision_id ?? "0";
   const txLabels = new Map<string, string>();
   if (proof.arc.payment_tx_hash) txLabels.set(proof.arc.payment_tx_hash.toLowerCase(), "Buyer payment");
+  if (facts?.completion_refund_tx_hash) txLabels.set(facts.completion_refund_tx_hash.toLowerCase(), "Unused budget refund");
   for (const leg of facts?.settlement_legs ?? []) {
     if (leg.tx_hash) txLabels.set(leg.tx_hash.toLowerCase(), `${leg.recipient_role} settlement`);
   }
+
+  const txRank = (label: string): number => {
+    const normalized = label.toLowerCase();
+    if (normalized.includes("buyer payment")) return 0;
+    if (normalized.includes("supplier")) return 1;
+    if (normalized.includes("channel")) return 2;
+    if (normalized.includes("platform")) return 3;
+    if (normalized.includes("refund")) return 4;
+    return 5;
+  };
+  const txRows = proof.arc.explorer_urls
+    .map((url) => {
+      const hash = url.split("/").pop() ?? "";
+      const label = txLabels.get(hash.toLowerCase()) ?? "Arc transaction";
+      return { url, hash, label };
+    })
+    .sort((a, b) => txRank(a.label) - txRank(b.label));
 
   const heroMetrics = [
     metric(facts?.pricing_model === "cpm" ? "Budget held" : "Placement price", `${budget ?? "—"} USDC`, "light"),
@@ -230,25 +249,21 @@ export default async function SlotProofPage({
                     Every claimed money movement is linked for inspection.
                   </p>
                 </div>
-                {proof.arc.explorer_urls.length > 0 ? (
+                {txRows.length > 0 ? (
                   <ul className="divide-y divide-[var(--color-hair)]">
-                    {proof.arc.explorer_urls.map((url) => {
-                      const hash = url.split("/").pop() ?? "";
-                      const label = txLabels.get(hash.toLowerCase()) ?? "Arc transaction";
-                      return (
-                        <li key={url}>
-                          <a
-                            href={url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-baseline justify-between gap-3 px-4 py-3 hover:bg-[var(--color-rust-soft)]"
-                          >
-                            <span className="font-serif text-[14px] font-semibold capitalize text-[var(--color-ink)]">{label}</span>
-                            <span className="font-mono text-[12px] text-[var(--color-rust)]">{shortHash(hash)} ↗</span>
-                          </a>
-                        </li>
-                      );
-                    })}
+                    {txRows.map(({ url, hash, label }) => (
+                      <li key={url}>
+                        <a
+                          href={url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-baseline justify-between gap-3 px-4 py-3 hover:bg-[var(--color-rust-soft)]"
+                        >
+                          <span className="font-serif text-[14px] font-semibold capitalize text-[var(--color-ink)]">{label}</span>
+                          <span className="font-mono text-[12px] text-[var(--color-rust)]">{shortHash(hash)} ↗</span>
+                        </a>
+                      </li>
+                    ))}
                   </ul>
                 ) : (
                   <p className="px-4 py-4 font-serif text-[13px] text-[var(--color-ink-3)]">
@@ -256,6 +271,23 @@ export default async function SlotProofPage({
                   </p>
                 )}
               </div>
+
+              <a
+                href={apiUrl(`/api/v1/proof/slots/${slotId}/verify`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="card-surface block px-4 py-3 transition-colors hover:bg-[var(--color-rust-soft)]"
+              >
+                <span className="flex items-baseline justify-between gap-3">
+                  <span>
+                    <span className="block font-serif text-[15px] font-semibold text-[var(--color-ink)]">Machine-readable verifier</span>
+                    <span className="mt-0.5 block font-serif text-[13px] text-[var(--color-ink-2)]">
+                      The same checks as JSON for judges, agents, and downstream audits.
+                    </span>
+                  </span>
+                  <span className="font-mono text-[12px] uppercase tracking-wide text-[var(--color-rust)]">JSON ↗</span>
+                </span>
+              </a>
             </aside>
           </div>
         </Container>
