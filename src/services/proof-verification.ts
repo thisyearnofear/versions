@@ -166,7 +166,7 @@ export interface LatestPublishedSlotProof {
 }
 
 export async function findLatestPublishedSlotProof(): Promise<LatestPublishedSlotProof | null> {
-  const [row] = await db
+  const rows = await db
     .select({
       entityId: morseEntriesTable.entityId,
       entryId: morseEntriesTable.entryId,
@@ -184,7 +184,11 @@ export async function findLatestPublishedSlotProof(): Promise<LatestPublishedSlo
       ),
     )
     .orderBy(desc(morseEntriesTable.updatedAt))
-    .limit(1);
+    .limit(10);
+  // Prefer mainnet evidence when present: the testnet row's updatedAt gets
+  // bumped by epoch-renewal sweeps, so pure recency can mask a newer-network
+  // proof. Fall back to the most recent row of any network.
+  const row = rows.find((r) => r.network === 'mainnet') ?? rows[0];
   if (!row) return null;
   return {
     slot_id: row.entityId,

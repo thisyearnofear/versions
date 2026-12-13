@@ -604,6 +604,60 @@ export function LandingExperience() {
       </section>
 
       <section
+        id="landing-use-cases"
+        className="scroll-mt-24 border-t border-[var(--color-hair-strong)] px-4 py-12 sm:px-6"
+        aria-labelledby="landing-use-cases-title"
+      >
+        <div className="mx-auto max-w-5xl">
+          <motion.h2
+            id="landing-use-cases-title"
+            variants={rise}
+            initial="hidden"
+            whileInView="show"
+            viewport={VIEW_ONCE}
+            className="font-serif text-2xl font-black tracking-tight sm:text-3xl"
+          >
+            Who this is for.
+          </motion.h2>
+          <motion.div
+            variants={matchSettle}
+            initial="hidden"
+            whileInView="show"
+            viewport={VIEW_ONCE}
+            className="mt-8 grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-hair-strong)] bg-[var(--color-hair-strong)] sm:grid-cols-2"
+          >
+            {[
+              {
+                title: "Channels earning on placements",
+                body: "A channel with verified reach can play a sponsor's trailer track across ten videos — say $500 USDC — and payment releases per verified impression. Whatever doesn't deliver comes back automatically.",
+              },
+              {
+                title: "Creators building a track record",
+                body: "Offer a track free with attribution and every placement is logged on Walrus — a verifiable, portable history that can later support paid licensing.",
+              },
+              {
+                title: "Networks running campaigns",
+                body: "A podcast network buys placements across five shows through one listing; settlement splits 60/30/10 between suppliers, channels, and platform with no invoicing.",
+              },
+              {
+                title: "Sponsors who want proof",
+                body: "Check delivery on a public proof page — impression counts, transaction hashes, and receipt revisions recomputed independently, not taken on trust.",
+              },
+            ].map((u) => (
+              <motion.div
+                key={u.title}
+                variants={matchItem}
+                className="bg-[var(--color-paper)] p-6"
+              >
+                <p className="font-serif text-lg font-bold text-[var(--color-ink)]">{u.title}</p>
+                <p className="mt-2 font-serif text-[15px] leading-snug text-[var(--color-ink-2)]">{u.body}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      <section
         id="landing-supply"
         className="scroll-mt-24 px-4 py-12 sm:px-6"
         aria-labelledby="landing-supply-title"
@@ -755,8 +809,9 @@ export function LandingExperience() {
             <motion.div variants={matchItem} className="grid gap-1 py-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
               <dt className="marketplace-label self-start pt-0.5">Settlement</dt>
               <dd className="font-serif text-[15px] leading-snug text-[var(--color-ink-2)]">
-                Paid placements settle per leg on Arc: flat fees on activation, CPM budgets against
-                delivered spend with unused funds returned. Demo settlements are labeled demo.{" "}
+                Paid placements settle per leg on Arc mainnet: flat fees on activation, CPM budgets
+                against delivered spend with unused funds returned automatically. Every settlement
+                leg is a public transaction — the live proof below settles real USDC.{" "}
                 <Link href="/legal/agreement" className="underline decoration-[var(--color-hair-strong)] hover:text-[var(--color-rust)]">
                   Read the terms ({AGREEMENT_VERSION}) →
                 </Link>
