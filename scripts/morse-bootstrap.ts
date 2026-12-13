@@ -1,3 +1,4 @@
+import './load-env';
 // One-time Morse publication bootstrap. Writes a publication plus the two
 // collections Versions uses, then prints the server env values to store.
 // Requires a funded Sui key (gas) and WAL for storage on the target network.

@@ -1,3 +1,4 @@
+import './load-env';
 // One-shot operational script: swap SUI -> WAL on Sui mainnet via the 7k
 // meta-aggregator, using the Morse publisher key. Exists because Walrus
 // storage must be paid in WAL and exchanges don't always list it.

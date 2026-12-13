@@ -1,3 +1,4 @@
+import './load-env';
 import { randomUUID } from 'crypto';
 import { eq } from 'drizzle-orm';
 import { db } from '../src/lib/db';

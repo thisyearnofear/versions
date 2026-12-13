@@ -840,3 +840,24 @@ curl -sf https://versions.persidian.com/api/v1/slots | head
 
 Monitor: `scripts/monitor-versions.sh` (cron). Rollback: `git revert` on
 master, then `./scripts/deploy-remote.sh`.
+
+## Operational lessons (2026-12-13 mainnet run)
+
+- **Scripts on the VPS must be git-committed first.** `deploy.sh` refuses a dirty
+  tree; scp'd one-shot scripts both violate the git-only rule and break deploys.
+  Commit, push, let the server pull, then run.
+- **After `npm install` on a script-running host**, run
+  `node scripts/patch-host-deps.mjs` — `@arcadiasystems/morse-sdk`'s exports map
+  lacks a CJS condition, so tsx/node script entrypoints fail without the patch.
+  (Next.js builds are unaffected.)
+- **Never `source .env` for script runs** — unquoted values containing `&`
+  (Neon DATABASE_URL) get truncated by bash. Scripts import `./load-env` first,
+  which loads dotenv correctly.
+- **Verify claims against the verifier before they enter a submission.** The
+  mainnet proof showed `pending` until the sweep published the completion
+  receipt; a pasted "10/10" was premature.
+- **Sui public fullnodes retired JSON-RPC** — use gRPC/GraphQL transports
+  (`SuiGrpcClient`); JSON-RPC methods return -32601.
+- **npm version matters**: VPS npm 10.9.9 rejects the lockfile that npm 11
+  accepts; use `npm install` on the host (or upgrade npm) — the lockfile itself
+  is in sync.
