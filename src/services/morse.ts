@@ -144,6 +144,7 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
             eq(morseEntriesTable.entityType, input.entityType),
             eq(morseEntriesTable.entityId, input.entityId),
             eq(morseEntriesTable.collectionName, input.collectionName),
+            eq(morseEntriesTable.network, adapter.network),
           ),
         );
     }
@@ -403,7 +404,12 @@ export function createMorseService({ adapter }: { adapter: MorseAdapter }): Mors
         const rows = await db
           .select()
           .from(morseEntriesTable)
-          .where(inArray(morseEntriesTable.status, statuses))
+          .where(
+            and(
+              inArray(morseEntriesTable.status, statuses),
+              eq(morseEntriesTable.network, adapter.network),
+            ),
+          )
           .orderBy(asc(morseEntriesTable.createdAt))
           .limit(Math.max(1, Math.min(limit, 100)));
         rows.sort((a, b) => {
