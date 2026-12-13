@@ -25,6 +25,10 @@ services:
       - traefik.http.routers.versions-api.rule=Host(`api.versions.persidian.com`)
       - traefik.http.routers.versions-api.tls.certresolver=letsencrypt
       - traefik.http.routers.versions-api.service=versions-web
+      - traefik.http.routers.versions-ui.entrypoints=https
+      - traefik.http.routers.versions-ui.rule=Host(`versions.persidian.com`)
+      - traefik.http.routers.versions-ui.tls.certresolver=letsencrypt
+      - traefik.http.routers.versions-ui.service=versions-web
 
 networks:
   coolify:
