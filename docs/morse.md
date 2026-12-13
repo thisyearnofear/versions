@@ -114,6 +114,9 @@ MORSE_PUBLISHER_PRIVATE_KEY=suiprivkey1...
 MORSE_PUBLICATION_ID=0x...
 MORSE_PUBLISHER_CAP_ID=0x...
 MORSE_EPOCHS=14
+# Optional, for hosts that cannot sustain direct blob fan-out:
+# MORSE_UPLOAD_RELAY_HOST=https://upload-relay.testnet.walrus.space
+# MORSE_UPLOAD_RELAY_TIMEOUT_MS=180000
 ```
 
 Bootstrap creates one publication and both collections, then prints these env
