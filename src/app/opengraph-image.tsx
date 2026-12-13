@@ -7,7 +7,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "VERSIONS — ad infra for AI-run distribution. Music and product placements matched to a channel's ethos, free with attribution or paid as a sponsor slot, settled 60/30/10 in USDC on Arc.";
+  "VERSIONS — the placement marketplace for distribution channels. Music and product placements matched to what you publish, free with attribution or paid as a sponsor slot, settled in USDC on Arc.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -49,7 +49,7 @@ export default function Image() {
               textTransform: "uppercase",
             }}
           >
-            Ad infra for AI-run distribution
+            The placement marketplace for channels
           </div>
         </div>
 

@@ -11,9 +11,21 @@ import { apiUrl } from "@/lib/api-base";
 
 export const dynamic = "force-dynamic";
 
+const PROOF_DESCRIPTION =
+  "Verify Walrus artifact hashes, cross-links, Morse revisions, and Arc settlement transactions for a VERSIONS placement.";
+
 export const metadata: Metadata = {
   title: "Independent placement proof",
-  description: "Verify Walrus artifact hashes, cross-links, Morse revisions, and Arc settlement transactions for a VERSIONS placement.",
+  description: PROOF_DESCRIPTION,
+  openGraph: {
+    title: "Independent placement proof · VERSIONS",
+    description: PROOF_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Independent placement proof · VERSIONS",
+    description: PROOF_DESCRIPTION,
+  },
 };
 
 const STATUS_TEXT: Record<ProofCheckStatus, string> = {
