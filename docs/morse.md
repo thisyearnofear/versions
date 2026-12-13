@@ -232,3 +232,21 @@ Morse entry. The canonical proof is documented in
 [arc-walrus-challenge.md](./arc-walrus-challenge.md#verified-cpm-lifecycle-evidence--2026-12-09).
 Earlier rehearsal receipts in the same collection must not be presented as the
 canonical evidence.
+
+## Operational notes (2026-12-13 incident)
+
+- `morse_entries` rows are owned by the network that published them. Both
+  `publishPending` and the `refreshExisting` requeue path filter on
+  `adapter.network` — a process configured for one network can no longer pick
+  up or reset rows owned by another. Commit `ec22056d`.
+- The VPS (nuncio-vultr) cannot sustain Walrus direct-upload fan-out (~100
+  storage nodes): publishes fail with "Too many failures while writing blob
+  to nodes" or time out. Success is per-blob luck (~25% observed); identical
+  payloads map to identical blob ids and identical node sets, so retrying an
+  unchanged payload usually fails the same way. `MORSE_UPLOAD_RELAY_HOST`
+  exists for this case but the hosted relay timed out from the VPS during
+  testing — revisit with a longer client timeout or a different egress before
+  relying on it.
+- Never run `enqueueExistingArtifacts`/`publishPending` from a script
+  configured for a different `MORSE_NETWORK` against the production DB — the
+  queue is shared and rows are not namespaced by run.
