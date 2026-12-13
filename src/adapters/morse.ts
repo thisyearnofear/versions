@@ -29,6 +29,7 @@ export interface MorseAdapterConfig {
   epochs?: number | null;
   uploadRelayHost?: string | null;
   uploadRelayMaxTipMist?: number | null;
+  uploadRelayTimeoutMs?: number | null;
 }
 
 export interface MorsePublishInput {
@@ -145,6 +146,7 @@ function requiredLive(config: {
   network: MorseNetwork;
   uploadRelayHost?: string | null;
   uploadRelayMaxTipMist?: number | null;
+  uploadRelayTimeoutMs?: number | null;
 }) {
   const sdkConfig = morseConfig({ network: config.network });
   const client = new SuiGrpcClient({
@@ -157,7 +159,11 @@ function requiredLive(config: {
   // host network cannot sustain that burst, the upload relay takes one
   // connection instead — opt-in because it charges a small capped tip.
   const uploadRelay = config.uploadRelayHost
-    ? { host: config.uploadRelayHost, sendTip: { max: config.uploadRelayMaxTipMist ?? 10_000_000 } }
+    ? {
+        host: config.uploadRelayHost,
+        sendTip: { max: config.uploadRelayMaxTipMist ?? 10_000_000 },
+        ...(config.uploadRelayTimeoutMs ? { timeout: config.uploadRelayTimeoutMs } : {}),
+      }
     : undefined;
   const walrus = DefaultWalrusWriteAdapter.fromConfig(
     { network: config.network, suiClient: client, ...(uploadRelay ? { uploadRelay } : {}) },
@@ -188,6 +194,7 @@ export function createMorseAdapter(config: MorseAdapterConfig = {}): MorseAdapte
         network,
         uploadRelayHost: config.uploadRelayHost?.trim() || null,
         uploadRelayMaxTipMist: config.uploadRelayMaxTipMist ?? null,
+        uploadRelayTimeoutMs: config.uploadRelayTimeoutMs ?? null,
       });
     }
     return live;

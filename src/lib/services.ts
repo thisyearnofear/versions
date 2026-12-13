@@ -219,6 +219,7 @@ function build(): ServiceRegistry {
     epochs: process.env.MORSE_EPOCHS ? Number(process.env.MORSE_EPOCHS) : undefined,
     uploadRelayHost: process.env.MORSE_UPLOAD_RELAY_HOST,
     uploadRelayMaxTipMist: process.env.MORSE_UPLOAD_RELAY_MAX_TIP_MIST ? Number(process.env.MORSE_UPLOAD_RELAY_MAX_TIP_MIST) : undefined,
+    uploadRelayTimeoutMs: process.env.MORSE_UPLOAD_RELAY_TIMEOUT_MS ? Number(process.env.MORSE_UPLOAD_RELAY_TIMEOUT_MS) : undefined,
   });
   const morse = createMorseService({ adapter: morseAdapter });
   const listings = createListingsService({ morse });
