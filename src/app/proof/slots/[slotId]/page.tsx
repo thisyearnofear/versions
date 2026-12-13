@@ -64,6 +64,7 @@ function ArtifactCard({
     blob_url: string | null;
     content_sha256: string | null;
     mock: boolean;
+    network: string | null;
   } | null;
 }) {
   if (!artifact) {
@@ -80,7 +81,9 @@ function ArtifactCard({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-serif text-[16px] font-semibold">{title}</h3>
           <span className="rounded-full border border-[var(--color-hair)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-[var(--color-ink-3)]">
-            {artifact.status}{artifact.mock ? " · demo" : ""}
+            {artifact.status}
+            {artifact.network ? ` · Walrus ${artifact.network}` : ""}
+            {artifact.mock ? " · demo" : ""}
           </span>
         </div>
       </div>
@@ -127,6 +130,7 @@ export default async function SlotProofPage({
   const refund = facts?.completion_refund_usdc;
   const legCount = facts?.settlement_legs.length ?? 0;
   const revision = proof.artifacts.receipt?.revision_id ?? "0";
+  const walrusNetwork = proof.artifacts.receipt?.network ?? proof.artifacts.listing?.network ?? null;
   const txLabels = new Map<string, string>();
   if (proof.arc.payment_tx_hash) txLabels.set(proof.arc.payment_tx_hash.toLowerCase(), "Buyer payment");
   if (facts?.completion_refund_tx_hash) txLabels.set(facts.completion_refund_tx_hash.toLowerCase(), "Unused budget refund");
@@ -204,6 +208,16 @@ export default async function SlotProofPage({
                   )}>
                     Arc {proof.arc.network}
                   </span>
+                  {walrusNetwork && (
+                    <span className={cn(
+                      "rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em]",
+                      walrusNetwork === "mainnet"
+                        ? "border-emerald-300/50 text-emerald-300"
+                        : "border-[var(--color-paper)]/25 text-[var(--color-paper)]/55",
+                    )}>
+                      Walrus {walrusNetwork}
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="grid auto-rows-fr gap-px overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-paper)]/14 bg-[var(--color-paper)]/14 sm:grid-cols-2 lg:grid-cols-3">
@@ -308,6 +322,28 @@ export default async function SlotProofPage({
                   <span className="font-mono text-[12px] uppercase tracking-wide text-[var(--color-rust)]">JSON ↗</span>
                 </span>
               </a>
+
+              <div className="card-surface px-4 py-4">
+                <h3 className="font-serif text-[15px] font-semibold text-[var(--color-ink)]">Reproduce it yourself</h3>
+                <ol className="mt-3 grid gap-2.5 font-serif text-[13px] leading-snug text-[var(--color-ink-2)]">
+                  <li className="flex gap-2.5">
+                    <span className="font-mono text-[11px] text-[var(--color-rust)]">1.</span>
+                    <span>Open the JSON verifier above — every check above is recomputed live on each request, not cached.</span>
+                  </li>
+                  <li className="flex gap-2.5">
+                    <span className="font-mono text-[11px] text-[var(--color-rust)]">2.</span>
+                    <span>
+                      Download the receipt bytes from Walrus and hash them:{" "}
+                      <code className="rounded bg-[var(--color-paper-2)] px-1 py-0.5 font-mono text-[11px] text-[var(--color-ink)]">curl -sL &lt;blob-url&gt; | shasum -a 256</code>{" "}
+                      — it must equal the recorded SHA-256.
+                    </span>
+                  </li>
+                  <li className="flex gap-2.5">
+                    <span className="font-mono text-[11px] text-[var(--color-rust)]">3.</span>
+                    <span>Open any Arc transaction link — payment, settlement legs, and refund are all public on the explorer.</span>
+                  </li>
+                </ol>
+              </div>
             </aside>
           </div>
         </Container>

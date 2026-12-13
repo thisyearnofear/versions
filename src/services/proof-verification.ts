@@ -26,6 +26,7 @@ export interface ProofArtifactSummary {
   blob_url: string | null;
   content_sha256: string | null;
   mock: boolean;
+  network: string | null;
 }
 
 export interface SlotProofVerification {
@@ -87,6 +88,7 @@ function artifactSummary(row: typeof morseEntriesTable.$inferSelect | undefined)
     blob_url: row.blobUrl,
     content_sha256: row.contentSha256,
     mock: row.mock,
+    network: row.network,
   };
 }
 
