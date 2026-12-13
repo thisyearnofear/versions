@@ -243,10 +243,15 @@ canonical evidence.
   storage nodes): publishes fail with "Too many failures while writing blob
   to nodes" or time out. Success is per-blob luck (~25% observed); identical
   payloads map to identical blob ids and identical node sets, so retrying an
-  unchanged payload usually fails the same way. `MORSE_UPLOAD_RELAY_HOST`
-  exists for this case but the hosted relay timed out from the VPS during
-  testing — revisit with a longer client timeout or a different egress before
-  relying on it.
+  unchanged payload usually fails the same way.
+- Fix (2026-12-13): `MORSE_UPLOAD_RELAY_HOST` + `MORSE_UPLOAD_RELAY_TIMEOUT_MS`
+  (180000) in the VPS `.env`. The hosted relay's default 30s client timeout
+  was the failure — its server-side fan-out needs longer from this host.
+  With both set, publishes complete in ~11s reliably.
+- Testnet publisher WAL/SUI drain fast (each blob costs WAL per epoch;
+  `MORSE_EPOCHS=1` was used to clear the queue cheaply — those blobs expire
+  after ~1 epoch and can be extended later). Top up via faucet.sui.io +
+  `exchange_all_for_wal` (see git history for the one-off script pattern).
 - Never run `enqueueExistingArtifacts`/`publishPending` from a script
   configured for a different `MORSE_NETWORK` against the production DB — the
   queue is shared and rows are not namespaced by run.
