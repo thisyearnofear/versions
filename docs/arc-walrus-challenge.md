@@ -18,6 +18,14 @@ so judges understand the use case before the chain mechanics. Local source files
 are under `videos/arc-walrus/v2/`; those artifacts are working materials, not
 part of the application runtime.
 
+## Follow-on opportunity map
+
+Post-submission funding and ecosystem options are assessed in
+[opportunities.md](./opportunities.md). The current recommendation is to prioritize
+the rolling Circle Developer Grants application, then choose deliberately between
+Colosseum Eternal and any near-term agentic-web hackathon rather than chasing every
+available program.
+
 ## Submission sentence
 
 VERSIONS lets a distribution channel buy a music or product-placement slot in
@@ -105,7 +113,9 @@ Do this on testnet only unless mainnet is explicitly approved.
 Generated through the **deployed production application** at
 `api.versions.persidian.com` after the additive production schema rollout and
 deployment. The application environment is production; all chain execution is
-explicitly **Arc testnet + Sui/Walrus testnet**. No mainnet funds were used.
+explicitly **Arc testnet + Sui/Walrus testnet**. A subsequent mainnet run on
+2026-12-13 used real Arc USDC and Walrus mainnet — see "Mainnet lifecycle
+evidence" below.
 
 This is the canonical submission proof because it demonstrates the full
 commercial lifecycle rather than a flat one-off payment.
@@ -167,6 +177,68 @@ completion refund fields (`completion_refund_tx_hash`,
 placement workspace. The placement page now also shows the underlying sponsored
 usage row (`67902758-5f60-4565-b56a-a6148465f607`): channel-reported, 50
 impressions, 2 clicks, and 0.5 USDC of accrued spend.
+
+## Mainnet lifecycle evidence — 2026-12-13 UTC
+
+Full commercial lifecycle executed with **real funds on both networks**:
+Arc mainnet USDC settlement and Walrus **mainnet** publication through Morse.
+This is the strongest evidence in the package — every artifact below resolves
+on `walrus-mainnet` and every transaction is verifiable on Arc mainnet.
+
+Run: `scripts/demo-arc-walrus.ts` against the production database with
+`ARC_RPC_URL=https://rpc.mainnet.arc.io`, `MORSE_NETWORK=mainnet`,
+`MORSE_EPOCHS=3`, and the mainnet publication/cap pair. All rows report
+`mock=false`.
+
+- Listing: `250b8d40-905e-4b3c-baa2-168643211390` (Noir Optics night-drive
+  sponsor pack, CPM $10, campaign cap $5)
+- Channel: `e7cae998-2ae5-4b3b-a436-185441aef091` — NASA, YouTube
+  `stats_source=platform_api`, `verification_status=verified`
+- Slot: `e7abc0a1-18a7-4348-b06b-172480ca077d` — completed
+- Buyer/channel-ops wallet: `0x0CA85c069455b69Ba5C2CcEcb45786c7c2AeDA6D`
+- Delivery: 50 impressions, 2 clicks, spend `0.5` of the `1` USDC budget,
+  `0.5` USDC refunded.
+
+### Walrus mainnet artifacts
+
+- Listing manifest — Morse entry `0`, revision `0`:
+  [`QFaRgTaWdDdbZnIpZRuOrtb28GP9VE0TZ_1dCJvfqRU`](https://aggregator.walrus-mainnet.walrus.space/v1/blobs/QFaRgTaWdDdbZnIpZRuOrtb28GP9VE0TZ_1dCJvfqRU),
+  SHA-256 `056d9a54f219b3fc2906c0984dd526cfdd1ec5deb25386ed22ad8d22a61d9bf6`.
+  (Content-addressed blob id is identical to the earlier testnet publication —
+  same canonical bytes; the row now points at the mainnet aggregator copy.)
+- Activation receipt — Morse entry `0`, revision `0`:
+  [`CZQCTdGmUH6SRH2sCRJ0PB3lWrfmqMhVoBN60NjufeU`](https://aggregator.walrus-mainnet.walrus.space/v1/blobs/CZQCTdGmUH6SRH2sCRJ0PB3lWrfmqMhVoBN60NjufeU),
+  SHA-256 `6980bb043a3c411bf4c944a5c146bf21d5025f3f2f5e3c34a021e8e368bf1fec`.
+- Completion receipt — same Morse entry `0`, revision `1`:
+  [`FdobddLmGeK4yjxTijEVh7KM5FkyROY47vSMVvcInjo`](https://aggregator.walrus-mainnet.walrus.space/v1/blobs/FdobddLmGeK4yjxTijEVh7KM5FkyROY47vSMVvcInjo),
+  SHA-256 `5516dca90d22c5463b0d8c8a47380d3637443fd1e44ee19c3d1f9801aa8fa80d`.
+  Its `revision_chain` names the activation blob/hash above; its
+  `listing_artifact` cross-reference matches the listing manifest hash.
+
+### Verified Arc mainnet transactions
+
+| Leg | Amount | Explorer |
+|-----|--------|----------|
+| CPM budget payment, buyer → platform | 1.00 USDC | [`0x43e5…6dcf`](https://explorer.arc.io/tx/0x43e5386feaf322c62966140246529bda157d073f05bc70abd09b2f6d5bc76dcf) |
+| Supplier 60% of actual spend | 0.30 USDC | [`0x6608…f160`](https://explorer.arc.io/tx/0x660894469b67be5296582ed95a6cd704ad53754b4909c3a4be5be76bff27f160) |
+| Channel 30% of actual spend | 0.15 USDC | [`0x65f3…d905`](https://explorer.arc.io/tx/0x65f362721d89cfa5fb0fba3eb75e1df64236cde72808a80532d49cdec120d905) |
+| Platform 10% of actual spend | 0.05 USDC | [`0x4592…55df`](https://explorer.arc.io/tx/0x45928b89c6e55fa668c2e1a3ed31f6bcdac8dd56b3d9845211c05aa11af955df) |
+| Unused budget refund, platform → buyer | 0.50 USDC | [`0x18c6…7b1`](https://explorer.arc.io/tx/0x18c6cda038043043fe18d5f5a375db8f10e40dd00285a25b547d53a4029b27b1) |
+
+### Verifier status
+
+`GET /api/v1/proof/slots/e7abc0a1-18a7-4348-b06b-172480ca077d/verify` returns
+`overall_status=pass`, 10/10 checks, `arc.network=mainnet`,
+`payment_mock=false`, and both artifact `blob_url`s on the Walrus **mainnet**
+aggregator. Human page:
+`/proof/slots/e7abc0a1-18a7-4348-b06b-172480ca077d`.
+
+Operational notes: the publisher wallet was funded with 5.9 SUI (gas) and
+5.95 WAL (storage, incl. a 0.2 SUI → WAL FlowX swap) on Sui mainnet. The
+`@arcadiasystems/morse-sdk` package ships import-only exports, so tsx scripts
+required a `package.json` exports patch in `node_modules` (server-local, not
+committed). The demo runner sources `.env` but must extract `DATABASE_URL`
+separately — the value contains a raw `&` that truncates under `source`.
 
 ## Local rehearsal lifecycle evidence — 2026-12-09
 
@@ -314,7 +386,7 @@ revision chain prove the ordering.
 > list music or product placements; channels use them free with attribution or
 > buy paid slots in USDC. For the Arc + Walrus challenge, every listing becomes
 > a canonical commercial manifest published through Morse on Walrus. When a
-> channel pays a CPM budget on Arc testnet, Versions publishes an activation
+> channel pays a CPM budget on Arc, Versions publishes an activation
 > receipt; after delivery, it settles only actual spend across the 60/30/10
 > supplier/channel/platform split, refunds the unused budget, and appends a
 > completion revision to the same Morse entry. The independent verifier
@@ -323,8 +395,29 @@ revision chain prove the ordering.
 > transaction. Arc remains the settlement source of truth; Walrus is the
 > portable public evidence layer for what was bought, how it ran, and who was
 > paid.
+>
+> **Mainnet run (2026-12-13):** the full lifecycle above was executed with real
+> funds — 1.00 USDC CPM budget paid and settled on **Arc mainnet** (payment,
+> 60/30/10 legs, and 0.50 USDC refund all confirmed on `explorer.arc.io`), and
+> the listing manifest plus activation/completion receipt revisions published
+> to **Walrus mainnet** through Morse. The verifier returns 10/10 on the
+> mainnet slot below; an earlier identical lifecycle on Arc/Walrus testnet is
+> also live and passing.
 
 ### Copy-ready submission evidence links
+
+Mainnet proof (preferred):
+
+- Independent proof page: <https://versions.persidian.com/proof/slots/e7abc0a1-18a7-4348-b06b-172480ca077d>
+- Verifier JSON: <https://api.versions.persidian.com/api/v1/proof/slots/e7abc0a1-18a7-4348-b06b-172480ca077d/verify>
+- Completed placement: <https://versions.persidian.com/placements/e7abc0a1-18a7-4348-b06b-172480ca077d>
+- Walrus mainnet listing manifest: <https://aggregator.walrus-mainnet.walrus.space/v1/blobs/QFaRgTaWdDdbZnIpZRuOrtb28GP9VE0TZ_1dCJvfqRU>
+- Walrus mainnet activation revision 0: <https://aggregator.walrus-mainnet.walrus.space/v1/blobs/CZQCTdGmUH6SRH2sCRJ0PB3lWrfmqMhVoBN60NjufeU>
+- Walrus mainnet completion revision 1: <https://aggregator.walrus-mainnet.walrus.space/v1/blobs/FdobddLmGeK4yjxTijEVh7KM5FkyROY47vSMVvcInjo>
+- Arc mainnet payment: <https://explorer.arc.io/tx/0x43e5386feaf322c62966140246529bda157d073f05bc70abd09b2f6d5bc76dcf>
+- Arc mainnet refund: <https://explorer.arc.io/tx/0x18c6cda038043043fe18d5f5a375db8f10e40dd00285a25b547d53a4029b27b1>
+
+Testnet proof (also passing, 10/10):
 
 - Live product surface: <https://versions.persidian.com/listings/250b8d40-905e-4b3c-baa2-168643211390>
 - Completed placement: <https://versions.persidian.com/placements/708a73a1-6290-4c7e-b3a5-6383c8e8143d>
