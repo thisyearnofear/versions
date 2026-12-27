@@ -29,6 +29,11 @@ export function apiBase() {
       // Ignore a malformed override and use the normal base.
     }
   }
+  return isLoopbackHost(location.hostname) || location.hostname === "versions.persidian.com" ? location.origin : PRODUCTION_API_BASE;
+}
+
+export function verifierApiBase() {
+  if (typeof location === "undefined") return PRODUCTION_API_BASE;
   return isLoopbackHost(location.hostname) ? location.origin : PRODUCTION_API_BASE;
 }
 
@@ -42,7 +47,7 @@ export function apiUrl(path) {
 }
 
 export function verifierPageUrl() {
-  return apiUrl("/agentic-verifier/index.html");
+  return new URL("/agentic-verifier/index.html", `${verifierApiBase()}/`).href;
 }
 
 export function siteUrl(path) {

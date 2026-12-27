@@ -1,9 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sharedReadActions as marketplaceReadActions } from '../../public/agentic-marketplace/shared-actions.js';
 import { registerActions as registerMarketplaceBridgeActions } from '../../public/agentic-marketplace/bridge/bridge-actions.js';
-import { kitItemFromListing } from '../../public/agentic-marketplace/marketplace-api.js';
+import { apiBase, kitItemFromListing, verifierPageUrl } from '../../public/agentic-marketplace/marketplace-api.js';
 import { sharedReadActions as verifierReadActions } from '../../public/agentic-verifier/shared-actions.js';
 import { registerActions as registerVerifierBridgeActions } from '../../public/agentic-verifier/bridge/bridge-actions.js';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 type ActionDefinition = {
   name: string;
@@ -50,6 +54,16 @@ describe('Open Agentic Web action exposure', () => {
     expect(bridgeActions.every((action) => action.effect === 'read')).toBe(true);
     expect(bridgeActions.every((action) => action.availability === 'bridge')).toBe(true);
     expect(bridgeActions.every((action) => action.callerOrigins?.includes('*'))).toBe(true);
+  });
+
+  it('keeps production catalog reads same-origin while linking the verifier on the API origin', () => {
+    vi.stubGlobal('location', {
+      hostname: 'versions.persidian.com',
+      origin: 'https://versions.persidian.com',
+      search: '',
+    });
+    expect(apiBase()).toBe('https://versions.persidian.com');
+    expect(verifierPageUrl()).toBe('https://api.versions.persidian.com/agentic-verifier/index.html');
   });
 
   it('never puts usable creative or credit into a paid kit item', () => {
