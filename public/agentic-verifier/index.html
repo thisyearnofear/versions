@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Independently verify VERSIONS placement receipts, Walrus artifact bytes, Arc payment evidence, settlement legs and refunds.">
+    <title>VERSIONS proof verifier</title>
+    <link rel="agent-manifest" href="./agent-manifest.json">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="kicker">Independent evidence service · VERSIONS</p>
+        <h1 id="page-title">Receipts you can recompute, not trust.</h1>
+        <p class="lede">This service reads public placement evidence and checks Walrus artifact bytes, content hashes, cross-links, Arc payment receipts, settlement legs and refunds.</p>
+        <p class="boundary">It is read-only. A passed check means the named evidence is consistent; it does not prove real-world audience quality, and channel-reported delivery stays channel-reported.</p>
+      </section>
+
+      <section class="direct" aria-labelledby="verify-heading">
+        <div>
+          <h2 id="verify-heading">Verify a placement receipt</h2>
+          <p>Enter a placement slot id, or leave it blank for the latest published non-mock proof.</p>
+          <form id="proof-form">
+            <label for="slot-id">Placement slot id</label>
+            <div class="proof-row">
+              <input id="slot-id" autocomplete="off" placeholder="Latest published proof">
+              <button type="submit">Verify evidence</button>
+            </div>
+          </form>
+        </div>
+        <div id="proof-result" class="proof-result" aria-live="polite"></div>
+      </section>
+
+      <section class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the proof verifier</h2>
+        <p>Ask what passed, what failed, which artifact hash was recomputed, or how usage reporting is split by reporter. Your messages and the public evidence the assistant reads go to the model provider you choose in settings.</p>
+        <p id="assistant-status" role="status">Connecting the assistant…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+
+      <footer>
+        <p>VERSIONS proof verifier · read-only public evidence · usage rows remain labeled by reporter</p>
+      </footer>
+    </main>
+  </body>
+</html>

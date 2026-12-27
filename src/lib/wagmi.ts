@@ -47,7 +47,10 @@ export const wagmiConfig = createConfig({
   connectors: [
     injected(),
     ...(wcProjectId ? [walletConnect({ projectId: wcProjectId })] : []),
-    coinbaseWallet({ appName: "VERSIONS" }),
+    coinbaseWallet({
+      appName: "VERSIONS",
+      preference: { options: "all", telemetry: false },
+    }),
   ],
   transports: {
     // viem's built-in mainnet RPC (eth.merkle.io) rejects browser POST

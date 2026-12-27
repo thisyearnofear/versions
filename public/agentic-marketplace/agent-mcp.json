@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "versions_marketplace",
+  "front_man": "versions_marketplace_guide",
+  "available": false,
+  "reason": "This is a static browser bundle; a public MCP facade requires an application host."
+}

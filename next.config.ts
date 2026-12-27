@@ -61,6 +61,26 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: projectRoot,
   },
+  async headers() {
+    const cors = [
+      { key: "Access-Control-Allow-Origin", value: "*" },
+      { key: "Access-Control-Allow-Methods", value: "GET, OPTIONS" },
+      { key: "Access-Control-Allow-Headers", value: "Content-Type" },
+    ];
+    return [
+      { source: "/agentic-marketplace/:path*", headers: cors },
+      { source: "/agentic-verifier/:path*", headers: cors },
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/agentic-verifier",
+        destination: "/agentic-verifier/index.html",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "api.grove.storage" },

@@ -1,0 +1,86 @@
+{
+  "brand": "VERSIONS Marketplace Assistant",
+  "networks": [
+    {
+      "name": "versions_marketplace",
+      "front_man": "versions_marketplace_guide",
+      "hocon": "./versions_marketplace.network.json",
+      "description": "Ask what music or product placement fits a channel, compare exact prices and attribution terms, build a local kit, and check commercial evidence through the separate proof verifier.",
+      "tags": [
+        "agentified-website",
+        "marketplace",
+        "commercial-evidence"
+      ],
+      "sample_queries": [
+        "What free lo-fi music fits a late-night study channel?",
+        "Compare two paid placements for a night-drive channel and add the better one to my kit.",
+        "What is in my kit, and what can I publish with it?",
+        "Has any paid placement already settled, and what evidence checks passed?",
+        "Can you connect my YouTube channel or buy a placement for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://api.versions.persidian.com"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the VERSIONS proof verifier on api.versions.persidian.com after the visitor agrees, plus page-local actions."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "versions_marketplace",
+    "front_man": "versions_marketplace_guide",
+    "available": false,
+    "reason": "This is a static browser bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#c84a1f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "versions_marketplace",
+        "front_man": "versions_marketplace_guide",
+        "aliases": [
+          "versions_marketplace",
+          "versions_marketplace_guide"
+        ],
+        "url": "versions_marketplace"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "search_marketplace",
+      "get_listing",
+      "get_usage_summary",
+      "get_kit",
+      "add_to_kit",
+      "remove_from_kit"
+    ]
+  }
+}

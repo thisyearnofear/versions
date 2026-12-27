@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/agentic-marketplace/runtime/**",
+    "public/agentic-verifier/runtime/**",
+    "scripts/agentic-web/**",
   ]),
   // Prevent dynamic imports of Node built-ins in API routes (causes NFT trace bloat / secret leaks)
   {

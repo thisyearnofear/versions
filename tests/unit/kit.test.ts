@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import {
+  KIT_CHANGED_EVENT,
   KIT_LIMIT,
   KIT_STORAGE_KEY,
   addKitItem,
@@ -267,6 +268,12 @@ describe('kit store', () => {
     expect(reloadKit()).toEqual([]);
     store.set(KIT_STORAGE_KEY, JSON.stringify([{ nope: true }, { listingId: 'ok', title: 'Ok', tier: 'free' }]));
     expect(reloadKit().map((i) => i.listingId)).toEqual(['ok']);
+  });
+
+  it('registers the same-tab kit change listener used by external page actions', () => {
+    const addEventListener = (window as unknown as { addEventListener: ReturnType<typeof vi.fn> }).addEventListener;
+    subscribeToKit(vi.fn());
+    expect(addEventListener).toHaveBeenCalledWith(KIT_CHANGED_EVENT, expect.any(Function));
   });
 
   it('notifies subscribers and stops after unsubscribe', () => {

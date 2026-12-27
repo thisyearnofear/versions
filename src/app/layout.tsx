@@ -48,6 +48,15 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
+  icons: {
+    other: [
+      {
+        rel: "agent-manifest",
+        url: "/agentic-marketplace/agent-manifest.json",
+        type: "application/json",
+      },
+    ],
+  },
 };
 
 export default function RootLayout({

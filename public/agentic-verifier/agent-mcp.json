@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "versions_proof_verifier",
+  "front_man": "versions_proof_verifier",
+  "available": false,
+  "reason": "This is a static browser bundle; a public MCP facade requires an application host."
+}

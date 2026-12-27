@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "versions_marketplace",
+      "front_man": "versions_marketplace_guide",
+      "aliases": [
+        "versions_marketplace",
+        "versions_marketplace_guide"
+      ],
+      "url": "versions_marketplace"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

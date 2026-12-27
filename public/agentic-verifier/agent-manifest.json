@@ -1,0 +1,81 @@
+{
+  "brand": "VERSIONS Proof Verifier",
+  "networks": [
+    {
+      "name": "versions_proof_verifier",
+      "front_man": "versions_proof_verifier",
+      "hocon": "./versions_proof_verifier.network.json",
+      "description": "Ask whether VERSIONS placement evidence checks out: Walrus artifact bytes and hashes, listing cross-links, usage totals, Arc payment receipts, settlement legs and refunds.",
+      "tags": [
+        "agentified-website",
+        "commercial-evidence",
+        "verification"
+      ],
+      "sample_queries": [
+        "What is the latest published placement proof?",
+        "Verify the latest proof and explain which checks passed.",
+        "Verify slot e7abc0a1-18a7-4348-b06b-172480ca077d.",
+        "What evidence exists for listing 250b8d40-905e-4b3c-baa2-168643211390?",
+        "Does a passed proof mean the audience was real?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner sites. Other agentic websites may call its public read-only evidence actions through its bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "versions_proof_verifier",
+    "front_man": "versions_proof_verifier",
+    "available": false,
+    "reason": "This is a static browser bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#c84a1f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "versions_proof_verifier",
+        "front_man": "versions_proof_verifier",
+        "aliases": [
+          "versions_proof_verifier"
+        ],
+        "url": "versions_proof_verifier"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_verifier_state",
+      "get_latest_proof",
+      "verify_slot_proof",
+      "get_listing_evidence",
+      "get_usage_summary"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "versions_proof_verifier",
+      "front_man": "versions_proof_verifier",
+      "aliases": [
+        "versions_proof_verifier"
+      ],
+      "url": "versions_proof_verifier"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

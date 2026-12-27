@@ -55,6 +55,7 @@ export interface KitItem {
 }
 
 export const KIT_STORAGE_KEY = "versions.kit.v1";
+export const KIT_CHANGED_EVENT = "versions-kit-changed";
 export const KIT_LIMIT = 50;
 
 const EMPTY: KitItem[] = [];
@@ -230,6 +231,9 @@ export function subscribeToKit(listener: () => void): () => void {
     // `storage` only fires for OTHER tabs — exactly the sync we want.
     window.addEventListener("storage", (event) => {
       if (event.key !== KIT_STORAGE_KEY && event.key !== null) return;
+      reloadKit();
+    });
+    window.addEventListener(KIT_CHANGED_EVENT, () => {
       reloadKit();
     });
   }

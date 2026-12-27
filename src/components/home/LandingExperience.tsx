@@ -22,7 +22,9 @@ import {
 import { DEMO_CHANNELS, rankDemoListings } from "@/lib/demo-catalog";
 import { ListingMedia } from "@/components/marketplace/ListingMedia";
 import { PublishingKit } from "@/components/marketplace/PublishingKit";
+import { KitBar } from "@/components/marketplace/KitBar";
 import { LiveDemoButton } from "@/components/home/LiveDemoButton";
+import { AgenticMarketplaceAssistant } from "@/components/agentic/AgenticMarketplaceAssistant";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { AGREEMENT_VERSION } from "@/lib/agreement";
@@ -603,6 +605,8 @@ export function LandingExperience() {
         </div>
       </section>
 
+      <AgenticMarketplaceAssistant />
+
       <section
         id="landing-use-cases"
         className="scroll-mt-24 border-t border-[var(--color-hair-strong)] px-4 py-12 sm:px-6"
@@ -866,6 +870,7 @@ export function LandingExperience() {
           </div>
         </div>
       </section>
+      <KitBar />
     </main>
   );
 }

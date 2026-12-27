@@ -367,3 +367,248 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+.assistant-status {
+  display: inline-block;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-hair);
+  border-radius: 999px;
+  background: var(--color-cream);
+  color: var(--color-ink-2);
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+}
+
+.agentic-marketplace-app {
+  --ns-font: var(--font-serif);
+  --ns-bg: var(--color-paper);
+  --ns-fg: var(--color-ink);
+  --ns-primary: var(--color-rust);
+  --ns-accent: var(--color-rust-dark);
+  --ns-border: var(--color-hair);
+  --ns-panelbg: var(--color-cream);
+  --ns-msgbg: var(--color-cream);
+  --ns-muted: var(--color-ink-muted);
+  --ns-user-bg: var(--color-ink);
+  --ns-user-fg: var(--color-paper);
+  --ns-radius: 16px;
+  margin-top: 1.25rem;
+}
+
+.agentic-marketplace-app .ns-header {
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0 0 0.9rem;
+  border-bottom: 1px solid var(--color-hair);
+}
+
+.agentic-marketplace-app .ns-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.agentic-marketplace-app .ns-llmbadge,
+.agentic-marketplace-app .ns-devtoggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.32rem 0.75rem;
+  border: 1px solid var(--color-hair);
+  border-radius: 999px;
+  background: var(--color-cream);
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.agentic-marketplace-app .assistant-tools,
+.assistant-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-top: 0.9rem;
+}
+
+.assistant-tools > [data-ns-slot="agents"] {
+  flex: 1 1 18rem;
+}
+
+#agent-app:not(.ns-composed-app) .assistant-settings {
+  display: none;
+}
+
+#agent-app .assistant-settings {
+  flex: none;
+  margin-left: auto;
+}
+
+#agent-app .assistant-settings[open] {
+  flex-basis: 100%;
+}
+
+#agent-app .assistant-settings > summary {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-hair-strong);
+  border-radius: 999px;
+  background: var(--color-cream);
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+#agent-app .assistant-settings > summary::-webkit-details-marker {
+  display: none;
+}
+
+#agent-app .assistant-settings[open] > summary {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border-color: var(--color-ink);
+}
+
+#agent-app .assistant-settings [data-ns-slot="settings"] {
+  margin-top: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--color-hair);
+  border-radius: var(--radius-lg);
+  background: var(--color-cream);
+  box-shadow: var(--shadow-soft);
+}
+
+#agent-app .ns-agents {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+#agent-app .ns-agents h3 {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+#agent-app #ns-anodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+#agent-app .ns-anode {
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.32rem 0.7rem;
+  border-color: var(--color-hair);
+  border-radius: 999px;
+  background: var(--color-cream);
+}
+
+#agent-app .ns-anode.active {
+  border-color: var(--color-rust);
+}
+
+#agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: auto;
+}
+
+#agent-app .ns-chat {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+#agent-app .ns-action-status {
+  border-bottom: 0;
+  color: var(--color-ink-muted);
+}
+
+#agent-app .ns-msgs {
+  flex: none;
+  gap: 1rem;
+  padding: 1rem 0 0.5rem;
+  overflow: visible;
+}
+
+#agent-app .ns-msg {
+  overflow-wrap: break-word;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+#agent-app .ns-msg.user {
+  padding: 0.7rem 1rem;
+  border-radius: 18px 18px 6px 18px;
+}
+
+#agent-app .ns-inputbar {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: 5;
+  isolation: isolate;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+#agent-app .ns-inputbar .ns-input {
+  font-family: var(--font-serif);
+}
+
+#agent-app .ns-inputbar button,
+#agent-app .ns-w-btn {
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#agent-app .ns-widget,
+#agent-app .ns-msg.ns-consent,
+#agent-app .ns-msg.ns-linker {
+  border-color: var(--color-hair-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-cream);
+}
+
+#agent-app .ns-consent-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+}
+
+#agent-app .ns-consent-sub,
+#agent-app .ns-breadcrumb {
+  font-family: var(--font-mono);
+  color: var(--color-ink-muted);
+}
+
+#agent-app .ns-settings-body :is(input[type="text"], input[type="password"], input:not([type]), select),
+#agent-app .ns-w-row :is(input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea) {
+  border-color: var(--color-hair-strong);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-ink);
+}
