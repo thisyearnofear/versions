@@ -10,7 +10,7 @@
 // slot is bought. The bar also never claims cloud sync: it says "this
 // browser" because that is all localStorage is.
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   clearKit,
@@ -49,7 +49,25 @@ function downloadKit(items: KitItem[]): boolean {
 export function KitBarView({ items, persisted = true }: { items: KitItem[]; persisted?: boolean }) {
   const { showToast } = useToast();
   const [open, setOpen] = useState(false);
+  const barRef = useRef<HTMLElement | null>(null);
+  const spacerRef = useRef<HTMLDivElement | null>(null);
   const free = kitFreeItems(items);
+
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const measure = () => {
+      if (spacerRef.current) spacerRef.current.style.height = `${bar.getBoundingClientRect().height}px`;
+    };
+    measure();
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(measure);
+      observer.observe(bar);
+      return () => observer.disconnect();
+    }
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [items.length, open]);
   const paid = kitPaidItems(items);
 
   const onCopy = useCallback(async () => {
@@ -105,104 +123,133 @@ export function KitBarView({ items, persisted = true }: { items: KitItem[]; pers
   if (items.length === 0) return null;
 
   return (
-    <section
-      aria-label="Your kit"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-hair-strong)] bg-[var(--color-cream)]/95 backdrop-blur-md"
-    >
-      <div className="mx-auto max-w-5xl px-4 py-2.5 sm:px-6">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <p className="min-w-0 font-mono text-[12px] uppercase tracking-[0.14em] text-[var(--color-ink-2)]">
-            <span className="text-[var(--color-ink)]">{items.length} saved</span>
-            {" · "}
-            {free.length} ready to publish
-            {paid.length > 0 ? ` · ${paid.length} to reserve` : ""}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => void onCopy()} className="btn-secondary">
-              Copy credits
-            </button>
-            <button type="button" onClick={onExport} className="btn-secondary">
-              Export .txt
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--color-hair-strong)] px-4 font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-2)] hover:border-[var(--color-rust)] hover:text-[var(--color-rust)]"
-            >
-              {open ? "Hide list" : "View list"}
-            </button>
-            <button
-              type="button"
-              onClick={onClear}
-              className="inline-flex min-h-[44px] items-center px-2 font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-3)] underline decoration-[var(--color-hair-strong)] hover:text-[var(--color-rust)]"
-            >
-              Clear
-            </button>
-          </div>
-        </div>
-
-        <p className="mt-1 font-mono text-[11px] leading-snug text-[var(--color-ink-3)]">
-          Copying a credit does not log a use — report where it ran from the listing page.{" "}
-          {persisted
-            ? "Saved in this browser."
-            : "Saved for this visit only (storage unavailable)."}
-        </p>
-
-        {open && (
-          <ul className="mt-2 grid max-h-[45vh] gap-2 overflow-y-auto border-t border-[var(--color-hair)] pt-2">
-            {items.map((item) => (
-              <li
-                key={item.listingId}
-                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-md)] border border-[var(--color-hair)] px-3 py-2"
+    <>
+      <div ref={spacerRef} aria-hidden="true" />
+      <section
+        ref={barRef}
+        aria-label="Your kit"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-hair-strong)] bg-[var(--color-cream)]/95 backdrop-blur-md"
+      >
+        <div className="mx-auto max-w-5xl px-4 py-2.5 sm:px-6">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="min-w-0 font-mono text-[12px] uppercase tracking-[0.14em] text-[var(--color-ink-2)]">
+              <span className="text-[var(--color-ink)] sm:hidden">{items.length} saved</span>
+              <span className="hidden sm:inline">
+                <span className="text-[var(--color-ink)]">{items.length} saved</span>
+                {" · "}
+                {free.length} ready to publish
+                {paid.length > 0 ? ` · ${paid.length} to reserve` : ""}
+              </span>
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void onCopy()}
+                className="btn-secondary"
+                aria-label={`Copy ${free.length} credit line${free.length === 1 ? "" : "s"}`}
               >
-                <div className="min-w-0">
-                  <Link
-                    href={kitListingHref(item)}
-                    className="font-serif text-[15px] font-semibold text-[var(--color-ink)] hover:text-[var(--color-rust)]"
+                <span className="sm:hidden">Copy</span>
+                <span className="hidden sm:inline">Copy credits</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--color-hair-strong)] px-4 font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-2)] hover:border-[var(--color-rust)] hover:text-[var(--color-rust)]"
+              >
+                {open ? "Hide list" : "View list"}
+              </button>
+              <div className="hidden items-center gap-2 sm:flex">
+                <button type="button" onClick={onExport} className="btn-secondary">
+                  Export .txt
+                </button>
+                <button
+                  type="button"
+                  onClick={onClear}
+                  className="inline-flex min-h-[44px] items-center px-2 font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-3)] underline decoration-[var(--color-hair-strong)] hover:text-[var(--color-rust)]"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-1 hidden font-mono text-[11px] leading-snug text-[var(--color-ink-3)] sm:block">
+            Copying a credit does not log a use — report where it ran from the listing page.{" "}
+            {persisted
+              ? "Saved in this browser."
+              : "Saved for this visit only (storage unavailable)."}
+          </p>
+
+          {open && (
+            <>
+              <div className="mt-2 flex items-center gap-2 border-t border-[var(--color-hair)] pt-2 sm:hidden">
+                <button type="button" onClick={onExport} className="btn-secondary">
+                  Export .txt
+                </button>
+                <button
+                  type="button"
+                  onClick={onClear}
+                  className="inline-flex min-h-[44px] items-center px-2 font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-3)] underline decoration-[var(--color-hair-strong)] hover:text-[var(--color-rust)]"
+                >
+                  Clear
+                </button>
+              </div>
+              <ul className="mt-2 grid max-h-[45vh] gap-2 overflow-y-auto border-t border-[var(--color-hair)] pt-2 sm:border-t-0 sm:pt-2">
+                {items.map((item) => (
+                  <li
+                    key={item.listingId}
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-md)] border border-[var(--color-hair)] px-3 py-2"
                   >
-                    {item.title}
-                  </Link>
-                  <p className="font-serif text-[13px] text-[var(--color-ink-2)]">
-                    {item.supplierName}
-                    <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-ink-3)]">
-                      {item.kind === "music" ? "Music" : "Product"}
-                    </span>
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span
-                    className={
-                      item.tier === "free"
-                        ? "font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-2)]"
-                        : "font-mono text-[12px] uppercase tracking-wide text-[var(--color-rust)]"
-                    }
-                  >
-                    {item.priceLabel}
-                  </span>
-                  {item.tier === "paid" ? (
-                    <Link
-                      href={kitListingHref(item)}
-                      className="font-mono text-[12px] uppercase tracking-wide text-[var(--color-rust)] underline"
-                    >
-                      Reserve →
-                    </Link>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => onRemove(item)}
-                    aria-label={`Remove ${item.title} from your kit`}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-mono text-[12px] text-[var(--color-ink-3)] hover:text-[var(--color-rust)]"
-                  >
-                    ×
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </section>
+                    <div className="min-w-0">
+                      <Link
+                        href={kitListingHref(item)}
+                        className="font-serif text-[15px] font-semibold text-[var(--color-ink)] hover:text-[var(--color-rust)]"
+                      >
+                        {item.title}
+                      </Link>
+                      <p className="font-serif text-[13px] text-[var(--color-ink-2)]">
+                        {item.supplierName}
+                        <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-ink-3)]">
+                          {item.kind === "music" ? "Music" : "Product"}
+                        </span>
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span
+                        className={
+                          item.tier === "free"
+                            ? "font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-2)]"
+                            : "font-mono text-[12px] uppercase tracking-wide text-[var(--color-rust)]"
+                        }
+                      >
+                        {item.priceLabel}
+                      </span>
+                      {item.tier === "paid" ? (
+                        <Link
+                          href={kitListingHref(item)}
+                          className="font-mono text-[12px] uppercase tracking-wide text-[var(--color-rust)] underline"
+                        >
+                          Reserve →
+                        </Link>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => onRemove(item)}
+                        aria-label={`Remove ${item.title} from your kit`}
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-mono text-[12px] text-[var(--color-ink-3)] hover:text-[var(--color-rust)]"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </section>
+    </>
   );
 }
 

@@ -11,6 +11,14 @@ export function isLoopbackHost(hostname) {
 
 export function apiBase() {
   if (typeof location === "undefined") return PRODUCTION_API_BASE;
+  const override = new URLSearchParams(location.search).get("versions_api");
+  if (override) {
+    try {
+      const url = new URL(override);
+      if (["https:", "http:"].includes(url.protocol)) return url.origin;
+    } catch {
+    }
+  }
   if (isLoopbackHost(location.hostname) || location.hostname === "api.versions.persidian.com") {
     return location.origin;
   }

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Ask the live VERSIONS marketplace what music or product placement fits a channel, compare exact terms, and inspect evidence without giving an agent payment authority.">
+    <title>VERSIONS marketplace assistant</title>
+    <link rel="agent-manifest" href="./agent-manifest.json">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="kicker">Live marketplace assistant · VERSIONS</p>
+        <h1 id="page-title">Ask the marketplace. Keep payment authority yours.</h1>
+        <p class="lede">Search real music and product-placement inventory, compare exact prices and attribution terms, and inspect public commercial evidence from one browser-local assistant.</p>
+        <p class="boundary">The assistant can read public inventory and manage a browser-local kit. It cannot sign you in, connect a wallet, buy a placement, or report where a use ran. Evidence questions go to the separately hosted verifier only after you approve that contact.</p>
+        <nav class="hero-links" aria-label="Marketplace links">
+          <a href="https://versions.persidian.com/discover">Browse the catalog</a>
+          <a href="https://api.versions.persidian.com/agentic-verifier/">Open the proof verifier</a>
+        </nav>
+      </section>
+
+      <section class="direct" aria-labelledby="examples-heading">
+        <div>
+          <h2 id="examples-heading">Try a live read — no AI key needed</h2>
+          <p>These examples call the same public marketplace reads the assistant uses. They are deterministic demonstrations, not model answers.</p>
+          <div class="example-actions" role="group" aria-label="Live marketplace examples">
+            <button type="button" data-example="free-study">Free lo-fi for late-night study</button>
+            <button type="button" data-example="night-drive">Night-drive placements</button>
+            <button type="button" data-example="paid-proof">Paid placement evidence</button>
+          </div>
+        </div>
+        <div id="examples-result" class="examples-result" aria-live="polite">
+          <p class="muted">Loading live inventory…</p>
+        </div>
+      </section>
+
+      <section class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask your own question</h2>
+        <p>Connect a model provider when you want a conversational answer. Your messages and the public listing data the assistant reads go to the provider you choose; VERSIONS does not pay for or receive those model calls.</p>
+        <p id="assistant-status" role="status">Connecting the assistant…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-tools">
+            <div data-ns-slot="agents"></div>
+            <details class="assistant-settings">
+              <summary>⚙ AI model settings</summary>
+              <div data-ns-slot="settings"></div>
+            </details>
+          </div>
+          <div data-ns-slot="chat"></div>
+        </div>
+      </section>
+
+      <footer>
+        <p>VERSIONS marketplace assistant · live public reads · reversible browser-local kit only</p>
+      </footer>
+    </main>
+  </body>
+</html>

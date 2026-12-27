@@ -75,6 +75,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/agentic-marketplace",
+        destination: "/agentic-marketplace/index.html",
+        permanent: false,
+      },
+      {
         source: "/agentic-verifier",
         destination: "/agentic-verifier/index.html",
         permanent: false,

@@ -306,6 +306,11 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-in-use{font-size:12px;font-weight:600;color:var(--ns-fg,#333);overflow-wrap:anywhere}
 .ns-start-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ns-start-actions button{align-self:center}
+.ns-connect-first{padding:10px;border:1px solid color-mix(in srgb,var(--ns-primary,#2563eb) 30%,var(--ns-border,#ccc));border-radius:8px;background:color-mix(in srgb,var(--ns-primary,#2563eb) 6%,var(--ns-panelbg,#fff));display:flex;flex-direction:column;gap:6px}
+.ns-connect-first .ns-start-actions button{align-self:center}
+.ns-manual-key{border-top:1px solid var(--ns-border,#e2e2e2);padding-top:6px}
+.ns-manual-key>summary{cursor:pointer;color:var(--ns-muted,#666);padding:3px 0}
+.ns-manual-key-body{display:flex;flex-direction:column;gap:6px;padding-top:6px}
 .ns-or{color:var(--ns-muted,#666)}
 .ns-openrouter-key{display:flex;flex-direction:column;gap:2px}
 .ns-openrouter-key[hidden]{display:none}
@@ -316,6 +321,10 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-settings-advanced{border-top:1px solid var(--ns-border,#e2e2e2);margin-top:2px}
 .ns-settings-advanced>summary{padding:7px 0;color:var(--ns-muted,#666)}
 .ns-settings-advanced-body{display:flex;flex-direction:column;gap:6px;padding:2px 0 4px}
+.ns-samples{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px}
+.ns-sample-chip{min-height:32px;padding:6px 10px;border:1px solid var(--ns-border,#ccc);border-radius:999px;background:var(--ns-panelbg,#fff);color:var(--ns-fg,#333);font-size:12px;line-height:1.2;cursor:pointer;text-align:left}
+.ns-sample-chip:hover{border-color:var(--ns-primary,#2563eb);color:var(--ns-primary,#2563eb)}
+.ns-sample-chip:disabled{cursor:wait;opacity:.6}
 .ns-hint{font-size:11px;color:var(--ns-muted,#777);margin-top:-2px}
 .ns-hint.warn{color:#b45309;font-weight:600}
 `;
@@ -370,34 +379,43 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   const settingsBodyHtml = `
     <div class="ns-settings-body">
       <div class="ns-in-use" id="ns-in-use"></div>
+      ${(canConnectOtari || canConnect) ? `
+      <div class="ns-connect-first">
+        <strong>Fastest way to start</strong>
+        <div class="ns-start-actions ns-start-actions--connect">
+          ${canConnectOtari ? `<button id="ns-connect-otari" type="button">Connect with Otari (US)</button>
+          <button id="ns-connect-otari-eu" type="button">Connect with Otari (EU)</button>` : ""}
+          ${canConnect ? `<button id="ns-connect-openrouter" type="button">Connect with OpenRouter</button>` : ""}
+        </div>
+        ${canConnectOtari ? `<div class="ns-hint">Connect with Otari: pick the region your Otari account is in, sign in to otari.ai and approve a key for this site, with nothing to copy. You choose its spending limit and when it expires.</div>` : ""}
+        ${canConnect ? `<div class="ns-hint">Connect with OpenRouter: sign in and approve a key for this site, with nothing to copy. It uses a free model, which has a daily limit.</div>` : ""}
+      </div>` : ""}
       <label>Saved setup <select id="ns-profile"></select></label>
-      <div class="ns-key-help"${needsByok ? "" : " hidden"}>
-        <strong>Don't have an API key?</strong>
-        <p>An API key is a private code from an AI provider. It lets this page use that provider for you; it is not your password.</p>
-        <a href="${API_KEY_HELP_URL}" target="_blank" rel="noopener noreferrer">What is an API key and how do I get one? <span aria-hidden="true">↗</span></a>
-        <p>Choose a provider below and create a key. Its recommended settings will be filled in for you.</p>
-        <div class="ns-key-providers">${providerLinksHtml}</div>
-        <div class="ns-hint">Free tiers have usage limits and may vary by region. Other providers may require billing.</div>
-      </div>
-      <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
-      <div class="ns-openrouter-key" hidden>
-        <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
-        <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
-      </div>
-      <div class="ns-otari-key" hidden>
-        <a href="${OtariConnect.KEYS_PAGE_URL}" target="_blank" rel="noopener noreferrer">Manage this key on Otari <span aria-hidden="true">↗</span></a>
-        <div class="ns-hint">See what it spends, or revoke it.</div>
-      </div>
-      <div class="ns-start-actions">
-        <button id="ns-apply">Save and start</button>
-        ${canConnectOtari ? `<span class="ns-or">or</span>
-        <button id="ns-connect-otari" type="button">Connect with Otari (US)</button>
-        <button id="ns-connect-otari-eu" type="button">Connect with Otari (EU)</button>` : ""}
-        ${canConnect ? `<span class="ns-or">or</span>
-        <button id="ns-connect-openrouter" type="button">Connect with OpenRouter</button>` : ""}
-      </div>
-      ${canConnectOtari ? `<div class="ns-hint">Connect with Otari: pick the region your Otari account is in, sign in to otari.ai and approve a key for this site, with nothing to copy. You choose its spending limit and when it expires.</div>` : ""}
-      ${canConnect ? `<div class="ns-hint">Connect with OpenRouter: sign in and approve a key for this site, with nothing to copy. It uses a free model, which has a daily limit.</div>` : ""}
+      <details class="ns-manual-key"${(canConnectOtari || canConnect) ? "" : " open"}>
+        <summary>Use a provider API key instead</summary>
+        <div class="ns-manual-key-body">
+          <div class="ns-key-help"${needsByok ? "" : " hidden"}>
+            <strong>Don't have an API key?</strong>
+            <p>An API key is a private code from an AI provider. It lets this page use that provider for you; it is not your password.</p>
+            <a href="${API_KEY_HELP_URL}" target="_blank" rel="noopener noreferrer">What is an API key and how do I get one? <span aria-hidden="true">↗</span></a>
+            <p>Choose a provider below and create a key. Its recommended settings will be filled in for you.</p>
+            <div class="ns-key-providers">${providerLinksHtml}</div>
+            <div class="ns-hint">Free tiers have usage limits and may vary by region. Other providers may require billing.</div>
+          </div>
+          <label><span>API key <span aria-hidden="true">*</span></span><input id="ns-key" type="password" autocomplete="off" placeholder="Paste your API key" required aria-required="true"></label>
+          <div class="ns-openrouter-key" hidden>
+            <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">Manage this key on OpenRouter <span aria-hidden="true">↗</span></a>
+            <div class="ns-hint">See what it spends, set a spending limit, or revoke it.</div>
+          </div>
+          <div class="ns-otari-key" hidden>
+            <a href="${OtariConnect.KEYS_PAGE_URL}" target="_blank" rel="noopener noreferrer">Manage this key on Otari <span aria-hidden="true">↗</span></a>
+            <div class="ns-hint">See what it spends, or revoke it.</div>
+          </div>
+          <div class="ns-start-actions">
+            <button id="ns-apply">Save and start</button>
+          </div>
+        </div>
+      </details>
       <details class="ns-settings-advanced">
         <summary>Advanced settings (optional)</summary>
         <div class="ns-settings-advanced-body">
@@ -433,11 +451,18 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       <div class="ns-breadcrumb" id="ns-breadcrumb">${escapeHtml(location.host)}</div>
       <button class="ns-devtoggle" id="ns-devtoggle" title="Show the technical execution trace">⚙ Developer</button>
     </div>`;
+  const declaredSampleQueries = Array.isArray(manifest?.sample_queries)
+    ? manifest.sample_queries
+    : Array.isArray(manifest?.networks?.[0]?.sample_queries)
+      ? manifest.networks[0].sample_queries
+      : [];
+  const sampleQueries = declaredSampleQueries.filter((query) => typeof query === "string" && query.trim()).slice(0, 6);
   const chatHtml = `
     <div class="ns-chat">
       <div class="ns-msgs" id="ns-msgs">
         <div class="ns-msg bot">${escapeHtml(title)}\n\n${escapeHtml(needsByok ? setupMessage : "Ask me anything to see the web of agents in action.")}</div>
       </div>
+      ${sampleQueries.length ? `<div class="ns-samples" aria-label="Try an example">${sampleQueries.map((query) => `<button type="button" class="ns-sample-chip" data-ns-query="${escapeHtml(query)}">${escapeHtml(query)}</button>`).join("")}</div>` : ""}
       ${settingsSlot ? "" : settingsHtml}
       <div class="ns-inputbar" data-turn-active="false">
         <input id="ns-input" class="ns-input" placeholder="Type a request…" />
@@ -705,6 +730,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
   };
 
   sendBtn.addEventListener("click", send);
+  for (const chip of root.querySelectorAll(".ns-sample-chip")) {
+    chip.addEventListener("click", () => {
+      input.value = chip.dataset.nsQuery || "";
+      send();
+    });
+  }
   input.addEventListener("keydown", (e) => {
     // Not the Enter that confirms Japanese, Chinese or Korean input (enter-key.js).
     if (EnterKey.sendsMessage(e)) send();

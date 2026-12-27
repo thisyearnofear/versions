@@ -97,7 +97,7 @@ function MarketplaceBrowseContent({ isAuthenticated }: { isAuthenticated: boolea
     const t = window.setTimeout(() => {
       if (q.trim() === routeQ) return;
       applyPatch({ q: q.trim() || null, offset: null });
-    }, 350);
+    }, 250);
     return () => window.clearTimeout(t);
   }, [q, routeQ, applyPatch]);
 
@@ -310,6 +310,19 @@ function MarketplaceBrowseContent({ isAuthenticated }: { isAuthenticated: boolea
             aria-label="Search listings"
             className="min-h-[48px] w-full rounded-full border border-[var(--color-hair)] bg-[var(--color-cream)] px-5 font-serif text-[15px] shadow-[var(--shadow-soft)] focus:outline-none focus:border-[var(--color-rust)]"
           />
+          <p
+            aria-live="polite"
+            className={cn(
+              "min-h-[18px] font-mono text-[11px] text-[var(--color-ink-3)] transition-opacity",
+              q === routeQ && !loading ? "opacity-0" : "opacity-100",
+            )}
+          >
+            {q !== routeQ
+              ? `Will search “${q.trim() || "the whole catalog"}”…`
+              : loading && result
+                ? "Updating results…"
+                : " "}
+          </p>
           {selectedChannel && (
             <p className="font-mono text-[12px] text-[var(--color-ink-3)]">
               Channel context: {selectedChannel.name}

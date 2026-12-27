@@ -180,6 +180,45 @@ function BuyBoxContent({
     return { headline: listing.pricing?.flatFeeUsdc ?? "—", unit: "USDC", sub: "flat fee", badge: listingPriceBadge(listing) };
   }, [isFree, isCpm, listing]);
 
+  const primaryAction = (
+    <div className="mt-4">
+      {isFree ? (
+        <>
+          <button type="button" onClick={() => void copyCredit()} className="btn-primary w-full">
+            {copyState === "copied" ? "Copied ✓" : copyState === "failed" ? "Copy failed — select manually" : "Copy credit — use it now"}
+          </button>
+          <p className="mt-2 text-center font-mono text-[11px] text-[var(--color-ink-3)]">
+            Render the credit exactly as written. Copying does not log a use.
+          </p>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => void reserve()}
+            disabled={reserveDisabled}
+            className="btn-primary w-full disabled:opacity-50"
+          >
+            {busy ? "Reserving…" : isCpm ? "Reserve this slot" : "Buy this placement"}
+          </button>
+          <p className="mt-2 text-center font-mono text-[11px] text-[var(--color-ink-3)]">
+            Reserves the slot — you review and pay on the next step. No charge until you confirm.
+          </p>
+        </>
+      )}
+      {error && (
+        <div role="alert" className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-rust)] bg-white p-3">
+          <p className="font-serif text-[14px] text-[var(--color-rust)]">{error}</p>
+          {!isFree && (
+            <button type="button" onClick={() => void reserve()} disabled={reserveDisabled} className="btn-secondary mt-2">
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   if (!isActive) {
     return (
       <div className="marketplace-kit lg:sticky lg:top-6" role="status">
@@ -249,20 +288,37 @@ function BuyBoxContent({
         </p>
       )}
 
+      {isFree && primaryAction}
+
       <hr className="my-4 border-[var(--color-hair)]" />
 
       {/* ── Channel — who this is for ── */}
       {!isAuthenticated ? (
-        <div>
-          <p className="marketplace-label">Channel</p>
-          <p className="mt-1 font-serif text-[14px] leading-snug text-[var(--color-ink-2)]">
-            {isFree ? "Pick your channel to log where it ran — or use it now and log it after." : "Pick the verified channel this placement will run on."}
-          </p>
-          <div className="mt-2">
-            <WagmiConnectButton variant="quiet" />
+        isFree ? (
+          <details className="rounded-[var(--radius-md)] border border-[var(--color-hair)] bg-white px-3 py-2">
+            <summary className="cursor-pointer font-serif text-[14px] font-semibold leading-snug text-[var(--color-ink-2)]">
+              Optional: sign in to log where it ran
+            </summary>
+            <p className="mt-2 font-serif text-[14px] leading-snug text-[var(--color-ink-2)]">
+              Pick your channel now, or use the credit first and log it after.
+            </p>
+            <div className="mt-2">
+              <WagmiConnectButton variant="quiet" />
+            </div>
+            <p className="mt-2 font-mono text-[11px] text-[var(--color-ink-3)]">Sign-in is only needed to choose a channel and report the use.</p>
+          </details>
+        ) : (
+          <div>
+            <p className="marketplace-label">Channel</p>
+            <p className="mt-1 font-serif text-[14px] leading-snug text-[var(--color-ink-2)]">
+              Pick the verified channel this placement will run on.
+            </p>
+            <div className="mt-2">
+              <WagmiConnectButton variant="quiet" />
+            </div>
+            <p className="mt-2 font-mono text-[11px] text-[var(--color-ink-3)]">Sign in to choose a channel. Browsing is free.</p>
           </div>
-          <p className="mt-2 font-mono text-[11px] text-[var(--color-ink-3)]">Sign in to choose a channel. Browsing is free.</p>
-        </div>
+        )
       ) : channelsError ? (
         <div role="alert">
           <p className="font-serif text-[14px] text-[var(--color-rust)]">{channelsError}</p>
@@ -354,42 +410,7 @@ function BuyBoxContent({
       )}
 
       {/* ── Primary CTA — one, full-width, marketplace verb ── */}
-      <div className="mt-4">
-        {isFree ? (
-          <>
-            <button type="button" onClick={() => void copyCredit()} className="btn-primary w-full">
-              {copyState === "copied" ? "Copied ✓" : copyState === "failed" ? "Copy failed — select manually" : "Copy credit — use it now"}
-            </button>
-            <p className="mt-2 text-center font-mono text-[11px] text-[var(--color-ink-3)]">
-              Render the credit exactly as written. Copying does not log a use.
-            </p>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => void reserve()}
-              disabled={reserveDisabled}
-              className="btn-primary w-full disabled:opacity-50"
-            >
-              {busy ? "Reserving…" : isCpm ? "Reserve this slot" : "Buy this placement"}
-            </button>
-            <p className="mt-2 text-center font-mono text-[11px] text-[var(--color-ink-3)]">
-              Reserves the slot — you review and pay on the next step. No charge until you confirm.
-            </p>
-          </>
-        )}
-        {error && (
-          <div role="alert" className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-rust)] bg-white p-3">
-            <p className="font-serif text-[14px] text-[var(--color-rust)]">{error}</p>
-            {!isFree && (
-              <button type="button" onClick={() => void reserve()} disabled={reserveDisabled} className="btn-secondary mt-2">
-                Retry
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+      {!isFree && primaryAction}
 
       {/* ── Secondary — keep it quiet, never competes with primary ── */}
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--color-hair)] pt-3">

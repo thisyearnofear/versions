@@ -307,6 +307,19 @@ describe('ListingMedia presentation', () => {
     expect(html).toContain('Bad Image');
   });
 
+  it('treats stock placeholder photography as no media and uses the title tile', () => {
+    const html = render(
+      React.createElement(ListingMedia, {
+        title: 'Midnight Tea Co',
+        kind: 'placement',
+        images: ['https://picsum.photos/seed/midnight-tea/600/400'],
+      }),
+    );
+    expect(html).not.toContain('picsum.photos');
+    expect(html).toContain('Midnight Tea Co');
+    expect(html).toContain('VERSIONS');
+  });
+
   it('renders audio with preload=none and no autoplay', () => {
     const html = render(
       React.createElement(ListingMedia, {

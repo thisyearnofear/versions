@@ -34,7 +34,9 @@ export function ListingMedia({
   fallbackTitle?: boolean;
 }) {
   const imageUrls = useMemo(
-    () => (images ?? []).map(mediaHref).filter((u): u is string => !!u),
+    () => (images ?? [])
+      .map(mediaHref)
+      .filter((u): u is string => !!u && !u.includes("picsum.photos")),
     [images],
   );
   const safeCover = useMemo(() => (coverSvg ? sanitizeCoverSvg(coverSvg) : null), [coverSvg]);

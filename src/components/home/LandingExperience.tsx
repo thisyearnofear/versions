@@ -259,7 +259,7 @@ export function LandingExperience() {
               custom={1}
               className="font-serif text-4xl font-black leading-[1.02] tracking-tight sm:text-5xl"
             >
-              Music and products that <em className="italic text-[var(--color-rust)]">belong</em> on
+              Music and products that <em className="mr-[0.08em] italic text-[var(--color-rust)]">belong</em> on
               your channel.
             </motion.h1>
             <motion.p
