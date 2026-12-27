@@ -115,6 +115,21 @@ const CANONICAL_ARC_RPC: Record<ArcEvidenceNetwork, string> = {
   testnet: 'https://rpc.testnet.arc.io',
 };
 
+const FALLBACK_ARC_RPC: Record<ArcEvidenceNetwork, string[]> = {
+  mainnet: [
+    CANONICAL_ARC_RPC.mainnet,
+    'https://rpc.drpc.mainnet.arc.io',
+    'https://rpc.quicknode.mainnet.arc.io',
+    'https://rpc.blockdaemon.mainnet.arc.io',
+  ],
+  testnet: [
+    CANONICAL_ARC_RPC.testnet,
+    'https://rpc.drpc.testnet.arc.io',
+    'https://rpc.quicknode.testnet.arc.io',
+    'https://rpc.blockdaemon.testnet.arc.io',
+  ],
+};
+
 const ARC_EXPLORER: Record<ArcEvidenceNetwork, string> = {
   mainnet: 'https://explorer.arc.io',
   testnet: 'https://explorer.testnet.arc.io',
@@ -123,32 +138,74 @@ const ARC_EXPLORER: Record<ArcEvidenceNetwork, string> = {
 // Evidence rows carry their own network: a production environment configured
 // for testnet must still verify mainnet receipts against mainnet RPC, and vice
 // versa. Prefer the operator-configured RPC when it matches the evidence
-// network (it may be a keyed third-party endpoint); otherwise use the canonical
-// public endpoint for that network.
+// network (it may be a keyed third-party endpoint), then fall back across the
+// public endpoints because Arc's load-balanced backends can index differently.
 export function arcRpcForNetwork(network: ArcEvidenceNetwork, configuredRpcUrl: string | undefined): string {
+  return arcRpcCandidatesForNetwork(network, configuredRpcUrl)[0];
+}
+
+export function arcRpcCandidatesForNetwork(network: ArcEvidenceNetwork, configuredRpcUrl: string | undefined): string[] {
+  const urls: string[] = [];
   if (configuredRpcUrl) {
     const isTestnetRpc = configuredRpcUrl.includes('testnet');
-    if ((network === 'testnet') === isTestnetRpc) return configuredRpcUrl;
+    if ((network === 'testnet') === isTestnetRpc) urls.push(configuredRpcUrl);
   }
-  return CANONICAL_ARC_RPC[network];
+  urls.push(...FALLBACK_ARC_RPC[network]);
+  return Array.from(new Set(urls));
 }
 
 function explorerUrl(txHash: string, network: ArcEvidenceNetwork): string {
   return `${ARC_EXPLORER[network]}/tx/${txHash}`;
 }
 
-async function arcTxSucceeded(rpcUrl: string, hash: string): Promise<boolean> {
-  const body = await requestJson<{ result?: { status?: string } | null }>(
+type ArcRpcReceipt = { status?: string; transactionHash?: string } | null;
+type ArcRpcTransaction = { blockNumber?: string } | null;
+
+async function arcRpcCall<T>(rpcUrl: string, method: string, params: unknown[]): Promise<T | null> {
+  const body = await requestJson<{ result?: T | null; error?: { message?: string } }>(
     rpcUrl,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_getTransactionReceipt', params: [hash] }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
       timeoutMs: 8000,
     },
     'Arc transaction receipt lookup',
   );
-  return body.result?.status === '0x1';
+  if (body.error) throw new Error(body.error.message ?? 'Arc JSON-RPC error');
+  return body.result ?? null;
+}
+
+async function arcTxStatusOnRpc(rpcUrl: string, hash: string): Promise<'success' | 'failed' | 'missing'> {
+  const receipt = await arcRpcCall<ArcRpcReceipt>(rpcUrl, 'eth_getTransactionReceipt', [hash]);
+  if (receipt?.status === '0x1') return 'success';
+  if (receipt?.status) return 'failed';
+
+  const transaction = await arcRpcCall<ArcRpcTransaction>(rpcUrl, 'eth_getTransactionByHash', [hash]);
+  if (!transaction?.blockNumber) return 'missing';
+  const blockReceipts = await arcRpcCall<ArcRpcReceipt[]>(rpcUrl, 'eth_getBlockReceipts', [transaction.blockNumber]);
+  const blockReceipt = Array.isArray(blockReceipts)
+    ? blockReceipts.find((item) => item?.transactionHash?.toLowerCase() === hash.toLowerCase())
+    : null;
+  if (blockReceipt?.status === '0x1') return 'success';
+  if (blockReceipt?.status) return 'failed';
+  return 'missing';
+}
+
+export async function arcTxSucceeded(rpcUrls: string[], hash: string): Promise<boolean> {
+  let sawAnswer = false;
+  let firstError: unknown = null;
+  for (const rpcUrl of rpcUrls) {
+    try {
+      const status = await arcTxStatusOnRpc(rpcUrl, hash);
+      sawAnswer = true;
+      if (status === 'success') return true;
+    } catch (err) {
+      firstError ??= err;
+    }
+  }
+  if (!sawAnswer && firstError) throw firstError;
+  return false;
 }
 
 function overall(checks: ProofCheck[]): ProofCheckStatus {
@@ -234,7 +291,7 @@ export async function verifySlotProof(slotId: string): Promise<SlotProofVerifica
   const explorerUrls: string[] = [];
   const evidenceNetwork = normalizeArcNetwork(receiptRow?.network ?? listingRow?.network);
   const configuredRpcUrl = process.env.ARC_RPC_URL ?? process.env.NEXT_PUBLIC_ARC_RPC_URL;
-  const rpcUrl = arcRpcForNetwork(evidenceNetwork, configuredRpcUrl);
+  const rpcUrls = arcRpcCandidatesForNetwork(evidenceNetwork, configuredRpcUrl);
   const networkLabel = evidenceNetwork === 'mainnet' ? 'Arc mainnet' : 'Arc testnet';
 
   if (!receiptRow) {
@@ -353,12 +410,12 @@ export async function verifySlotProof(slotId: string): Promise<SlotProofVerifica
     checks.push(check('arc-payment', 'Arc payment transaction succeeds on-chain', 'fail', 'No Arc payment transaction hash is recorded.'));
   } else if (slot.paymentMock || arcClaim?.payment_mock) {
     checks.push(check('arc-payment', 'Arc payment transaction succeeds on-chain', 'skipped', 'Payment is explicitly marked as a demo/mock payment.'));
-  } else if (!rpcUrl) {
+  } else if (rpcUrls.length === 0) {
     checks.push(check('arc-payment', 'Arc payment transaction succeeds on-chain', 'pending', 'No Arc RPC URL is configured in this environment.'));
   } else {
     try {
       const hashes = Array.from(claimedHashes);
-      const results = await Promise.all(hashes.map(async (hash) => ({ hash, ok: await arcTxSucceeded(rpcUrl, hash) })));
+      const results = await Promise.all(hashes.map(async (hash) => ({ hash, ok: await arcTxSucceeded(rpcUrls, hash) })));
       for (const item of results) explorerUrls.push(explorerUrl(item.hash, evidenceNetwork));
       const paymentOk = results.find((item) => item.hash === claimedPayment)?.ok === true;
       checks.push(check(
