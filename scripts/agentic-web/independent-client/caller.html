@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Independent VERSIONS bridge caller</title>
+</head>
+<body>
+  <p id="status">Starting independent bridge calls…</p>
+  <script type="module">
+    const protocol = "nsdeploy-actions-v1";
+    const marketplaceBridge = "https://versions.persidian.com/agentic-marketplace/bridge/action-bridge.html";
+    const verifierBridge = "https://api.versions.persidian.com/agentic-verifier/bridge/action-bridge.html";
+    const proofSlot = "e7abc0a1-18a7-4348-b06b-172480ca077d";
+
+    const status = message => {
+      document.getElementById("status").textContent = message;
+    };
+
+    class BridgeClient {
+      constructor(url, label) {
+        this.url = url;
+        this.label = label;
+        this.origin = new URL(url).origin;
+        this.pending = new Map();
+        this.seq = 0;
+      }
+
+      connect(timeoutMs = 15000) {
+        if (this.connected) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+          const frame = document.createElement("iframe");
+          frame.hidden = true;
+          frame.title = `${this.label} action bridge`;
+          frame.sandbox = "allow-scripts allow-same-origin";
+          let settled = false;
+          let peer = null;
+          const timer = setTimeout(() => {
+            fail(new Error(`${this.label} bridge handshake timed out`));
+          }, timeoutMs);
+          const cleanup = () => {
+            clearTimeout(timer);
+            window.removeEventListener("message", receive);
+          };
+          const fail = error => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            frame.remove();
+            reject(error);
+          };
+          const receive = event => {
+            if (!peer || event.source !== peer || event.origin !== this.origin || event.data?.protocol !== protocol || event.data?.type !== "ready") return;
+            const channel = new MessageChannel();
+            this.port = channel.port1;
+            this.port.onmessage = ({ data }) => {
+              const pending = this.pending.get(data?.id);
+              if (!pending) return;
+              this.pending.delete(data.id);
+              clearTimeout(pending.timer);
+              data.ok ? pending.resolve(data.value) : pending.reject(new Error(data.error));
+            };
+            peer.postMessage({ protocol, type: "connect" }, this.origin, [channel.port2]);
+            if (settled) return;
+            settled = true;
+            cleanup();
+            this.connected = true;
+            this.frame = frame;
+            resolve();
+          };
+          window.addEventListener("message", receive);
+          frame.src = this.url;
+          document.body.append(frame);
+          peer = frame.contentWindow;
+        });
+      }
+
+      request(type, payload = {}, timeoutMs = 20000) {
+        const id = ++this.seq;
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            this.pending.delete(id);
+            reject(new Error(`${this.label} ${type} request timed out`));
+          }, timeoutMs);
+          this.pending.set(id, { resolve, reject, timer });
+          this.port.postMessage({ ...payload, id, type });
+        });
+      }
+
+      catalog() {
+        return this.request("catalog");
+      }
+
+      execute(name, args) {
+        return this.request("execute", {
+          name,
+          args,
+          requestId: `independent-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          slyData: {},
+        }, 45000);
+      }
+
+      dispose() {
+        this.port?.close();
+        this.frame?.remove();
+        for (const pending of this.pending.values()) clearTimeout(pending.timer);
+        this.pending.clear();
+      }
+    }
+
+    function summarizeCatalog(catalog) {
+      return catalog.map(({ name, description, effect, availability }) => ({ name, description, effect, availability }));
+    }
+
+    function encodeReport(report) {
+      const json = JSON.stringify(report, null, 2);
+      const bytes = new TextEncoder().encode(json);
+      let binary = "";
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return btoa(binary);
+    }
+
+    async function run() {
+      const marketplace = new BridgeClient(marketplaceBridge, "marketplace");
+      const verifier = new BridgeClient(verifierBridge, "verifier");
+      const report = {
+        evidence_kind: "independent-cross-origin-action-bridge-client",
+        generated_at: new Date().toISOString(),
+        caller_origin: location.origin,
+        user_agent: navigator.userAgent,
+        bridges: {
+          marketplace: marketplaceBridge,
+          verifier: verifierBridge,
+        },
+        note: "The caller runs on a non-VERSIONS localhost origin and uses only the public nsdeploy action-bridge postMessage protocol. It does not use VERSIONS product UI code or a first-party server proxy.",
+        catalogs: {},
+        executions: {},
+        assertions: [],
+      };
+
+      try {
+        status("Connecting to both production action bridges…");
+        await Promise.all([marketplace.connect(), verifier.connect()]);
+
+        status("Reading public action catalogs…");
+        const [marketplaceCatalog, verifierCatalog] = await Promise.all([marketplace.catalog(), verifier.catalog()]);
+        report.catalogs.marketplace = summarizeCatalog(marketplaceCatalog);
+        report.catalogs.verifier = summarizeCatalog(verifierCatalog);
+
+        status("Executing marketplace reads…");
+        report.executions.marketplace_get_site_state = await marketplace.execute("get_site_state", {});
+        report.executions.marketplace_search_marketplace = await marketplace.execute("search_marketplace", {
+          q: "lo-fi night drive",
+          kind: "all",
+          tier: "all",
+          sort: "fit",
+          limit: 2,
+        });
+
+        status("Executing verifier reads…");
+        report.executions.verifier_get_latest_proof = await verifier.execute("get_latest_proof", {});
+        report.executions.verifier_verify_slot_proof = await verifier.execute("verify_slot_proof", { slotId: proofSlot });
+
+        const search = report.executions.marketplace_search_marketplace;
+        const searchRows = Array.isArray(search?.rows)
+          ? search.rows
+          : Array.isArray(search?.results)
+            ? search.results
+            : Array.isArray(search?.listings)
+              ? search.listings
+              : [];
+        const verification = report.executions.verifier_verify_slot_proof?.proof;
+        const checks = Array.isArray(verification?.checks) ? verification.checks : [];
+        const arcPayment = checks.find(check => check.id === "arc-payment" || check.name === "arc-payment");
+        const arcSettlement = checks.find(check => check.id === "arc-settlement" || check.name === "arc-settlement");
+
+        report.assertions = [
+          {
+            id: "marketplace-catalog-exposes-public-reads",
+            pass: ["get_site_state", "search_marketplace", "get_listing", "get_usage_summary"].every(name => marketplaceCatalog.some(action => action.name === name && action.effect === "read")),
+          },
+          {
+            id: "verifier-catalog-exposes-public-reads",
+            pass: ["get_verifier_state", "get_latest_proof", "verify_slot_proof", "get_listing_evidence", "get_usage_summary"].every(name => verifierCatalog.some(action => action.name === name && action.effect === "read")),
+          },
+          {
+            id: "marketplace-search-returned-live-inventory",
+            pass: searchRows.length > 0,
+          },
+          {
+            id: "proof-verification-returned-pass",
+            pass: verification?.overall_status === "pass",
+          },
+          {
+            id: "arc-payment-check-passed",
+            pass: arcPayment?.status === "pass",
+          },
+          {
+            id: "arc-settlement-check-passed",
+            pass: arcSettlement?.status === "pass",
+          },
+        ];
+        report.result = report.assertions.every(assertion => assertion.pass) ? "pass" : "fail";
+      } catch (error) {
+        report.result = "error";
+        report.error = error instanceof Error ? error.message : String(error);
+      } finally {
+        marketplace.dispose();
+        verifier.dispose();
+      }
+
+      const json = JSON.stringify(report, null, 2);
+      const pre = document.createElement("pre");
+      pre.id = "report-json";
+      pre.textContent = json;
+      document.body.innerHTML = "";
+      document.body.append(pre);
+      document.body.dataset.reportBase64 = encodeReport(report);
+      document.title = `Independent VERSIONS bridge caller — ${report.result}`;
+      status(report.result);
+    }
+
+    run();
+  </script>
+</body>
+</html>

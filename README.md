@@ -16,6 +16,14 @@ Channels (YouTube automation, radio-style feeds) browse a feed of **music + plac
 
 The canonical lifecycle escrowed **1 USDC**, delivered **50 impressions + 2 clicks**, settled **0.5 USDC** across supplier/channel/platform legs, refunded **0.5 USDC**, and kept activation → completion connected as Walrus/Morse revision **0 → 1**.
 
+## Open Agentic Web submission
+
+- **Judge guide:** [docs/open-agentic-web.md](./docs/open-agentic-web.md) — fastest no-key proof path, action surfaces, conformance evidence, independent bridge-client proof, and trust boundary
+- **Demo video:** [VERSIONS — Agentic Marketplace + Proof Verifier](https://youtu.be/WcHsuMX5DR0) (under two minutes)
+- **Marketplace assistant:** [versions.persidian.com/agentic-marketplace](https://versions.persidian.com/agentic-marketplace/)
+- **Independent proof verifier:** [api.versions.persidian.com/agentic-verifier](https://api.versions.persidian.com/agentic-verifier/)
+- **Fast machine check:** `node scripts/agentic-web/independent-client/run.mjs docs/devpost-evidence/independent-bridge-client.json` — connects from a non-VERSIONS browser origin to both production action bridges and exits nonzero unless 6/6 assertions pass
+
 ## In 30 seconds
 
 1. **Browse** — open [/discover](https://versions.persidian.com/discover), filter by kind/tag/budget, play a track or skim a product. Or paste a brief — the same matcher repoints at channel ethos.

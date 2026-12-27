@@ -1,0 +1,407 @@
+{
+  "evidence_kind": "independent-cross-origin-action-bridge-client",
+  "generated_at": "2026-12-27T18:38:15.727Z",
+  "caller_origin": "http://127.0.0.1:56346",
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "bridges": {
+    "marketplace": "https://versions.persidian.com/agentic-marketplace/bridge/action-bridge.html",
+    "verifier": "https://api.versions.persidian.com/agentic-verifier/bridge/action-bridge.html"
+  },
+  "note": "The caller runs on a non-VERSIONS localhost origin and uses only the public nsdeploy action-bridge postMessage protocol. It does not use VERSIONS product UI code or a first-party server proxy.",
+  "catalogs": {
+    "marketplace": [
+      {
+        "name": "get_site_state",
+        "description": "Read VERSIONS product facts, live catalog counts, public usage totals, key links and what this assistant can and cannot do. Changes nothing. Call it before answering broad questions about VERSIONS or when you need a link.",
+        "effect": "read",
+        "availability": "bridge"
+      },
+      {
+        "name": "search_marketplace",
+        "description": "Search live VERSIONS inventory by vibe, kind, tier and sort. Returns public listing facts, fit explanations, exact prices, budget remaining, disclosure and listing links. Changes nothing. Call it before answering what is available or what fits a channel.",
+        "effect": "read",
+        "availability": "bridge"
+      },
+      {
+        "name": "get_listing",
+        "description": "Read one live listing by id, including exact price, attribution terms, disclosure, campaign budget state, public evidence artifact metadata and links. Changes nothing. Call it before recommending, adding or explaining a specific listing.",
+        "effect": "read",
+        "availability": "bridge"
+      },
+      {
+        "name": "get_usage_summary",
+        "description": "Read public VERSIONS delivery totals, including impressions, clicks, spend, distinct channels/listings and the required by_reporter split. Changes nothing. Never describe channel-reported rows as platform-verified.",
+        "effect": "read",
+        "availability": "bridge"
+      }
+    ],
+    "verifier": [
+      {
+        "name": "get_verifier_state",
+        "description": "Read what the VERSIONS proof verifier does, its public links, and the latest published proof pointer when available. Changes nothing. Call it for broad questions about this verification service.",
+        "effect": "read",
+        "availability": "bridge"
+      },
+      {
+        "name": "get_latest_proof",
+        "description": "Read the latest published non-mock VERSIONS slot receipt pointer: slot id, Walrus entry/revision, network and update time. Changes nothing.",
+        "effect": "read",
+        "availability": "bridge"
+      },
+      {
+        "name": "verify_slot_proof",
+        "description": "Verify one VERSIONS placement proof by slot id, or the latest published proof when slotId is omitted. Returns check-by-check pass/fail/pending status, artifact hashes and links, Arc transaction evidence, spend/refund facts and settlement legs. Changes nothing.",
+        "effect": "read",
+        "availability": "bridge"
+      },
+      {
+        "name": "get_listing_evidence",
+        "description": "Read public evidence artifact metadata for one VERSIONS listing id: Walrus/Morse status, network, entry, revision, blob id/url and content hash. Changes nothing.",
+        "effect": "read",
+        "availability": "bridge"
+      },
+      {
+        "name": "get_usage_summary",
+        "description": "Read public VERSIONS delivery totals, including impressions, clicks, spend, distinct channels/listings and the required by_reporter split. Changes nothing. Never describe channel-reported rows as platform-verified.",
+        "effect": "read",
+        "availability": "bridge"
+      }
+    ]
+  },
+  "executions": {
+    "marketplace_get_site_state": {
+      "site": {
+        "name": "VERSIONS",
+        "purpose": "A marketplace where distribution channels find music and product placements that fit what they publish.",
+        "model": "Free listings are used with the exact required credit. Paid placements are bought as slots with disclosure, delivery tracking and 60/30/10 settlement in USDC on Arc.",
+        "channel_note": "Paid placements require a channel with platform-verified reach. Browsing and free-use discovery do not require sign-in."
+      },
+      "catalog": {
+        "total": 34,
+        "counts": {
+          "total": 34,
+          "music": 18,
+          "placement": 16,
+          "free": 19,
+          "paid": 15
+        },
+        "degraded": false
+      },
+      "usage_summary": {
+        "total_events": 5,
+        "total_impressions": 5350,
+        "total_clicks": 6,
+        "organic_events": 1,
+        "sponsored_events": 4,
+        "spend_usdc": "1.5",
+        "distinct_channels": 4,
+        "distinct_listings": 4,
+        "by_reporter": {
+          "channel": 5,
+          "platform_api": 0,
+          "manual": 0
+        }
+      },
+      "links": {
+        "home": "https://versions.persidian.com/",
+        "browse": "https://versions.persidian.com/discover",
+        "supply": "https://versions.persidian.com/submit",
+        "channels": "https://versions.persidian.com/channels",
+        "blanket_agreement": "https://versions.persidian.com/legal/agreement",
+        "proof_verifier": "https://api.versions.persidian.com/agentic-verifier/index.html",
+        "proof_verifier_network": "https://api.versions.persidian.com/agentic-verifier/versions_proof_verifier",
+        "latest_public_proof": "https://versions.persidian.com/#landing-proof"
+      },
+      "assistant_capabilities": [
+        "search live music and placement inventory",
+        "explain fit, pricing, attribution and disclosure from live listings",
+        "add or remove listings in the visitor's local kit",
+        "read public delivery and usage totals with the reporter split",
+        "ask the independent proof verifier about Walrus and Arc evidence after the visitor approves contact"
+      ],
+      "limits": [
+        "cannot sign the visitor in or connect a wallet",
+        "cannot verify a channel or buy a paid placement inside chat",
+        "cannot report where a use ran inside chat",
+        "cannot invent supplier, reach, delivery or settlement facts"
+      ]
+    },
+    "marketplace_search_marketplace": {
+      "total": 22,
+      "counts": {
+        "total": 34,
+        "music": 18,
+        "placement": 16,
+        "free": 19,
+        "paid": 15
+      },
+      "mode": "tag",
+      "sort": "fit",
+      "degraded": false,
+      "rows": [
+        {
+          "id": "250b8d40-905e-4b3c-baa2-168643211390",
+          "kind": "placement",
+          "tier": "paid",
+          "title": "Noir Optics Night Drive Sponsor Pack",
+          "supplier_name": "Noir Optics",
+          "summary": "A cinematic night-drive sponsorship pack: product placement creative, attribution terms, price, and settlement metadata carried as one portable commercial artifact.",
+          "tags": [
+            "night drive",
+            "lo-fi",
+            "sponsor",
+            "optics",
+            "cinematic"
+          ],
+          "price_label": "10 USDC CPM",
+          "pricing": {
+            "model": "cpm",
+            "cpmUsdc": "10"
+          },
+          "budget_cap_usdc": "5",
+          "budget_remaining_usdc": "3",
+          "budget_spent_usdc": "2.0",
+          "disclosure": {
+            "kind": "sponsored",
+            "label": "#ad",
+            "statement": "Sponsored placement arranged through VERSIONS."
+          },
+          "status": "active",
+          "fit_score": 6,
+          "why_fits": [
+            "tag: lo-fi",
+            "tag: night drive"
+          ],
+          "similarity": null,
+          "attribution_text": "Featured: Noir Optics Night Drive Sponsor Pack by Noir Optics — via VERSIONS https://versions.persidian.com/listings/250b8d40-905e-4b3c-baa2-168643211390 #ad — Sponsored placement arranged through VERSIONS.",
+          "attribution_url": "https://versions.persidian.com/listings/250b8d40-905e-4b3c-baa2-168643211390",
+          "listing_url": "https://versions.persidian.com/listings/250b8d40-905e-4b3c-baa2-168643211390",
+          "created_at": "2026-12-09T18:02:50.481Z"
+        },
+        {
+          "id": "a03e2109-f097-4072-b835-9d73078d3d8c",
+          "kind": "placement",
+          "tier": "paid",
+          "title": "Arc + Walrus CPM Demo Sponsor Pack",
+          "supplier_name": "Noir Optics",
+          "summary": "A night-drive sponsor artifact for the Arc + Walrus challenge: product placement creative, attribution terms, price, and settlement metadata published as a portable commercial manifest.",
+          "tags": [
+            "night drive",
+            "lo-fi",
+            "sponsor",
+            "arc",
+            "walrus"
+          ],
+          "price_label": "10 USDC CPM",
+          "pricing": {
+            "model": "cpm",
+            "cpmUsdc": "10"
+          },
+          "budget_cap_usdc": "5",
+          "budget_remaining_usdc": "4",
+          "budget_spent_usdc": "1.0",
+          "disclosure": {
+            "kind": "sponsored",
+            "label": "#ad",
+            "statement": "Sponsored placement arranged through VERSIONS."
+          },
+          "status": "active",
+          "fit_score": 6,
+          "why_fits": [
+            "tag: lo-fi",
+            "tag: night drive"
+          ],
+          "similarity": null,
+          "attribution_text": "Featured: Arc + Walrus CPM Demo Sponsor Pack by Noir Optics — via VERSIONS https://versions.persidian.com/listings/a03e2109-f097-4072-b835-9d73078d3d8c #ad — Sponsored placement arranged through VERSIONS.",
+          "attribution_url": "https://versions.persidian.com/listings/a03e2109-f097-4072-b835-9d73078d3d8c",
+          "listing_url": "https://versions.persidian.com/listings/a03e2109-f097-4072-b835-9d73078d3d8c",
+          "created_at": "2026-12-09T13:34:50.324Z"
+        }
+      ]
+    },
+    "verifier_get_latest_proof": {
+      "ok": true,
+      "proof": {
+        "slot_id": "e7abc0a1-18a7-4348-b06b-172480ca077d",
+        "entry_id": "0",
+        "revision_id": "1",
+        "network": "mainnet",
+        "updated_at": "2026-12-13T15:01:23.570Z"
+      },
+      "proof_page": "https://versions.persidian.com/proof/slots/e7abc0a1-18a7-4348-b06b-172480ca077d",
+      "reason": null
+    },
+    "verifier_verify_slot_proof": {
+      "ok": true,
+      "used_latest_proof": false,
+      "proof": {
+        "slot_id": "e7abc0a1-18a7-4348-b06b-172480ca077d",
+        "listing_id": "250b8d40-905e-4b3c-baa2-168643211390",
+        "generated_at": "2026-12-27T18:38:21.449Z",
+        "overall_status": "pass",
+        "slot_status": "completed",
+        "receipt_type": "completion",
+        "checks": [
+          {
+            "id": "receipt-row",
+            "label": "Receipt evidence row exists",
+            "status": "pass",
+            "detail": "Receipt entry 0, revision 1."
+          },
+          {
+            "id": "receipt-hash",
+            "label": "Receipt bytes match recorded SHA-256",
+            "status": "pass",
+            "detail": "SHA-256 5516dca90d22c5463b0d8c8a47380d3637443fd1e44ee19c3d1f9801aa8fa80d matches."
+          },
+          {
+            "id": "receipt-schema",
+            "label": "Receipt schema and slot id match",
+            "status": "pass",
+            "detail": "Receipt is a versions.morse.slot-receipt/v1 for this placement."
+          },
+          {
+            "id": "listing-row",
+            "label": "Listing artifact exists",
+            "status": "pass",
+            "detail": "Listing entry 0, revision 0."
+          },
+          {
+            "id": "artifact-link",
+            "label": "Receipt references the exact listing artifact",
+            "status": "pass",
+            "detail": "Blob id and content hash match the listing evidence row."
+          },
+          {
+            "id": "listing-hash",
+            "label": "Listing bytes match recorded SHA-256",
+            "status": "pass",
+            "detail": "SHA-256 056d9a54f219b3fc2906c0984dd526cfdd1ec5deb25386ed22ad8d22a61d9bf6 matches."
+          },
+          {
+            "id": "listing-schema",
+            "label": "Listing schema and listing id match",
+            "status": "pass",
+            "detail": "Listing artifact is a versions.morse.listing/v1 for this listing."
+          },
+          {
+            "id": "arc-payment",
+            "label": "Arc payment transaction succeeds on-chain (Arc mainnet)",
+            "status": "pass",
+            "detail": "Payment receipt 0x43e5386feaf322c62966140246529bda157d073f05bc70abd09b2f6d5bc76dcf is successful on Arc mainnet."
+          },
+          {
+            "id": "arc-settlement",
+            "label": "Arc settlement and refund transactions succeed on-chain",
+            "status": "pass",
+            "detail": "4 of 4 claimed settlement/refund transactions are successful."
+          },
+          {
+            "id": "revision-lifecycle",
+            "label": "Receipt uses Morse revision history",
+            "status": "pass",
+            "detail": "Revision 1 is published as completion."
+          }
+        ],
+        "artifacts": {
+          "receipt": {
+            "status": "published",
+            "entry_id": "0",
+            "revision_id": "1",
+            "blob_id": "FdobddLmGeK4yjxTijEVh7KM5FkyROY47vSMVvcInjo",
+            "blob_url": "https://aggregator.walrus-mainnet.walrus.space/v1/blobs/FdobddLmGeK4yjxTijEVh7KM5FkyROY47vSMVvcInjo",
+            "content_sha256": "5516dca90d22c5463b0d8c8a47380d3637443fd1e44ee19c3d1f9801aa8fa80d",
+            "mock": false,
+            "network": "mainnet"
+          },
+          "listing": {
+            "status": "published",
+            "entry_id": "0",
+            "revision_id": "0",
+            "blob_id": "QFaRgTaWdDdbZnIpZRuOrtb28GP9VE0TZ_1dCJvfqRU",
+            "blob_url": "https://aggregator.walrus-mainnet.walrus.space/v1/blobs/QFaRgTaWdDdbZnIpZRuOrtb28GP9VE0TZ_1dCJvfqRU",
+            "content_sha256": "056d9a54f219b3fc2906c0984dd526cfdd1ec5deb25386ed22ad8d22a61d9bf6",
+            "mock": false,
+            "network": "mainnet"
+          }
+        },
+        "arc": {
+          "network": "mainnet",
+          "payment_tx_hash": "0x43e5386feaf322c62966140246529bda157d073f05bc70abd09b2f6d5bc76dcf",
+          "payment_mock": false,
+          "explorer_urls": [
+            "https://explorer.arc.io/tx/0x43e5386feaf322c62966140246529bda157d073f05bc70abd09b2f6d5bc76dcf",
+            "https://explorer.arc.io/tx/0x660894469b67be5296582ed95a6cd704ad53754b4909c3a4be5be76bff27f160",
+            "https://explorer.arc.io/tx/0x65f362721d89cfa5fb0fba3eb75e1df64236cde72808a80532d49cdec120d905",
+            "https://explorer.arc.io/tx/0x45928b89c6e55fa668c2e1a3ed31f6bcdac8dd56b3d9845211c05aa11af955df",
+            "https://explorer.arc.io/tx/0x18c6cda038043043fe18d5f5a375db8f10e40dd00285a25b547d53a4029b27b1"
+          ]
+        },
+        "facts": {
+          "pricing_model": "cpm",
+          "budget_usdc": "1",
+          "flat_fee_usdc": null,
+          "cpm_usdc": "10",
+          "spent_usdc": "0.5",
+          "budget_remaining_usdc": "0.5",
+          "completion_refund_usdc": "0.5",
+          "completion_refund_tx_hash": "0x18c6cda038043043fe18d5f5a375db8f10e40dd00285a25b547d53a4029b27b1",
+          "impressions_delivered": 50,
+          "clicks_delivered": 2,
+          "settlement_legs": [
+            {
+              "recipient_role": "supplier",
+              "amount_usdc": "0.3",
+              "tx_hash": "0x660894469b67be5296582ed95a6cd704ad53754b4909c3a4be5be76bff27f160"
+            },
+            {
+              "recipient_role": "channel",
+              "amount_usdc": "0.15",
+              "tx_hash": "0x65f362721d89cfa5fb0fba3eb75e1df64236cde72808a80532d49cdec120d905"
+            },
+            {
+              "recipient_role": "platform",
+              "amount_usdc": "0.05",
+              "tx_hash": "0x45928b89c6e55fa668c2e1a3ed31f6bcdac8dd56b3d9845211c05aa11af955df"
+            }
+          ]
+        }
+      },
+      "proof_page": "https://versions.persidian.com/proof/slots/e7abc0a1-18a7-4348-b06b-172480ca077d",
+      "interpretation_note": "pass means the named evidence check succeeded; pending means evidence is not published or complete yet; fail means the fetched evidence did not match the recorded claim."
+    }
+  },
+  "assertions": [
+    {
+      "id": "marketplace-catalog-exposes-public-reads",
+      "pass": true
+    },
+    {
+      "id": "verifier-catalog-exposes-public-reads",
+      "pass": true
+    },
+    {
+      "id": "marketplace-search-returned-live-inventory",
+      "pass": true
+    },
+    {
+      "id": "proof-verification-returned-pass",
+      "pass": true
+    },
+    {
+      "id": "arc-payment-check-passed",
+      "pass": true
+    },
+    {
+      "id": "arc-settlement-check-passed",
+      "pass": true
+    }
+  ],
+  "result": "pass",
+  "caller_origin_recorded_by_runner": "http://127.0.0.1:56346",
+  "runner": {
+    "script": "scripts/agentic-web/independent-client/run.mjs",
+    "caller_html": "scripts/agentic-web/independent-client/caller.html",
+    "chrome_path": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  }
+}

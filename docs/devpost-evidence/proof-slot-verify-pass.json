@@ -1,0 +1,138 @@
+{
+  "success": true,
+  "data": {
+    "proof": {
+      "slot_id": "e7abc0a1-18a7-4348-b06b-172480ca077d",
+      "listing_id": "250b8d40-905e-4b3c-baa2-168643211390",
+      "generated_at": "2026-12-27T04:39:02.453Z",
+      "overall_status": "pass",
+      "slot_status": "completed",
+      "receipt_type": "completion",
+      "checks": [
+        {
+          "id": "receipt-row",
+          "label": "Receipt evidence row exists",
+          "status": "pass",
+          "detail": "Receipt entry 0, revision 1."
+        },
+        {
+          "id": "receipt-hash",
+          "label": "Receipt bytes match recorded SHA-256",
+          "status": "pass",
+          "detail": "SHA-256 5516dca90d22c5463b0d8c8a47380d3637443fd1e44ee19c3d1f9801aa8fa80d matches."
+        },
+        {
+          "id": "receipt-schema",
+          "label": "Receipt schema and slot id match",
+          "status": "pass",
+          "detail": "Receipt is a versions.morse.slot-receipt/v1 for this placement."
+        },
+        {
+          "id": "listing-row",
+          "label": "Listing artifact exists",
+          "status": "pass",
+          "detail": "Listing entry 0, revision 0."
+        },
+        {
+          "id": "artifact-link",
+          "label": "Receipt references the exact listing artifact",
+          "status": "pass",
+          "detail": "Blob id and content hash match the listing evidence row."
+        },
+        {
+          "id": "listing-hash",
+          "label": "Listing bytes match recorded SHA-256",
+          "status": "pass",
+          "detail": "SHA-256 056d9a54f219b3fc2906c0984dd526cfdd1ec5deb25386ed22ad8d22a61d9bf6 matches."
+        },
+        {
+          "id": "listing-schema",
+          "label": "Listing schema and listing id match",
+          "status": "pass",
+          "detail": "Listing artifact is a versions.morse.listing/v1 for this listing."
+        },
+        {
+          "id": "arc-payment",
+          "label": "Arc payment transaction succeeds on-chain (Arc mainnet)",
+          "status": "pass",
+          "detail": "Payment receipt 0x43e5386feaf322c62966140246529bda157d073f05bc70abd09b2f6d5bc76dcf is successful on Arc mainnet."
+        },
+        {
+          "id": "arc-settlement",
+          "label": "Arc settlement and refund transactions succeed on-chain",
+          "status": "pass",
+          "detail": "4 of 4 claimed settlement/refund transactions are successful."
+        },
+        {
+          "id": "revision-lifecycle",
+          "label": "Receipt uses Morse revision history",
+          "status": "pass",
+          "detail": "Revision 1 is published as completion."
+        }
+      ],
+      "artifacts": {
+        "receipt": {
+          "status": "published",
+          "entry_id": "0",
+          "revision_id": "1",
+          "blob_id": "FdobddLmGeK4yjxTijEVh7KM5FkyROY47vSMVvcInjo",
+          "blob_url": "https://aggregator.walrus-mainnet.walrus.space/v1/blobs/FdobddLmGeK4yjxTijEVh7KM5FkyROY47vSMVvcInjo",
+          "content_sha256": "5516dca90d22c5463b0d8c8a47380d3637443fd1e44ee19c3d1f9801aa8fa80d",
+          "mock": false,
+          "network": "mainnet"
+        },
+        "listing": {
+          "status": "published",
+          "entry_id": "0",
+          "revision_id": "0",
+          "blob_id": "QFaRgTaWdDdbZnIpZRuOrtb28GP9VE0TZ_1dCJvfqRU",
+          "blob_url": "https://aggregator.walrus-mainnet.walrus.space/v1/blobs/QFaRgTaWdDdbZnIpZRuOrtb28GP9VE0TZ_1dCJvfqRU",
+          "content_sha256": "056d9a54f219b3fc2906c0984dd526cfdd1ec5deb25386ed22ad8d22a61d9bf6",
+          "mock": false,
+          "network": "mainnet"
+        }
+      },
+      "arc": {
+        "network": "mainnet",
+        "payment_tx_hash": "0x43e5386feaf322c62966140246529bda157d073f05bc70abd09b2f6d5bc76dcf",
+        "payment_mock": false,
+        "explorer_urls": [
+          "https://explorer.arc.io/tx/0x43e5386feaf322c62966140246529bda157d073f05bc70abd09b2f6d5bc76dcf",
+          "https://explorer.arc.io/tx/0x660894469b67be5296582ed95a6cd704ad53754b4909c3a4be5be76bff27f160",
+          "https://explorer.arc.io/tx/0x65f362721d89cfa5fb0fba3eb75e1df64236cde72808a80532d49cdec120d905",
+          "https://explorer.arc.io/tx/0x45928b89c6e55fa668c2e1a3ed31f6bcdac8dd56b3d9845211c05aa11af955df",
+          "https://explorer.arc.io/tx/0x18c6cda038043043fe18d5f5a375db8f10e40dd00285a25b547d53a4029b27b1"
+        ]
+      },
+      "facts": {
+        "pricing_model": "cpm",
+        "budget_usdc": "1",
+        "flat_fee_usdc": null,
+        "cpm_usdc": "10",
+        "spent_usdc": "0.5",
+        "budget_remaining_usdc": "0.5",
+        "completion_refund_usdc": "0.5",
+        "completion_refund_tx_hash": "0x18c6cda038043043fe18d5f5a375db8f10e40dd00285a25b547d53a4029b27b1",
+        "impressions_delivered": 50,
+        "clicks_delivered": 2,
+        "settlement_legs": [
+          {
+            "recipient_role": "supplier",
+            "amount_usdc": "0.3",
+            "tx_hash": "0x660894469b67be5296582ed95a6cd704ad53754b4909c3a4be5be76bff27f160"
+          },
+          {
+            "recipient_role": "channel",
+            "amount_usdc": "0.15",
+            "tx_hash": "0x65f362721d89cfa5fb0fba3eb75e1df64236cde72808a80532d49cdec120d905"
+          },
+          {
+            "recipient_role": "platform",
+            "amount_usdc": "0.05",
+            "tx_hash": "0x45928b89c6e55fa668c2e1a3ed31f6bcdac8dd56b3d9845211c05aa11af955df"
+          }
+        ]
+      }
+    }
+  }
+}
