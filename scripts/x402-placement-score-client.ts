@@ -15,6 +15,8 @@
 import { writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { privateKeyToAccount } from 'viem/accounts';
+import { createPublicClient, decodeEventLog, http, parseAbi, type Chain } from 'viem';
+import { arc, arcTestnet } from 'viem/chains';
 import {
   decodeX402Header,
   encodeX402Header,
@@ -38,6 +40,109 @@ function requireKey(name: string): `0x${string}` {
 function stringExtra(requirements: X402PaymentRequirements, key: string, fallback: string): string {
   const value = requirements.extra?.[key];
   return typeof value === 'string' && value ? value : fallback;
+}
+
+const TRANSFER_EVENT_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+
+const ERC20EvidenceAbi = parseAbi([
+  'function balanceOf(address) view returns (uint256)',
+  'event Transfer(address indexed from, address indexed to, uint256 value)',
+]);
+
+function arcChainForNetwork(network: string): Chain | null {
+  const chainId = networkChainId(network);
+  if (chainId === arc.id) return arc;
+  if (chainId === arcTestnet.id) return arcTestnet;
+  return null;
+}
+
+async function balanceSnapshot(args: {
+  network: string;
+  asset: string;
+  buyer: string;
+  payTo: string;
+}): Promise<Record<string, unknown>> {
+  const chain = arcChainForNetwork(args.network);
+  if (!chain) return { supported: false, reason: 'chain evidence currently supports Arc networks only' };
+  try {
+    const client = createPublicClient({ chain, transport: http() });
+    const [buyerBalance, payToBalance] = await Promise.all([
+      client.readContract({
+        address: args.asset as `0x${string}`,
+        abi: ERC20EvidenceAbi,
+        functionName: 'balanceOf',
+        args: [args.buyer as `0x${string}`],
+      }),
+      client.readContract({
+        address: args.asset as `0x${string}`,
+        abi: ERC20EvidenceAbi,
+        functionName: 'balanceOf',
+        args: [args.payTo as `0x${string}`],
+      }),
+    ]);
+    return {
+      supported: true,
+      buyerBalance: buyerBalance.toString(),
+      payToBalance: payToBalance.toString(),
+    };
+  } catch (error) {
+    return { supported: true, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+async function verifyTransferOnChain(args: {
+  network: string;
+  asset: string;
+  transaction: string;
+  buyer: string;
+  payTo: string;
+  amount: string;
+}): Promise<Record<string, unknown>> {
+  const chain = arcChainForNetwork(args.network);
+  if (!chain) return { supported: false, reason: 'chain evidence currently supports Arc networks only' };
+  try {
+    const client = createPublicClient({ chain, transport: http() });
+    const [receipt, buyerBalance, payToBalance] = await Promise.all([
+      client.getTransactionReceipt({ hash: args.transaction as `0x${string}` }),
+      client.readContract({
+        address: args.asset as `0x${string}`,
+        abi: ERC20EvidenceAbi,
+        functionName: 'balanceOf',
+        args: [args.buyer as `0x${string}`],
+      }),
+      client.readContract({
+        address: args.asset as `0x${string}`,
+        abi: ERC20EvidenceAbi,
+        functionName: 'balanceOf',
+        args: [args.payTo as `0x${string}`],
+      }),
+    ]);
+    const transfers: Array<{ from: string; to: string; value: string }> = [];
+    for (const log of receipt.logs) {
+      if (log.address.toLowerCase() !== args.asset.toLowerCase()) continue;
+      if (log.topics[0]?.toLowerCase() !== TRANSFER_EVENT_TOPIC) continue;
+      const decoded = decodeEventLog({ abi: ERC20EvidenceAbi, data: log.data, topics: log.topics });
+      if (decoded.eventName !== 'Transfer') continue;
+      const transfer = decoded.args as { from: string; to: string; value: bigint };
+      transfers.push({ from: transfer.from, to: transfer.to, value: transfer.value.toString() });
+    }
+    const matchingTransfer = transfers.find((transfer) =>
+      transfer.from.toLowerCase() === args.buyer.toLowerCase()
+      && transfer.to.toLowerCase() === args.payTo.toLowerCase()
+      && transfer.value === args.amount,
+    ) ?? null;
+    return {
+      supported: true,
+      transactionStatus: receipt.status,
+      blockNumber: receipt.blockNumber.toString(),
+      buyerBalance: buyerBalance.toString(),
+      payToBalance: payToBalance.toString(),
+      transferConfirmed: Boolean(matchingTransfer),
+      matchingTransfer,
+    };
+  } catch (error) {
+    return { supported: true, error: error instanceof Error ? error.message : String(error) };
+  }
 }
 
 async function signPayment(args: {
@@ -138,6 +243,13 @@ async function main() {
     throw new Error(`refusing to pay ${requirements.amount} micro-USDC; client cap is ${maxPrice.toString()}`);
   }
 
+  const chainBalanceBefore = await balanceSnapshot({
+    network: requirements.network,
+    asset: requirements.asset,
+    buyer: buyer.address,
+    payTo: requirements.payTo,
+  });
+
   const payment = await signPayment({
     buyerPrivateKey,
     resource: required.resource,
@@ -166,6 +278,17 @@ async function main() {
     await new Promise((resolve) => setTimeout(resolve, 2500));
   }
 
+  const chainVerification = finalStatus === 200 && settlement?.success && settlement.transaction
+    ? await verifyTransferOnChain({
+      network: settlement.network || requirements.network,
+      asset: requirements.asset,
+      transaction: settlement.transaction,
+      buyer: buyer.address,
+      payTo: requirements.payTo,
+      amount: requirements.amount,
+    })
+    : null;
+
   const artifact = {
     generatedAt: new Date().toISOString(),
     endpoint,
@@ -177,8 +300,10 @@ async function main() {
       resource: required.resource,
       requirements,
     },
+    chainBalanceBefore,
     attempts,
     finalStatus,
+    chainVerification,
     settlement: settlement ? {
       success: settlement.success,
       transaction: settlement.transaction,

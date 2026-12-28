@@ -44,32 +44,37 @@ Go mainnet: swap `ARC_RPC_URL` / `ARC_USDC_CONTRACT` and the
 
 ## x402 / Circle machine payments
 
-Status, 2026-12-28: the Circle Facilitator path is implemented and
-integration-tested in source, with a real Arc testnet settlement artifact, but
-it is not yet part of the currently deployed production build.
+Status, 2026-12-28: `POST /api/v1/x402/placement-score` is deployed on the
+production host in **Arc testnet** configuration and has been independently
+paid through the public HTTP boundary. This is separate from the marketplace
+settlement rail, which already uses Arc mainnet. Do not describe the x402
+endpoint as mainnet-enabled: `X402_NETWORK=eip155:5042` requires explicit
+operational approval after the testnet evidence path has been reviewed.
 
 ### Paid placement scoring endpoint
 
-`POST /api/v1/x402/placement-score` is the production-shaped machine endpoint.
-It charges a fixed amount of USDC for a signed placement recommendation. It is
-deliberately sign-in-free: machine clients authenticate with the payment
-payload, not a browser session.
+`POST /api/v1/x402/placement-score` charges a fixed amount of USDC for a
+signed placement recommendation. It is deliberately sign-in-free: machine
+clients authenticate with the payment payload, not a browser session.
 
 The first request without `PAYMENT-SIGNATURE` returns HTTP 402 with x402 v2
-`PAYMENT-REQUIRED` and `PAYMENT-RESPONSE` headers. The retry carries a base64
-x402 exact payload in `PAYMENT-SIGNATURE`; the route verifies binding, claims
-the payment idempotently, settles through Circle Facilitator Service, and only
-then invokes `services().placementScore.score(input)`.
+`PAYMENT-REQUIRED`; paid responses expose `PAYMENT-RESPONSE`. The retry carries
+a base64 x402 exact payload in `PAYMENT-SIGNATURE`. The route validates binding,
+claims the payment idempotently, computes the score before first settlement so
+unscorable input is not charged, settles through Circle Facilitator Service,
+and fulfills only after completed settlement.
 
 Request body (`PlacementScoreRequestSchema`):
 
 ```json
 {
   "query": "lo-fi night drive",
-  "limit": 5,
+  "channelId": "optional",
   "kind": "music",
-  "tier": "free",
-  "budgetMaxMicroUsdc": "3000000"
+  "tier": "paid",
+  "limit": 5,
+  "targetImpressions": 10000,
+  "budgetUsdc": "50"
 }
 ```
 
@@ -78,8 +83,7 @@ Behavioural contract:
 - price defaults to `X402_PLACEMENT_SCORE_PRICE_MICRO_USDC`, currently `50000`
   micro-USDC (`$0.05`);
 - default network is Arc testnet `eip155:5042002`; mainnet `eip155:5042`
-  must be enabled explicitly with `X402_NETWORK` after the testnet evidence
-  path has been reviewed;
+  must be enabled explicitly with `X402_NETWORK`;
 - USDC asset defaults to Arc USDC `0x3600000000000000000000000000000000000000`
   and can be overridden with `X402_USDC_CONTRACT`;
 - payout is `X402_PAY_TO`, falling back to `PLATFORM_WALLET` (or a deterministic
@@ -92,11 +96,13 @@ Behavioural contract:
 - payment reuse is rejected through a durable `x402_payment_claims` table keyed
   by payment id plus endpoint/input and payload hashes;
 - `settlement_pending` is never fulfilled; the retry path reconciles by payment
-  id and only returns content after a completed settlement transaction exists.
+  id and only returns content after a completed settlement transaction exists;
+- `X402_PUBLIC_BASE_URL` canonicalizes resource metadata so reverse-proxy or
+  container bind addresses never appear in payment requirements.
 
 The implementation is split into:
 
-- `src/lib/x402-v2.ts` — x402 v2 types, base64url header codecs, requirement
+- `src/lib/x402-v2.ts` — x402 v2 types, base64 header codecs, requirement
   validation, and deterministic payment identifiers;
 - `src/services/circle-facilitator.ts` — Circle `/settle` client plus EIP-712
   seller proofs;
@@ -104,13 +110,14 @@ The implementation is split into:
 - `src/services/placement-score.ts` — deterministic paid scoring over the
   marketplace catalog;
 - `src/app/api/v1/x402/placement-score/route.ts` — HTTP payment boundary;
-- `scripts/x402-circle-smoke.ts` — reproducible live facilitator smoke that
-  writes a non-secret evidence artifact.
+- `scripts/x402-circle-smoke.ts` — facilitator-level smoke evidence;
+- `scripts/x402-placement-score-client.ts` — independent HTTP client evidence,
+  including post-settlement Arc receipt/balance verification.
 
-### Real testnet evidence
+### Facilitator-level testnet evidence
 
-On 2026-12-28 the smoke script completed a real Circle Facilitator exact
-payment on Arc testnet:
+On 2026-12-28 the facilitator smoke script completed a real Circle Facilitator
+exact payment on Arc testnet:
 
 - amount: `50000` micro-USDC (`$0.05`);
 - payer: `0x719c87b008Cb7FeEe154015ffd2801e898DAdF2C`;
@@ -120,10 +127,8 @@ payment on Arc testnet:
 - buyer balance decreased from `19950000` to `19900000` micro-USDC;
 - seller balance increased from zero to `50000` micro-USDC.
 
-Full machine-readable artifact:
+Artifact:
 [circle-evidence/x402-facilitator-smoke.json](./circle-evidence/x402-facilitator-smoke.json).
-This proves the Circle payment integration. It is not yet evidence that the
-production HTTP endpoint is deployed.
 
 Reproduce on Arc testnet with a funded test buyer (never commit the key):
 
@@ -133,48 +138,66 @@ X402_SMOKE_OUTPUT=docs/circle-evidence/x402-facilitator-smoke.json \
 npx tsx scripts/x402-circle-smoke.ts
 ```
 
-### Production rollout checklist for the x402 endpoint
+### Production HTTP evidence
 
-The endpoint is a new money boundary. Roll it out on Arc testnet first, even
-though the marketplace settlement rail already uses Arc mainnet:
+On 2026-12-28 the production host was deployed at commit `33407568` with:
 
-1. Commit and push the application. Do not deploy it until the additive schema
-   and env are ready.
-2. Apply the additive `x402_payment_claims` schema change through the
-   documented production workflow: `npm run db:prod:status` →
-   `npm run db:prod:backup` → `VERSIONS_DB_APPLY=1 npm run db:prod:push` →
-   post-change readiness checks. Do not run `npm run db:migrate` against
-   production.
-3. Generate a dedicated testnet payout key off-repo. Do not commit it and do
-   not reuse the main treasury key for this new boundary.
-4. Set server env explicitly:
+- `X402_NETWORK=eip155:5042002`;
+- keyless-trial Circle Facilitator seller authentication;
+- dedicated payout address `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d`;
+- canonical resource URL
+  `https://versions.persidian.com/api/v1/x402/placement-score`;
+- additive `x402_payment_claims` production schema present.
 
-   ```bash
-   X402_NETWORK=eip155:5042002
-   X402_USDC_CONTRACT=0x3600000000000000000000000000000000000000
-   X402_PAY_TO=<dedicated-testnet-payout-address>
-   X402_SELLER_PRIVATE_KEY=<dedicated-testnet-payout-key>
-   X402_MOCK=false
-   X402_PUBLIC_BASE_URL=https://versions.persidian.com
-   X402_PLACEMENT_SCORE_PRICE_MICRO_USDC=50000
-   ```
+The public unpaid probe returns HTTP 402 and well-formed x402 requirements:
+[circle-evidence/x402-production-readiness.json](./circle-evidence/x402-production-readiness.json).
 
-5. Deploy through the normal git-only path and verify
-   `GET /api/health/ready` reports `providers.x402.configured=true`,
-   `authMode=keyless-trial` or `circle-api-key`, and
-   `network=eip155:5042002`.
-6. Run the independent client with a faucet-funded test buyer:
+An independent machine client then completed the public
+402 → signed EIP-3009 retry → paid HTTP 200 flow:
 
-   ```bash
-   X402_BUYER_PRIVATE_KEY=0x... \
-   X402_ENDPOINT=https://versions.persidian.com/api/v1/x402/placement-score \
-   X402_CLIENT_OUTPUT=docs/circle-evidence/x402-placement-score-client.json \
-   npx tsx scripts/x402-placement-score-client.ts
-   ```
+- amount: `50000` micro-USDC (`$0.05`);
+- buyer: `0xA55134911CDBD9A33641AD39530B514003EeD9e3`;
+- payee: `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d`;
+- payment id:
+  `x402ps_ebe6e65fe1c1f1523b912313e6c8f9f23094a7b7b089c6de825835b798113d23`;
+- transaction: `0xabed95ea6493d2914e1a3d139d731ab269af233b05cdbffac257c119cccacf06`;
+- Arc testnet block: `79647671`;
+- buyer balance: `20000000 → 19950000` micro-USDC;
+- payout balance: `0 → 50000` micro-USDC;
+- decoded transfer log confirms exactly `50000` micro-USDC from buyer to payee;
+- the production `x402_payment_claims` row is `settled` with a cached scored
+  response, making same-input retries idempotent.
 
-7. Preserve the resulting artifact, transaction hash, payment id and readiness
-   output as grant evidence. Only consider `X402_NETWORK=eip155:5042` after
-   testnet HTTP evidence, operational review, and explicit mainnet approval.
+Artifact:
+[circle-evidence/x402-placement-score-client.json](./circle-evidence/x402-placement-score-client.json).
+
+Reproduce with a faucet-funded test buyer (never commit the key):
+
+```bash
+X402_BUYER_PRIVATE_KEY=0x... \
+X402_ENDPOINT=https://versions.persidian.com/api/v1/x402/placement-score \
+X402_CLIENT_OUTPUT=docs/circle-evidence/x402-placement-score-client.json \
+X402_MAX_PRICE_MICRO_USDC=50000 \
+npx tsx scripts/x402-placement-score-client.ts
+```
+
+### Production rollout record and mainnet gate
+
+The additive schema rollout used the documented status → backup → reviewed SQL
+path. `drizzle-kit push --explain` showed the desired `x402_payment_claims`
+DDL plus unrelated pre-existing `morse_entries` index/constraint drift, so only
+the reviewed additive migration file was applied manually inside the guarded
+workflow. Backup:
+`versions-before-schema-20261228T041958Z.dump` on the production host.
+
+Mainnet is deliberately not enabled. Before any `eip155:5042` change:
+
+1. review the testnet HTTP artifact and operational error behaviour;
+2. generate/configure a dedicated mainnet payout key off-repo;
+3. set `X402_NETWORK=eip155:5042` explicitly;
+4. recreate the app container and verify readiness;
+5. run a small, explicitly approved real-money smoke;
+6. preserve the evidence and rollback plan.
 
 ### Legacy x402 code — do not present as live
 

@@ -134,8 +134,8 @@ Guards: listing must be `active` + `paid`, channel must be `verified`, CPM budge
 
 ### `POST /x402/placement-score` — paid machine placement scoring
 
-Status: implemented in source with Arc testnet Circle Facilitator evidence;
-production HTTP rollout is pending the additive schema/env checklist in
+Status: deployed on the production host in Arc testnet configuration and
+independently paid through the public HTTP boundary; evidence is in
 [arc.md](./arc.md). Do not treat older `/api/x402/tip` or `/api/x402/score`
 references as live.
 

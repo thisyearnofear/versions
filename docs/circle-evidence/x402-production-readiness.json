@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-28T04:47:48.722153Z",
+  "deploymentCommit": "33407568d3f2b46efe1bcbaf17bf8ac2e4c7e954",
+  "readiness": {
+    "status": "ready",
+    "database": {
+      "reachable": true,
+      "searchPath": "public",
+      "usable": true
+    },
+    "x402": {
+      "mock": false,
+      "configured": true,
+      "authMode": "keyless-trial",
+      "network": "eip155:5042002",
+      "asset": "0x3600000000000000000000000000000000000000",
+      "payTo": "0xD54Ceb40C7C402A58CF1239580a0A831419AE79d",
+      "placementScorePriceMicroUsdc": "50000",
+      "publicBaseUrl": "https://versions.persidian.com",
+      "endpoints": [
+        "/api/v1/x402/placement-score"
+      ]
+    }
+  },
+  "unpaidDiscovery": {
+    "status": 402,
+    "paymentRequired": {
+      "x402Version": 2,
+      "error": "PAYMENT-SIGNATURE header is required",
+      "resource": {
+        "url": "https://versions.persidian.com/api/v1/x402/placement-score",
+        "description": "Decision-ready placement scoring and price normalization for a channel or campaign query",
+        "mimeType": "application/json",
+        "serviceName": "VERSIONS placement scoring",
+        "tags": [
+          "agentic-commerce",
+          "placement-marketplace",
+          "arc",
+          "usdc"
+        ]
+      },
+      "accepts": [
+        {
+          "scheme": "exact",
+          "network": "eip155:5042002",
+          "amount": "50000",
+          "asset": "0x3600000000000000000000000000000000000000",
+          "payTo": "0xD54Ceb40C7C402A58CF1239580a0A831419AE79d",
+          "maxTimeoutSeconds": 12,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "assetTransferMethod": "eip3009"
+          }
+        }
+      ],
+      "extensions": {}
+    }
+  }
+}

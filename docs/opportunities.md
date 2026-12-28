@@ -51,8 +51,8 @@ VERSIONS already has the core evidence:
 - a working product, not an idea or deck;
 - real Arc mainnet settlement in USDC;
 - budget escrow, delivery-based spend, split legs and unused-budget refund;
-- a Circle Facilitator exact-payment implementation with real Arc testnet
-  settlement evidence, now being prepared for production HTTP deployment;
+- a deployed production HTTP x402 placement-scoring endpoint, independently
+  paid through Circle Facilitator on Arc testnet with machine-readable evidence;
 - public repo and public demo video;
 - independent proof and machine verifier;
 - revisioned Walrus/Morse commercial memory.
@@ -97,13 +97,15 @@ The clean infrastructure story is:
 
 Use three milestones rather than four. They should be measurable and reviewable.
 
-1. **Circle Agent Stack payment rail**
-   - Integrate Circle Facilitator Service and/or Gateway Nanopayments.
-   - Make one or more machine-consumable VERSIONS actions payable through
-     Circle-native x402 infrastructure: placement discovery/scoring, proof
-     retrieval, delivery metering, or placement checkout.
-   - Demonstrate a machine buyer paying in USDC on Arc without bespoke checkout
-     glue.
+1. **Production-grade Circle machine-payment rail**
+   - Move beyond the deployed keyless-trial exact-payment baseline into
+     authenticated Circle seller operation, reconciliation/runbooks, reviewed
+     mainnet operation where appropriate, and Gateway Nanopayments for genuinely
+     sub-cent machine actions.
+   - Add one or more economically useful machine-consumable actions beyond
+     placement scoring, such as delivery metering or proof enrichment.
+   - Demonstrate independent machine buyers paying in USDC on Arc without
+     bespoke checkout glue.
 
 2. **Wallet and spending-policy controls**
    - Integrate Circle Agent Wallets or Circle Wallets for sponsor/channel
@@ -122,13 +124,13 @@ Use three milestones rather than four. They should be measurable and reviewable.
 
 ### Immediate operational recommendation
 
-Start the application draft now and finish the x402 deployment evidence before
-submitting if possible. The review cycle is long, but reviewers explicitly reject
-applications with no demonstrable Circle integration. As of 2026-12-28 the
-Facilitator exact rail has real Arc testnet evidence; the remaining high-leverage
-gap is a deployed public HTTP 402 → paid 200 demonstration plus a Circle-specific
-technical video. Agent Wallets/Gateway Nanopayments can be milestone scope rather
-than prerequisites.
+Start the application draft now. The previous blocker — no demonstrable Circle
+integration — is substantially cleared: as of 2026-12-28 the production HTTP
+402 → paid 200 flow is deployed and evidenced on Arc testnet. The remaining
+high-leverage submission gaps are a Circle-specific technical video, investor
+deck, pilot pipeline, and an honest explanation that seller authentication is
+still keyless-trial. Agent Wallets/Gateway Nanopayments can be milestone scope
+rather than prerequisites.
 
 ---
 

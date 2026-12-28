@@ -38,10 +38,13 @@ marketplace:
 - public proof evidence recomputed independently;
 - independent bridge-client evidence using only public action-bridge protocol.
 
-The Circle-sized gap remains controlled economic authority: agents can inspect
-and the verifier can verify, while the first Circle payment rail is now
-implemented but still needs deployment and wallet/policy hardening. Circle Agent
-Stack is therefore a natural grant milestone rather than a sponsor bolt-on.
+The first controlled machine-payment rail is now deployed in Arc testnet
+configuration: an independent machine client paid `$0.05` through Circle
+Facilitator and received a production HTTP 200 scoring response. The remaining
+Circle-sized gap is richer economic authority and scale: authenticated seller
+operations, Agent Wallets/spending policies, Gateway Nanopayments where
+sub-cent actions make sense, and a real mainnet pilot. Circle Agent Stack is
+therefore a natural grant milestone rather than a sponsor bolt-on.
 
 ## Existing evidence strengths
 
@@ -62,25 +65,36 @@ customer traction.
 
 ## Implementation progress — 2026-12-28
 
-The first Circle-specific hardening milestone is now materially underway:
+The first Circle-specific hardening baseline is now complete:
 
-- `POST /api/v1/x402/placement-score` is implemented as a fixed-price x402 v2
-  machine endpoint for decision-ready placement recommendations.
-- Circle Facilitator exact payments use EIP-3009 authorizations, seller proofs,
-  payment identifiers, replay protection, and a no-fulfill-on-pending rule.
-- A reproducible smoke script completed a real Arc testnet settlement:
-  `0.05` USDC, transaction
-  `0xf43481ea7a0a9f0a009c628aeeb392f1ce9daca65ce6e8b6b7c4e864cf3a713e`.
-- Machine-readable evidence is committed at
-  [circle-evidence/x402-facilitator-smoke.json](./circle-evidence/x402-facilitator-smoke.json);
-  integration details, the independent-client harness, and the rollout
-  checklist are in [arc.md](./arc.md).
-- This is real Circle integration evidence, but not yet production deployment
-  evidence. The endpoint still needs a production schema migration, deployment,
-  a live HTTP 402/paid-retry demonstration, and a Circle-specific video.
-- Gateway Nanopayments and Circle Agent Wallets remain planned grant-scope work;
-  exact settlement was chosen first because the action is fixed-price and gives
-  immediate externally verifiable settlement evidence.
+- `POST /api/v1/x402/placement-score` is deployed on the production host in
+  Arc testnet configuration.
+- The public unpaid probe returns HTTP 402 with canonical x402 v2 payment
+  requirements; readiness evidence is committed at
+  [circle-evidence/x402-production-readiness.json](./circle-evidence/x402-production-readiness.json).
+- An independent machine client completed the public
+  402 → signed EIP-3009 retry → Circle-settled HTTP 200 flow for `50000`
+  micro-USDC (`$0.05`). Transaction:
+  `0xabed95ea6493d2914e1a3d139d731ab269af233b05cdbffac257c119cccacf06`.
+- The decoded Arc transfer log confirms exactly `50000` micro-USDC from buyer
+  `0xA55134911CDBD9A33641AD39530B514003EeD9e3` to dedicated payout address
+  `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d`; buyer balance moved
+  `20000000 → 19950000` and payout balance `0 → 50000` micro-USDC.
+- Production HTTP client evidence is committed at
+  [circle-evidence/x402-placement-score-client.json](./circle-evidence/x402-placement-score-client.json).
+- A separate facilitator-level smoke is committed at
+  [circle-evidence/x402-facilitator-smoke.json](./circle-evidence/x402-facilitator-smoke.json).
+- The production `x402_payment_claims` ledger is present and the smoke payment
+  row is `settled`, with response caching for same-input retries.
+- The additive production schema rollout followed status → backup → reviewed
+  SQL. Because `drizzle-kit push --explain` also exposed unrelated pre-existing
+  `morse_entries` index/constraint drift, only the reviewed additive migration
+  was applied manually. Details and the mainnet gate are in [arc.md](./arc.md).
+
+This is real deployed Circle integration evidence. It is still testnet evidence
+and uses Circle's keyless-trial seller authentication; it is not yet a mainnet
+machine-payment launch, an authenticated Circle seller deployment, a Gateway
+Nanopayments integration, or an Agent Wallet/policy demonstration.
 
 ## Main weaknesses to correct
 
@@ -88,11 +102,12 @@ The first Circle-specific hardening milestone is now materially underway:
    but mostly self-generated. The application needs a credible pilot pipeline:
    named supplier/channel prospects, pilot commitments, target placement count,
    and measurable outcomes.
-2. **Circle-product integration is improving but incomplete.** Arc/USDC
-   settlement is live, and Circle Facilitator exact payment now has real Arc
-   testnet evidence. The paid machine endpoint is not yet deployed, Gateway
-   Nanopayments and Agent Wallets are not integrated, and no Circle-specific
-   technical video exists yet.
+2. **Circle-product integration is credible but still shallow.** Arc/USDC
+   settlement is live, and Circle Facilitator exact payment is deployed and
+   independently paid on Arc testnet. However it uses keyless-trial seller
+   authentication; authenticated Circle seller mode, Gateway Nanopayments,
+   Agent Wallets/spending policies, mainnet x402 operation, and a
+   Circle-specific technical video are still missing.
 3. **Documentation must not outrun the product.** Do not claim live x402 or
    App Kit integration unless the deployed product exposes and demonstrates it.
 4. **The “why Arc?” answer must be sharper.** For grants, Arc must be core to
@@ -110,11 +125,9 @@ The review cycle is long, but quality gates matter more than rushing a weak
 first screen. Complete these in order, then submit without waiting for a perfect
 product:
 
-1. **Deploy and demonstrate the real Circle x402 surface.** The placement
-   scoring endpoint now exists in source and has facilitator-level testnet
-   evidence; finish the production schema migration, deploy it on testnet
-   configuration first, and capture the live HTTP 402 → signed retry → paid 200
-   flow. Do not paywall proof verification; public proof is the trust primitive.
+1. ~~Deploy and demonstrate the real Circle x402 surface.~~ Done: the public
+   production HTTP 402 → signed retry → paid 200 flow is evidenced on Arc
+   testnet. Do not paywall proof verification; public proof is the trust primitive.
 2. ~~Document integration status honestly.~~ Done in [arc.md](./arc.md):
    live, testnet/demo, legacy, and planned Circle functionality are separated.
 3. **Record a Circle-specific technical video.** This should show working
@@ -133,21 +146,25 @@ product:
 Circle asks for 2–4 proposed milestones. Three is enough. Make each externally
 verifiable.
 
-### 1. Circle-native machine payment rail
+### 1. Production-grade Circle-native machine payment rail
 
-Implement Circle Facilitator Service and/or Gateway Nanopayments for one or more
-useful machine-consumable actions. The exact-payment implementation is already
-in progress; the milestone is complete only when it is deployed, demonstrated
-through the public HTTP boundary, and reproducible by an independent machine
-client.
+The testnet exact-payment baseline already exists, so the grant milestone should
+not merely restate it. Harden and expand it into a reusable machine-payment
+rail: authenticated Circle seller mode, settlement reconciliation/runbook,
+independent client examples, reviewed mainnet operation where appropriate, and
+Gateway Nanopayments for genuinely sub-cent or high-frequency machine actions.
 
 Suggested evidence:
 
+- Circle API-key authenticated seller operation replaces keyless-trial mode;
+- a payment-status/reconciliation path handles delayed settlement without
+  double-charging or fulfilling early;
 - an independent agent or Circle CLI pays a small USDC amount on Arc;
 - the paid placement-scoring response is returned;
 - transaction/payment evidence is inspectable;
 - tests and public code show the integration path;
-- the endpoint is deployed and reproducible.
+- at least one additional machine action uses exact or nanopayment pricing
+  because it is economically useful, not because it adds a sponsor decal.
 
 ### 2. Agent wallet and spending-policy boundary
 
@@ -188,7 +205,7 @@ Small real numbers are more valuable than large projection claims.
 - [ ] Investor deck
 - [ ] Technical video up to 5 minutes showing working product and code
 - [ ] Circle integration demonstrated on video
-- [ ] Production HTTP x402 endpoint deployed and independently paid
+- [x] Production HTTP x402 endpoint deployed and independently paid
 - [ ] Pilot pipeline and growth plan
 - [ ] Consistent mainnet/testnet language
 - [ ] Team/entity details

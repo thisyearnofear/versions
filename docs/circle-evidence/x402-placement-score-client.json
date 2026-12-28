@@ -1,0 +1,255 @@
+{
+  "generatedAt": "2026-12-28T04:44:22.461Z",
+  "endpoint": "https://versions.persidian.com/api/v1/x402/placement-score",
+  "buyer": "0xA55134911CDBD9A33641AD39530B514003EeD9e3",
+  "input": {
+    "query": "lo-fi night drive coffee focus",
+    "limit": 3,
+    "targetImpressions": 10000,
+    "budgetUsdc": "50"
+  },
+  "clientSpendCapMicroUsdc": "50000",
+  "discovery": {
+    "status": 402,
+    "resource": {
+      "url": "https://versions.persidian.com/api/v1/x402/placement-score",
+      "description": "Decision-ready placement scoring and price normalization for a channel or campaign query",
+      "mimeType": "application/json",
+      "serviceName": "VERSIONS placement scoring",
+      "tags": [
+        "agentic-commerce",
+        "placement-marketplace",
+        "arc",
+        "usdc"
+      ]
+    },
+    "requirements": {
+      "scheme": "exact",
+      "network": "eip155:5042002",
+      "amount": "50000",
+      "asset": "0x3600000000000000000000000000000000000000",
+      "payTo": "0xD54Ceb40C7C402A58CF1239580a0A831419AE79d",
+      "maxTimeoutSeconds": 12,
+      "extra": {
+        "name": "USDC",
+        "version": "2",
+        "assetTransferMethod": "eip3009"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": 200,
+      "settlementSuccess": true,
+      "errorReason": null,
+      "transaction": "0xabed95ea6493d2914e1a3d139d731ab269af233b05cdbffac257c119cccacf06"
+    }
+  ],
+  "finalStatus": 200,
+  "settlement": {
+    "success": true,
+    "transaction": "0xabed95ea6493d2914e1a3d139d731ab269af233b05cdbffac257c119cccacf06",
+    "network": "eip155:5042002",
+    "payer": "0xa55134911cdbd9a33641ad39530b514003eed9e3",
+    "amount": "50000"
+  },
+  "responseBody": {
+    "success": true,
+    "data": {
+      "query": "lo-fi night drive coffee focus",
+      "channel_id": null,
+      "generated_at": "2026-12-28T04:44:18.897Z",
+      "match_mode": "tag",
+      "total_matches": 34,
+      "recommendations": [
+        {
+          "listing_id": "117d91b3-bc29-4ca8-8fc1-076917628f79",
+          "kind": "placement",
+          "tier": "paid",
+          "title": "Coldbrew Co \u2014 Sponsor Slot",
+          "supplier_name": "Coldbrew Co",
+          "summary": "Sponsored: the study-stream roast. #ad disclosure included.",
+          "tags": [
+            "coffee",
+            "study",
+            "focus",
+            "night drive",
+            "sponsor"
+          ],
+          "fit_score": 80,
+          "fit_score_raw": 8,
+          "fit_band": "high",
+          "match_mode": "tag",
+          "reasons": [
+            "tag: night drive",
+            "tag: night drive"
+          ],
+          "price": {
+            "model": "cpm",
+            "estimated_cost_usdc": "60",
+            "budget_usdc": "50",
+            "within_budget": false,
+            "target_impressions": 10000,
+            "affordable_impressions": 8333,
+            "cpm_usdc": "6"
+          },
+          "attribution": {
+            "text": "Featured: Coldbrew Co \u2014 Sponsor Slot by Coldbrew Co \u2014 via VERSIONS https://versions.persidian.com/listings/117d91b3-bc29-4ca8-8fc1-076917628f79 #ad \u2014 Sponsored placement arranged through VERSIONS.",
+            "url": "https://versions.persidian.com/listings/117d91b3-bc29-4ca8-8fc1-076917628f79",
+            "slug": "coldbrew-co-sponsor-slot-117d91b3"
+          },
+          "disclosure": {
+            "kind": "sponsored",
+            "label": "#ad",
+            "statement": "Sponsored placement arranged through VERSIONS."
+          },
+          "action": {
+            "type": "reserve_paid_slot",
+            "method": "POST",
+            "endpoint": "/api/v1/slots",
+            "note": "A verified channel owner must reserve and pay the slot through the authenticated product flow; this score does not grant purchase authority."
+          },
+          "evidence": {
+            "listing_url": "https://versions.persidian.com/listings/117d91b3-bc29-4ca8-8fc1-076917628f79",
+            "public_attribution_path": "/listings/117d91b3-bc29-4ca8-8fc1-076917628f79"
+          }
+        },
+        {
+          "listing_id": "31f45933-2d67-47b8-84d7-025c24b30f1d",
+          "kind": "placement",
+          "tier": "free",
+          "title": "Coldbrew Co \u2014 Night Shift Roast",
+          "supplier_name": "Coldbrew Co",
+          "summary": "Coffee for the midnight session. Cold, weekly.",
+          "tags": [
+            "coffee",
+            "night drive",
+            "study",
+            "midnight",
+            "focus"
+          ],
+          "fit_score": 80,
+          "fit_score_raw": 8,
+          "fit_band": "high",
+          "match_mode": "tag",
+          "reasons": [
+            "tag: night drive",
+            "tag: night drive"
+          ],
+          "price": {
+            "model": "free",
+            "estimated_cost_usdc": "0",
+            "budget_usdc": "50",
+            "within_budget": true,
+            "target_impressions": 10000,
+            "affordable_impressions": null
+          },
+          "attribution": {
+            "text": "Featured: Coldbrew Co \u2014 Night Shift Roast by Coldbrew Co \u2014 via VERSIONS https://versions.persidian.com/listings/31f45933-2d67-47b8-84d7-025c24b30f1d",
+            "url": "https://versions.persidian.com/listings/31f45933-2d67-47b8-84d7-025c24b30f1d",
+            "slug": "coldbrew-co-night-shift-31f45933"
+          },
+          "disclosure": null,
+          "action": {
+            "type": "copy_credit",
+            "method": null,
+            "endpoint": null,
+            "note": "Free use requires rendering the attribution text unmodified; sign-in is optional unless the user wants the use logged."
+          },
+          "evidence": {
+            "listing_url": "https://versions.persidian.com/listings/31f45933-2d67-47b8-84d7-025c24b30f1d",
+            "public_attribution_path": "/listings/31f45933-2d67-47b8-84d7-025c24b30f1d"
+          }
+        },
+        {
+          "listing_id": "15083915-57d4-4cfb-a67a-68de30d7457b",
+          "kind": "music",
+          "tier": "paid",
+          "title": "Highway Hypnosis",
+          "supplier_name": "Luna Rivera",
+          "summary": "Hypnotic drive pulse, CPM billed.",
+          "tags": [
+            "night drive",
+            "focus",
+            "ambient",
+            "lo-fi",
+            "highway"
+          ],
+          "fit_score": 80,
+          "fit_score_raw": 8,
+          "fit_band": "high",
+          "match_mode": "tag",
+          "reasons": [
+            "tag: lo-fi",
+            "tag: night drive"
+          ],
+          "price": {
+            "model": "cpm",
+            "estimated_cost_usdc": "30",
+            "budget_usdc": "50",
+            "within_budget": true,
+            "target_impressions": 10000,
+            "affordable_impressions": 16666,
+            "cpm_usdc": "3"
+          },
+          "attribution": {
+            "text": "Music: Highway Hypnosis by Luna Rivera \u2014 via VERSIONS https://versions.persidian.com/listings/15083915-57d4-4cfb-a67a-68de30d7457b #ad \u2014 Sponsored placement arranged through VERSIONS.",
+            "url": "https://versions.persidian.com/listings/15083915-57d4-4cfb-a67a-68de30d7457b",
+            "slug": "highway-hypnosis-15083915"
+          },
+          "disclosure": {
+            "kind": "sponsored",
+            "label": "#ad",
+            "statement": "Sponsored placement arranged through VERSIONS."
+          },
+          "action": {
+            "type": "reserve_paid_slot",
+            "method": "POST",
+            "endpoint": "/api/v1/slots",
+            "note": "A verified channel owner must reserve and pay the slot through the authenticated product flow; this score does not grant purchase authority."
+          },
+          "evidence": {
+            "listing_url": "https://versions.persidian.com/listings/15083915-57d4-4cfb-a67a-68de30d7457b",
+            "public_attribution_path": "/listings/15083915-57d4-4cfb-a67a-68de30d7457b"
+          }
+        }
+      ],
+      "scoring": {
+        "version": "placement-score-v1",
+        "fit_score": "0-100 heuristic normalized from the marketplace fit score; it is a ranking aid, not verified reach or predicted performance",
+        "delivery": "CPM estimates are arithmetic only. Actual spend accrues only from logged delivery inside the slot budget cap."
+      },
+      "payment": {
+        "id": "x402ps_ebe6e65fe1c1f1523b912313e6c8f9f23094a7b7b089c6de825835b798113d23",
+        "scheme": "exact",
+        "network": "eip155:5042002",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "amount_micro_usdc": "50000",
+        "amount_usdc": "0.05",
+        "payer": "0xA55134911CDBD9A33641AD39530B514003EeD9e3",
+        "transaction": "0xabed95ea6493d2914e1a3d139d731ab269af233b05cdbffac257c119cccacf06"
+      }
+    }
+  },
+  "chainBalanceBefore": {
+    "supported": true,
+    "buyerBalance": "20000000",
+    "payToBalance": "0",
+    "blockNumber": "79647670",
+    "note": "Queried at the parent block of the settlement transaction; the buyer had just been faucet-funded and the dedicated payout address was new."
+  },
+  "chainVerification": {
+    "supported": true,
+    "transactionStatus": "success",
+    "blockNumber": "79647671",
+    "buyerBalance": "19950000",
+    "payToBalance": "50000",
+    "transferConfirmed": true,
+    "matchingTransfer": {
+      "from": "0xA55134911CDBD9A33641AD39530B514003EeD9e3",
+      "to": "0xD54Ceb40C7C402A58CF1239580a0A831419AE79d",
+      "value": "50000"
+    }
+  }
+}
