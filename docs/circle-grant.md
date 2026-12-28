@@ -219,6 +219,124 @@ the normal $10k–$20k band rather than an exceptional request. Larger awards
 become plausible only with external pilot commitments, real usage/revenue, live
 Circle Agent Stack integration, and a credible repeat-usage model.
 
+## Application draft inputs
+
+Use these as source copy for Questbook. Edit them for the exact field lengths;
+do not inflate traction or claim the testnet rail is mainnet.
+
+### Short project description
+
+VERSIONS is commercial infrastructure for agentic media distribution. It
+matches music and product placements to distribution channels, settles paid
+placements in USDC on Arc, accrues spend against delivery, refunds unused
+budget, and publishes independently recomputable commercial proof.
+
+### Problem
+
+Digital distribution is increasingly mediated by agents, but commercial trust
+still depends on platform assertions, invoices, and manual reconciliation.
+Suppliers cannot reliably reach niche channels, channel operators lack a simple
+way to buy or use relevant placements, and neither side has portable evidence
+of what was promised, delivered, paid, or refunded.
+
+### Solution
+
+VERSIONS exposes machine-readable inventory and bounded machine-payment rails.
+Humans or agents can inspect placements, reserve paid inventory, settle in
+USDC, and verify the resulting commercial receipt through an independent
+proof verifier. The current production system already demonstrates Arc mainnet
+marketplace settlement and a Circle Facilitator-paid machine scoring endpoint
+on Arc testnet.
+
+### Why Circle and Arc are architectural
+
+The product needs stablecoin-denominated machine payments, predictable finality,
+programmatic budget caps, policy-bound agent wallets, low-friction USDC payout,
+and eventual high-frequency or sub-cent payment metering. Circle Facilitator,
+Agent Wallets, Gateway/Nanopayments, and Arc are the natural implementation
+stack for those requirements; a conventional card processor or human checkout
+flow does not provide the same machine-commerce boundary.
+
+### Evidence statement
+
+VERSIONS is live at <https://versions.persidian.com>. The repository is public
+and includes reproducible evidence. The canonical marketplace lifecycle has a
+real Arc mainnet payment, 60/30/10 settlement legs, and an unused-budget
+refund. The production x402 placement-scoring endpoint is deployed in Arc
+testnet configuration and has been independently paid through Circle
+Facilitator for $0.05; transaction and receipt evidence are committed in the
+repository. Current traction is technical rather than customer-scale; the grant
+pilot milestone is designed to convert the working system into external usage
+evidence.
+
+### Twelve-week roadmap narrative
+
+Weeks 1–4: harden the Circle machine-payment rail with authenticated seller
+operation, reconciliation, independent client examples, and production-ready
+mainnet review. Weeks 5–8: integrate Agent Wallet or wallet-policy controls so
+machine buyers can transact inside explicit caps and allowlists. Weeks 9–12:
+run a small external pilot with suppliers and channel operators, publish proof
+pages and verifier output, and measure paid placements, delivery, refunds, and
+repeat intent.
+
+## Technical video recording plan
+
+Maximum length: five minutes. This should be a direct technical walkthrough,
+not the polished Open Agentic Web launch film. Show the real product and code;
+never show private keys or server environment values.
+
+| Time | Segment | Evidence to show |
+|---|---|---|
+| 0:00–0:20 | Problem and thesis | Live `/discover`; one sentence: machine-readable placements need bounded payment and independent proof |
+| 0:20–0:55 | Working marketplace | Listing detail, reserve/purchase flow, budget cap, delivery accrual |
+| 0:55–1:30 | Arc settlement | Public proof page; payment, 60/30/10 settlement legs, refund transactions |
+| 1:30–2:20 | Circle x402 payment flow | Terminal or browser client: HTTP 402 requirements, signed retry, HTTP 200 scoring response |
+| 2:20–2:55 | Code walkthrough | `route.ts`, `circle-facilitator.ts`, `x402-payment-claims.ts`, `placement-score.ts`; emphasize no fulfillment while settlement is pending |
+| 2:55–3:25 | Independent evidence | Committed artifact, Arc transaction/block, buyer/payee balance changes, matching transfer log |
+| 3:25–4:10 | Why Circle Agent Stack next | Agent Wallet caps/allowlists, authenticated seller mode, Nanopayments for sub-cent metering |
+| 4:10–4:40 | Pilot plan | Three suppliers, three channels, five paid placements, public verification metrics |
+| 4:40–5:00 | Close | Exact grant milestones and why VERSIONS becomes reusable agentic commercial infrastructure |
+
+Recording notes:
+
+- Use production for product and proof screens; use local terminal or the
+  committed artifact for keys-adjacent evidence.
+- The buyer private key must never appear. Prepare the client run beforehand or
+  blur/cut terminal output that could expose environment setup.
+- Show testnet/mainnet labels explicitly so reviewers do not think the x402
+  testnet evidence is being passed off as mainnet settlement.
+- End on verifiable artifacts, not projections.
+
+## Investor deck spine
+
+Keep the deck compact. Ten slides are enough:
+
+1. **Title** — VERSIONS: agentic commercial memory and settlement for media distribution.
+2. **Problem** — agents can discover inventory, but commercial trust still relies on invoices and platform assertions.
+3. **Product** — one listing primitive for music/product placements matched to channel ethos.
+4. **Live evidence** — production product, mainnet payment/settlement/refund, independent verifier, x402 machine payment.
+5. **Architecture** — marketplace → policy-bound payment → delivery accrual → settlement/refund → portable proof.
+6. **Why Circle/Arc** — USDC machine payments, finality, agent wallets/policies, nanopayments, global payouts.
+7. **Business model** — flat 60/30/10 supplier/channel/platform split on paid placements; future machine-metered services.
+8. **Market motion** — beachhead channels and suppliers; free-with-credit adoption wedge converting into paid slots.
+9. **Pilot and milestones** — authenticated payment rail, agent policy boundary, external pilot cohort.
+10. **Team/ask** — team/entity details, grant use of funds, what evidence will exist after twelve weeks.
+
+## Pilot pipeline working template
+
+The pilot pipeline can start as a table before any CRM tooling. Minimum fields:
+
+| Prospect | Role | Inventory/channel fit | Status | Pilot ask | Success metric | Notes |
+|---|---|---|---|---|---|---|
+| TBD | Supplier | track/product catalog, niche, existing distribution | not contacted | provide 3–5 listings | listings live, inbound uses/buys | |
+| TBD | Channel operator | audience, format, geography, verified platform | not contacted | run 1–2 paid placements | delivery, proof pass, repeat intent | |
+| TBD | Agent/developer buyer | machine-commerce use case | not contacted | pay for scoring or proof enrichment | successful paid calls, feedback | |
+
+Outreach should lead with the concrete pilot offer: a bounded-budget paid
+placement, public proof of delivery/settlement/refund, and no obligation to
+continue. Do not ask prospects to understand Walrus, x402, or the full agentic
+thesis before they see a placement outcome.
+
 ## Sources checked
 
 - Circle Developer Grants: <https://www.circle.com/grant>
