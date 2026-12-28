@@ -13,6 +13,8 @@ export type RecipientRole = 'curator' | 'platform' | 'musicbrainz';
 // separate from version type and ranking quality.
 export type CatalogSource = 'demo' | 'live';
 export type CatalogMode = 'guided_demo' | 'live_catalog' | 'mixed';
+export type PilotApplicationRole = 'supplier' | 'channel' | 'agent';
+export type PilotApplicationStatus = 'new' | 'contacted' | 'accepted' | 'declined';
 export interface CatalogProvenance {
   source: CatalogSource;
   label: 'Guided demo' | 'Live catalog';

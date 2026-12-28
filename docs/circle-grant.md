@@ -139,7 +139,9 @@ product:
 4. **Prepare the investor deck.** Problem, product, why now, why Arc/Circle,
    business model, traction/evidence, pilot pipeline, milestones, team.
 5. **Build the pilot pipeline.** Even soft written commitments are better than
-   a generic statement that users will be recruited later.
+   a generic statement that users will be recruited later. The public intake is
+   now live at `/pilot`; outreach assets and the pipeline tracker are in
+   [pilot-outreach.md](./pilot-outreach.md).
 6. **Submit through Questbook.** Do not wait indefinitely for perfect traction;
    a small real integration plus a credible pilot plan is enough to apply.
 
@@ -208,7 +210,11 @@ Small real numbers are more valuable than large projection claims.
 - [ ] Technical video up to 5 minutes showing working product and code
 - [ ] Circle integration demonstrated on video
 - [x] Production HTTP x402 endpoint deployed and independently paid
-- [ ] Pilot pipeline and growth plan
+- [ ] Circle Agent Marketplace listing submitted — package is prepared in
+  [circle-agent-marketplace.md](./circle-agent-marketplace.md); payout-wallet
+  choice and manual form submission still require approval
+- [ ] Pilot pipeline and growth plan — public intake is `/pilot`; outreach
+  assets are in [pilot-outreach.md](./pilot-outreach.md)
 - [ ] Consistent mainnet/testnet language
 - [ ] Team/entity details
 - [ ] Clear answer to “why does this need Arc and USDC?”

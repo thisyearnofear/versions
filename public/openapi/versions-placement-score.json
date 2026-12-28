@@ -1,0 +1,285 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "VERSIONS Placement Scoring API",
+    "version": "1.0.0",
+    "description": "Machine-readable placement scoring for the VERSIONS music and product-placement marketplace. The endpoint uses x402 v2 exact payments settled through Circle Facilitator. An unpaid POST returns HTTP 402 with a PAYMENT-REQUIRED header containing the canonical payment requirements; a signed PAYMENT-SIGNATURE retry settles and returns ranked recommendations.",
+    "contact": {
+      "name": "VERSIONS",
+      "url": "https://versions.persidian.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://versions.persidian.com",
+      "description": "Production"
+    }
+  ],
+  "paths": {
+    "/api/v1/x402/placement-score": {
+      "post": {
+        "operationId": "scorePlacements",
+        "summary": "Score placements for a channel or campaign query",
+        "description": "Returns decision-ready placement recommendations for live VERSIONS inventory. The response includes fit scores, price normalization, attribution text, disclosure, public listing evidence URLs, and the next product action. Payment is required before the scoring response is returned; settlement must succeed before content is delivered.",
+        "parameters": [
+          {
+            "name": "PAYMENT-SIGNATURE",
+            "in": "header",
+            "required": false,
+            "description": "Base64-encoded x402 v2 payment payload. Omit to receive HTTP 402 payment requirements in the PAYMENT-REQUIRED response header.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["query"],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500,
+                    "description": "Channel, campaign, or audience query used to rank placements."
+                  },
+                  "channelId": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "nullable": true,
+                    "description": "Optional VERSIONS channel id whose verified ethos should refine ranking."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["music", "placement"],
+                    "nullable": true,
+                    "description": "Optional inventory filter."
+                  },
+                  "tier": {
+                    "type": "string",
+                    "enum": ["free", "paid"],
+                    "nullable": true,
+                    "description": "Optional pricing-tier filter."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "default": 5,
+                    "description": "Maximum number of recommendations to return."
+                  },
+                  "targetImpressions": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000000,
+                    "nullable": true,
+                    "description": "Optional delivery target used for CPM affordability arithmetic."
+                  },
+                  "budgetUsdc": {
+                    "type": "string",
+                    "pattern": "^\\d+(\\.\\d{1,6})?$",
+                    "nullable": true,
+                    "description": "Optional decimal USDC budget cap for CPM affordability arithmetic."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment settled and placement recommendations returned.",
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "query": {
+                          "type": "string"
+                        },
+                        "channel_id": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "generated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "match_mode": {
+                          "type": "string"
+                        },
+                        "total_matches": {
+                          "type": "integer"
+                        },
+                        "recommendations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "scoring": {
+                          "type": "object"
+                        },
+                        "payment": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "scheme": {
+                              "type": "string"
+                            },
+                            "network": {
+                              "type": "string"
+                            },
+                            "asset": {
+                              "type": "string"
+                            },
+                            "amount_micro_usdc": {
+                              "type": "string"
+                            },
+                            "amount_usdc": {
+                              "type": "string"
+                            },
+                            "payer": {
+                              "type": "string"
+                            },
+                            "transaction": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON body or request fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required. Decode PAYMENT-REQUIRED as base64 JSON x402 PaymentRequired, sign one accepts[] entry, then retry with PAYMENT-SIGNATURE.",
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 PaymentRequired payload.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Circle Facilitator unavailable or settlement pending; retry the same signed payment rather than creating a new one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "x402 payment rail is not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "const": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {},
+              "requestId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-x402": {
+    "version": 2,
+    "scheme": "exact",
+    "network": "eip155:5042002",
+    "asset": "0x3600000000000000000000000000000000000000",
+    "assetSymbol": "USDC",
+    "assetTransferMethod": "eip3009",
+    "priceMicroUsdc": "50000",
+    "priceUsdc": "0.05",
+    "payTo": "0xD54Ceb40C7C402A58CF1239580a0A831419AE79d",
+    "settlement": "Circle Facilitator Service",
+    "evidence": {
+      "transaction": "0xabed95ea6493d2914e1a3d139d731ab269af233b05cdbffac257c119cccacf06",
+      "clientEvidence": "https://github.com/thisyearnofear/versions/blob/master/docs/circle-evidence/x402-placement-score-client.json",
+      "verification": "https://github.com/thisyearnofear/versions/blob/master/docs/circle-evidence/x402-evidence-verification.json"
+    }
+  }
+}

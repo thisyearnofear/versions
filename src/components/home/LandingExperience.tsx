@@ -304,12 +304,18 @@ export function LandingExperience() {
                 Find my fit
               </button>
             </motion.form>
-            <motion.div variants={rise} custom={6} className="mt-3 flex flex-wrap items-center gap-2">
+            <motion.div variants={rise} custom={6} className="mt-3 flex flex-wrap items-center gap-3">
               <Link href="/discover" className="btn-primary inline-flex">
                 Browse the catalog
               </Link>
               <Link href="/discover#channel-probe" className="btn-secondary inline-flex">
                 Paste your channel URL →
+              </Link>
+              <Link
+                href="/pilot"
+                className="font-mono text-[12px] uppercase tracking-wide text-[var(--color-ink-3)] underline decoration-[var(--color-hair-strong)] hover:text-[var(--color-rust)]"
+              >
+                Join the founding pilot →
               </Link>
             </motion.div>
 

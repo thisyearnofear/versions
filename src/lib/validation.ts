@@ -293,3 +293,26 @@ export const PlacementScoreRequestSchema = z
   })
   .strict();
 export type PlacementScoreRequestValidated = z.infer<typeof PlacementScoreRequestSchema>;
+
+// ── Founding pilot intake validation ──────────────────
+// Public CRM capture for the pilot cohort. `.strict()` keeps this from
+// becoming a generic contact-form sink; every field is bounded because it is
+// stored and later shown to the operator reviewing applicants.
+export const PILOT_APPLICATION_ROLES = ['supplier', 'channel', 'agent'] as const;
+
+export const PilotApplicationSchema = z
+  .object({
+    role: z.enum(PILOT_APPLICATION_ROLES),
+    name: z.string().trim().min(1).max(120),
+    email: z.string().trim().email().max(254),
+    organization: z.string().trim().max(160).optional().nullable(),
+    link: z.string().trim().max(500).optional().nullable(),
+    niche: z.string().trim().max(200).optional().nullable(),
+    message: z.string().trim().max(2000).optional().nullable(),
+    consent: z.literal(true),
+    // Honeypot: hidden from humans, tempting to bots. The service suppresses
+    // any non-empty value instead of storing it.
+    website: z.string().trim().max(200).optional().nullable(),
+  })
+  .strict();
+export type PilotApplicationValidated = z.infer<typeof PilotApplicationSchema>;

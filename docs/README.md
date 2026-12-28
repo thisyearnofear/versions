@@ -9,6 +9,8 @@
 | [arc-walrus-challenge.md](./arc-walrus-challenge.md) | Final Arc + Walrus submission package, canonical proof, video link, and evidence runbook |
 | [opportunities.md](./opportunities.md) | Post-submission funding and ecosystem opportunity map: Circle grants, Eternal, agentic web, Walrus paths |
 | [circle-grant.md](./circle-grant.md) | Circle Developer Grants fit, readiness plan, milestone shape, and Builders Fund sequencing |
+| [circle-agent-marketplace.md](./circle-agent-marketplace.md) | Circle Agent Marketplace listing package, OpenAPI/evidence links, and submission checklist |
+| [pilot-outreach.md](./pilot-outreach.md) | Founding-pilot positioning, prospect sources, outreach templates, and pipeline tracker |
 | [primitive-api.md](./primitive-api.md) | Marketplace HTTP contract (listings / channels / slots / usage / x402 scoring) + legacy brief→license |
 | [interface.md](./interface.md) | **Surface spec** — marketplace read, surface contracts, onboarding ladder, copy rules |
 | [search.md](./search.md) | Browse, supply, matching, channel ethos |
@@ -37,6 +39,8 @@ One tight ethos where supply and demand already rhyme — `lo-fi night drive / s
 | `/discover` | **Browse** — music + placements matched to channel ethos |
 | `/submit` | **Supply** — music ↔ placement toggle, tier/pricing/cap |
 | `/channels` | **Channels** — connect + verify a distribution surface |
+| `/pilot` | Founding-pilot intake for suppliers, channels, and developers |
+| `/x402` | Public x402 placement-scoring service docs |
 | `/listings/:id` | Public attribution page |
 | `/placements/:slotId` | Paid placement detail + usage reporter |
 | `/t/:code` | Tracking redirect → listing |

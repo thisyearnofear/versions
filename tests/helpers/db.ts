@@ -510,6 +510,27 @@ CREATE TABLE IF NOT EXISTS telemetry_events (
 CREATE INDEX IF NOT EXISTS idx_telemetry_session ON telemetry_events(session, created_at);
 CREATE INDEX IF NOT EXISTS idx_telemetry_event ON telemetry_events(event, created_at);
 
+-- Public founding-pilot intake. CRM evidence only: never inventory, usage,
+-- or payment state.
+CREATE TABLE IF NOT EXISTS pilot_applications (
+  id TEXT PRIMARY KEY,
+  role TEXT NOT NULL CHECK (role IN ('supplier', 'channel', 'agent')),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  organization TEXT,
+  link TEXT,
+  niche TEXT,
+  message TEXT,
+  source TEXT NOT NULL DEFAULT 'pilot_page',
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'accepted', 'declined')),
+  consent_at TIMESTAMP NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_pilot_applications_role_status ON pilot_applications(role, status);
+CREATE INDEX IF NOT EXISTS idx_pilot_applications_email ON pilot_applications(email);
+CREATE INDEX IF NOT EXISTS idx_pilot_applications_created ON pilot_applications(created_at);
+
 -- MODULAR: version_embeddings table for CLAP semantic search.
 -- PGlite doesn't support the pgvector extension, so we use TEXT
 -- instead of vector(512). The embedding service stores the vector
@@ -705,6 +726,7 @@ export async function resetTestDb(): Promise<void> {
     'supervisor_profiles',
     'version_embeddings',
     'telemetry_events',
+    'pilot_applications',
     'x402_payment_claims',
     'x402_proofs',
     'listen_events',

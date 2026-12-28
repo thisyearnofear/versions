@@ -62,7 +62,8 @@ export type AnalyticsEvent =
   | "channel_registered"
   | "slot_intent"
   | "slot_purchased"
-  | "supply_created";
+  | "supply_created"
+  | "pilot_application_submit";
 
 export interface AnalyticsProps {
   [key: string]: string | number | boolean | null | undefined;

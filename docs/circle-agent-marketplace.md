@@ -1,0 +1,89 @@
+# Circle Agent Marketplace listing package
+
+**Status: prepared, not submitted.** This package contains the service metadata,
+public OpenAPI spec, evidence links, and honest limitations needed for the
+manual Circle Agent Marketplace intake at
+<https://forms.gle/7YFzvdmMcn1JH5tF6>.
+
+## Service profile
+
+| Field | Value |
+|---|---|
+| Service name | VERSIONS Placement Scoring |
+| Provider | VERSIONS |
+| Website | <https://versions.persidian.com> |
+| Endpoint | `POST https://versions.persidian.com/api/v1/x402/placement-score` |
+| Docs | <https://versions.persidian.com/x402> |
+| OpenAPI | <https://versions.persidian.com/openapi/versions-placement-score.json> |
+| Category | `INFRASTRUCTURE` |
+| Tags | `agentic-commerce`, `marketplace`, `placements`, `music`, `products`, `usdc`, `arc`, `x402` |
+| Price | `$0.05 USDC` (`50000` micro-USDC) per scored request |
+| Network | `eip155:5042002` (Arc testnet) |
+| Asset | `0x3600000000000000000000000000000000000000` (USDC) |
+| PayTo / payout wallet | `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d` |
+| Payment rail | Vanilla x402 v2 `exact` + `eip3009`, settled by Circle Facilitator |
+| Health check | `GET https://versions.persidian.com/api/health/ready` |
+| Example unpaid call | `curl -i -X POST https://versions.persidian.com/api/v1/x402/placement-score -H 'content-type: application/json' -d '{"query":"lo-fi night drive coffee focus","limit":3}'` |
+| Example paid evidence | <https://github.com/thisyearnofear/versions/blob/master/docs/circle-evidence/x402-placement-score-client.json> |
+| Independent verifier | <https://github.com/thisyearnofear/versions/blob/master/docs/circle-evidence/x402-evidence-verification.json> |
+
+## Short description for intake
+
+> VERSIONS Placement Scoring returns decision-ready recommendations from a live
+> marketplace of music and product placements. Agents pay `$0.05 USDC` per
+> scored request through x402 exact payments settled by Circle Facilitator on
+> Arc testnet. The response includes ranked inventory, fit scores, price
+> normalization, attribution text, disclosure, public listing URLs, and the
+> next product action. It does not grant purchase authority.
+
+## Draft intake answers
+
+### What does the service do?
+
+Given a channel/campaign query, optional channel id, inventory filters, target
+impressions, and budget, the endpoint ranks live VERSIONS listings and returns
+recommendations with pricing and attribution details. The first unpaid request
+returns HTTP 402 and x402 v2 payment requirements in `PAYMENT-REQUIRED`; a
+signed `PAYMENT-SIGNATURE` retry settles and returns HTTP 200.
+
+### Who is it for?
+
+Agents and developers building channel-planning, creator-economy, ad-tech,
+media-marketplace, or machine-commerce workflows that need payable access to
+real placement inventory and evidence links.
+
+### What should an agent prompt look like?
+
+- “Score placements for a lo-fi night-drive channel with a $50 budget.”
+- “Find product placements that fit a true-crime YouTube channel.”
+- “Compare free and paid music listings for a study-stream campaign.”
+- “Return placement recommendations with attribution text and public proof URLs.”
+
+### Failure/compliance notes
+
+- Errors are returned as HTTP `4xx`/`5xx` before successful paid content is
+  delivered; settlement must succeed before the scoring response is returned.
+- `settlement_pending` and facilitator transport failures return non-200
+  responses and should be retried with the same signed payment, not a new one.
+- The endpoint is currently Arc **testnet** evidence, not a mainnet launch.
+- This service supports vanilla x402 exact EIP-3009 payments. It does **not**
+  currently advertise Circle Gateway `GatewayWalletBatched` acceptance.
+
+## Submission checklist
+
+- [ ] Confirm whether the payout address should remain the Arc-testnet payout
+  `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d` or whether Circle requires a
+  different mainnet-capable seller wallet before review.
+- [ ] Confirm category choice (`INFRASTRUCTURE` proposed; `CREATIVE` is the only
+  plausible alternative but is less accurate for a scoring API).
+- [ ] Re-run the unpaid 402 probe and paid evidence verifier immediately before
+  submitting so the health check and evidence links are current.
+- [ ] Submit through the Circle intake form only after the user approves the
+  payout wallet and public service description.
+
+## Why this matters for the grant
+
+Listing the endpoint would turn the existing Circle Facilitator evidence into a
+live machine-customer channel: an external agent could discover and pay for the
+service through Circle's own marketplace rather than only through our scripts.
+That is stronger traction evidence than self-generated paid calls.

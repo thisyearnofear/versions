@@ -42,6 +42,7 @@ import { createMorseAdapter } from '../adapters/morse';
 import { createMorseService, type MorseService } from '../services/morse';
 import { createCircleFacilitatorService, X402_MOCK_PAY_TO, type CircleFacilitatorService } from '../services/circle-facilitator';
 import { createPlacementScoreService, type PlacementScoreService } from '../services/placement-score';
+import { createPilotApplicationsService, type PilotApplicationsService } from '../services/pilot-applications';
 import { log } from './logger';
 
 // MODULAR: deterministic agent wallets when env is missing. With
@@ -74,6 +75,7 @@ export interface ServiceRegistry {
   usage: UsageService;
   marketplace: MarketplaceService;
   placementScore: PlacementScoreService;
+  pilotApplications: PilotApplicationsService;
   circleFacilitator: CircleFacilitatorService;
   morse: MorseService;
   audioLimiter: RateLimiter;
@@ -82,6 +84,7 @@ export interface ServiceRegistry {
   slotCreateLimiter: RateLimiter;
   slotPayLimiter: RateLimiter;
   x402Limiter: RateLimiter;
+  pilotLimiter: RateLimiter;
   ipfs: PinataClient;
   config: {
     platformWallet: string | null;
@@ -254,6 +257,7 @@ function build(): ServiceRegistry {
   // MODULAR: marketplace search — listings + channel ethos share one vector space.
   const marketplace = createMarketplaceService({ embedding: embeddingAdapter });
   const placementScore = createPlacementScoreService({ marketplace });
+  const pilotApplications = createPilotApplicationsService();
   // MODULAR: Circle Facilitator x402 seller. Production defaults to Arc
   // testnet until X402_NETWORK is set explicitly. This is a new money
   // boundary, so accidental configuration must never default into real-mainnet
@@ -308,6 +312,8 @@ function build(): ServiceRegistry {
   const slotPayLimiter = createRateLimiter({ windowMs, max: slotPayMax, label: 'slot_pay' });
   const x402Max = Number(process.env.RATE_LIMIT_X402_MAX) || 20;
   const x402Limiter = createRateLimiter({ windowMs, max: x402Max, label: 'x402' });
+  const pilotMax = Number(process.env.RATE_LIMIT_PILOT_MAX) || 10;
+  const pilotLimiter = createRateLimiter({ windowMs, max: pilotMax, label: 'pilot' });
 
   // MODULAR: uploads directory. Default /tmp/uploads when env is
   // missing; in production set UPLOAD_DIR to a persistent path.
@@ -338,6 +344,7 @@ function build(): ServiceRegistry {
     usage,
     marketplace,
     placementScore,
+    pilotApplications,
     circleFacilitator,
     morse,
     sweeper,
@@ -347,6 +354,7 @@ function build(): ServiceRegistry {
     slotCreateLimiter,
     slotPayLimiter,
     x402Limiter,
+    pilotLimiter,
     ipfs,
     config: {
       platformWallet,

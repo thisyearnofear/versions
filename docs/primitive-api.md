@@ -178,6 +178,33 @@ The score response includes normalized `fit_score` (0–100), price arithmetic
 safe next action. It does **not** grant purchase authority: paid placement
 reservation still requires the authenticated verified-channel product flow.
 
+### `POST /pilot-applications` — founding-pilot intake
+
+Public, unauthenticated CRM capture for the first supplier/channel/agent
+cohort. It does not create listings, channels, usage, or payments.
+
+Request body (strict):
+
+```json
+{
+  "role": "supplier | channel | agent",
+  "name": "string",
+  "email": "email",
+  "organization": "string?",
+  "link": "string?",
+  "niche": "string?",
+  "message": "string?",
+  "consent": true,
+  "website": "honeypot — leave empty"
+}
+```
+
+Success returns `{ received: true, applicationId, alreadySubmitted,
+suppressed }`. Same role + email inside 24h returns the existing
+application with `alreadySubmitted: true`; a filled honeypot returns
+`suppressed: true` without a database write. Rate-limited by
+`RATE_LIMIT_PILOT_MAX` (default 10/min/IP).
+
 ---
 
 ## Legacy: brief → licensed take (kept)

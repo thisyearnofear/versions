@@ -13,6 +13,8 @@ import type {
   ListingTier,
   MorseEntityType,
   MorseEntryStatus,
+  PilotApplicationRole,
+  PilotApplicationStatus,
   PricingModel,
   SlotRecipientRole,
   SlotStatus,
@@ -1057,4 +1059,34 @@ export const outboxEvents = pgTable(
     processedAt: timestamp('processed_at'),
   },
   (table) => [index('idx_outbox_unprocessed').on(table.processedAt, table.createdAt)],
+);
+
+// ── Pilot Applications ─────────────────────────────────
+// Public founding-pilot intake. These rows are CRM evidence, not marketplace
+// inventory: a submission here is an expression of interest, never a listing,
+// channel, usage event, or payment.
+export const pilotApplications = pgTable(
+  'pilot_applications',
+  {
+    id: text('id').primaryKey(),
+    role: text('role').notNull().$type<PilotApplicationRole>(),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    organization: text('organization'),
+    link: text('link'),
+    niche: text('niche'),
+    message: text('message'),
+    source: text('source').notNull().default('pilot_page'),
+    status: text('status').notNull().default('new').$type<PilotApplicationStatus>(),
+    consentAt: timestamp('consent_at').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_pilot_applications_role_status').on(table.role, table.status),
+    index('idx_pilot_applications_email').on(table.email),
+    index('idx_pilot_applications_created').on(table.createdAt),
+    check('pilot_applications_role_check', sql`${table.role} IN ('supplier', 'channel', 'agent')`),
+    check('pilot_applications_status_check', sql`${table.status} IN ('new', 'contacted', 'accepted', 'declined')`),
+  ],
 );
