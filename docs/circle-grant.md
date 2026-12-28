@@ -202,7 +202,7 @@ Small real numbers are more valuable than large projection claims.
 
 - [ ] Technical roadmap focused on Circle/Arc's architectural role
 - [ ] 2–4 externally verifiable milestones, with amounts initially at 0 USDC
-- [ ] Investor deck
+- [ ] Investor deck — draft exists; team/entity details still need confirmation
 - [ ] Technical video up to 5 minutes showing working product and code
 - [ ] Circle integration demonstrated on video
 - [x] Production HTTP x402 endpoint deployed and independently paid
@@ -278,6 +278,11 @@ machine buyers can transact inside explicit caps and allowlists. Weeks 9–12:
 run a small external pilot with suppliers and channel operators, publish proof
 pages and verifier output, and measure paid placements, delivery, refunds, and
 repeat intent.
+
+Draft investor-deck artifacts now exist at
+[circle-grant-assets/deck.html](./circle-grant-assets/deck.html) and
+[circle-grant-assets/versions-circle-grant-deck.pdf](./circle-grant-assets/versions-circle-grant-deck.pdf).
+The team/entity line is deliberately marked for confirmation before submission.
 
 ## Technical video recording plan
 

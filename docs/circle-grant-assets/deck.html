@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VERSIONS — Circle Developer Grants deck</title>
+<style>
+  :root {
+    --paper: #f4efe5;
+    --cream: #faf6ec;
+    --ink: #1a1a1a;
+    --ink2: #4a4a4a;
+    --muted: #666666;
+    --rust: #b13c1a;
+    --rust-dark: #a33818;
+    --ember: #e8762a;
+    --hair: rgba(26, 26, 26, .12);
+    --hair-strong: rgba(26, 26, 26, .24);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #d8d0c2; color: var(--ink); }
+  body { font-family: Georgia, 'Times New Roman', serif; }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    padding: 54px 64px 58px;
+    background: var(--paper);
+    page-break-after: always;
+    break-after: page;
+  }
+  .slide.dark { background: var(--ink); color: var(--cream); }
+  .slide.dark .muted, .slide.dark .small, .slide.dark .foot { color: rgba(250,246,236,.72); }
+  .slide.dark .card { background: rgba(250,246,236,.055); border-color: rgba(250,246,236,.16); }
+  .slide.dark .rule { background: rgba(250,246,236,.16); }
+  .kicker {
+    font-family: Menlo, ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 16px;
+  }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 64px; line-height: .98; letter-spacing: -0.035em; max-width: 900px; font-weight: 500; }
+  h2 { font-size: 44px; line-height: 1.04; letter-spacing: -0.028em; max-width: 980px; font-weight: 500; }
+  h3 { font-size: 21px; line-height: 1.2; font-weight: 600; }
+  .lede { margin-top: 24px; font-size: 24px; line-height: 1.34; color: var(--ink2); max-width: 860px; }
+  .dark .lede { color: rgba(250,246,236,.82); }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .tiny { font-size: 11px; line-height: 1.4; color: var(--muted); }
+  .mono { font-family: Menlo, ui-monospace, monospace; }
+  .rule { height: 1px; background: var(--hair); margin: 24px 0; }
+  .grid { display: grid; gap: 18px; }
+  .two { grid-template-columns: 1fr 1fr; }
+  .three { grid-template-columns: repeat(3, 1fr); }
+  .four { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    border: 1px solid var(--hair);
+    background: rgba(250,246,236,.55);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 1px 2px rgba(26,26,26,.04), 0 12px 28px -20px rgba(26,26,26,.32);
+  }
+  .card p { margin-top: 10px; font-size: 17px; line-height: 1.4; color: var(--ink2); }
+  .dark .card p { color: rgba(250,246,236,.78); }
+  .metric { font-size: 40px; line-height: 1; letter-spacing: -0.03em; color: var(--rust); }
+  .dark .metric { color: #f0a04b; }
+  .label { font-family: Menlo, ui-monospace, monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .chip {
+    border: 1px solid rgba(177,60,26,.42);
+    color: var(--rust-dark);
+    background: rgba(177,60,26,.07);
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-family: Menlo, ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: .02em;
+  }
+  .dark .chip { color: #f0a04b; border-color: rgba(240,160,75,.42); background: rgba(240,160,75,.08); }
+  .image-frame {
+    border: 1px solid var(--hair-strong);
+    border-radius: 20px;
+    overflow: hidden;
+    background: #111;
+    box-shadow: 0 24px 48px -28px rgba(26,26,26,.45);
+  }
+  .image-frame img { width: 100%; height: auto; display: block; }
+  .split { display: grid; grid-template-columns: 470px 1fr; gap: 34px; align-items: center; margin-top: 28px; }
+  .split.wide-left { grid-template-columns: 1fr 500px; }
+  .flow { margin-top: 30px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: stretch; }
+  .step { min-height: 145px; padding: 18px; border-top: 3px solid var(--rust); background: rgba(250,246,236,.58); border-radius: 0 0 14px 14px; }
+  .step .num { font-family: Menlo, ui-monospace, monospace; color: var(--rust); font-size: 12px; margin-bottom: 14px; }
+  .step h3 { font-size: 19px; }
+  .step p { margin-top: 8px; font-size: 14px; line-height: 1.35; color: var(--ink2); }
+  .list { margin: 24px 0 0; padding: 0; list-style: none; }
+  .list li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; margin: 15px 0; font-size: 21px; line-height: 1.32; color: var(--ink2); }
+  .dark .list li { color: rgba(250,246,236,.82); }
+  .list li::before { content: '•'; color: var(--rust); font-size: 30px; line-height: .8; }
+  .quote { font-size: 31px; line-height: 1.23; letter-spacing: -0.02em; max-width: 1010px; margin-top: 28px; }
+  .foot {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    bottom: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: Menlo, ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .big-word { position: absolute; right: 34px; bottom: -20px; font-size: 190px; line-height: 1; letter-spacing: -0.08em; color: rgba(177,60,26,.075); pointer-events: none; }
+  .dark .big-word { color: rgba(240,160,75,.08); }
+  .table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 17px; }
+  .table th { font-family: Menlo, ui-monospace, monospace; font-size: 11px; letter-spacing: .11em; text-transform: uppercase; text-align: left; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--hair-strong); }
+  .table td { padding: 13px 12px; border-bottom: 1px solid var(--hair); vertical-align: top; color: var(--ink2); }
+  .table td:first-child { color: var(--ink); font-weight: 600; }
+  .accent { color: var(--rust); }
+  .warn { color: #8a4a00; }
+  .dark .warn { color: #f0a04b; }
+  .title-mark { font-size: 20px; letter-spacing: .02em; margin-bottom: 72px; }
+  .title-mark span { color: var(--rust); }
+  .ask-box { margin-top: 28px; padding: 26px; border-left: 4px solid var(--rust); background: rgba(177,60,26,.07); max-width: 940px; }
+  .ask-box p { font-size: 24px; line-height: 1.34; color: var(--ink); }
+  .dark .ask-box { background: rgba(240,160,75,.08); border-color: #f0a04b; }
+  .dark .ask-box p { color: var(--cream); }
+  @page { size: 1280px 720px; margin: 0; }
+  @media print {
+    html, body { width: 1280px; background: var(--paper); }
+    .slide { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<section class="slide dark" id="s1">
+  <div class="title-mark">VERSIONS <span>×</span> Circle Developer Grants</div>
+  <div class="kicker">Agentic commercial infrastructure</div>
+  <h1>Commercial memory for machine-mediated media distribution.</h1>
+  <p class="lede">Machine-readable placements, policy-bound USDC payment, delivery-based settlement, and independently recomputable proof.</p>
+  <div class="chips">
+    <span class="chip">Live production product</span>
+    <span class="chip">Arc mainnet settlement evidence</span>
+    <span class="chip">Circle Facilitator x402 testnet payment</span>
+    <span class="chip">Independent proof verifier</span>
+  </div>
+  <div class="big-word">V</div>
+  <div class="foot"><span>VERSIONS · versions.persidian.com</span><span>01</span></div>
+</section>
+
+<section class="slide" id="s2">
+  <div class="kicker">Problem</div>
+  <h2>Agents can discover inventory. Commercial trust still moves like paperwork.</h2>
+  <div class="grid three" style="margin-top:38px">
+    <div class="card"><h3>Distribution is fragmented</h3><p>Niche channels have audiences but no simple rail for relevant, cleared supply.</p></div>
+    <div class="card"><h3>Payment authority is unsafe</h3><p>Machine buyers need strict budget and destination boundaries, not broad wallet access.</p></div>
+    <div class="card"><h3>Evidence is not portable</h3><p>Invoices and platform assertions do not give either side a recomputable record of promise, delivery, payment, and refund.</p></div>
+  </div>
+  <p class="quote">The missing primitive is not another marketplace feed. It is the receipt graph underneath agentic commerce.</p>
+  <div class="foot"><span>Problem</span><span>02</span></div>
+</section>
+
+<section class="slide" id="s3">
+  <div class="kicker">Product</div>
+  <h2>One listing primitive for music and product placements.</h2>
+  <div class="split wide-left">
+    <div>
+      <ul class="list">
+        <li>Suppliers list once under blanket terms.</li>
+        <li>Channels browse inventory matched to their ethos.</li>
+        <li>Free use requires exact attribution; paid use becomes a disclosed sponsor slot.</li>
+        <li>Delivery accrues against a budget cap; unused budget is refundable.</li>
+      </ul>
+    </div>
+    <div class="image-frame"><img src="../devpost-evidence/04-marketplace-inventory.png" alt="VERSIONS marketplace inventory"></div>
+  </div>
+  <div class="foot"><span>Live marketplace inventory</span><span>03</span></div>
+</section>
+
+<section class="slide dark" id="s4">
+  <div class="kicker">Working evidence</div>
+  <h2>The rails are already moving real value and machine payments.</h2>
+  <div class="grid four" style="margin-top:28px">
+    <div class="card"><div class="metric">60/30/10</div><div class="label">supplier / channel / platform</div></div>
+    <div class="card"><div class="metric">4/4</div><div class="label">settlement transactions verified</div></div>
+    <div class="card"><div class="metric">$0.05</div><div class="label">independent Circle x402 testnet payment</div></div>
+    <div class="card"><div class="metric">10/10</div><div class="label">proof checks passing</div></div>
+  </div>
+  <div class="split" style="grid-template-columns:1fr 500px;margin-top:28px">
+    <div class="image-frame"><img src="../devpost-evidence/03-proof-arc-settlement.png" alt="Arc settlement proof"></div>
+    <div class="card">
+      <h3>Evidence, not a pitch deck claim</h3>
+      <p>Canonical Arc mainnet payment, settlement legs and refund are publicly inspectable. A production machine endpoint has also completed HTTP 402 → signed EIP-3009 retry → Circle-settled HTTP 200 on Arc testnet.</p>
+      <p class="tiny mono" style="margin-top:14px">x402 tx 0xabed95…cacf06 · block 79647671</p>
+    </div>
+  </div>
+  <div class="foot"><span>Mainnet settlement + testnet machine payment, labelled distinctly</span><span>04</span></div>
+</section>
+
+<section class="slide" id="s5">
+  <div class="kicker">Architecture</div>
+  <h2>Authority, delivery, settlement, and proof stay separate.</h2>
+  <div class="flow">
+    <div class="step"><div class="num">01</div><h3>Inspect</h3><p>Agents read live inventory and public proof without payment authority.</p></div>
+    <div class="step"><div class="num">02</div><h3>Authorize</h3><p>Circle payment rails bind exact price, network, payer, payee, and timeout.</p></div>
+    <div class="step"><div class="num">03</div><h3>Deliver</h3><p>Uses and impressions accrue atomically against the placement budget.</p></div>
+    <div class="step"><div class="num">04</div><h3>Settle</h3><p>USDC legs pay supplier, channel, and platform; unused budget refunds.</p></div>
+    <div class="step"><div class="num">05</div><h3>Verify</h3><p>A separate verifier recomputes the machine evidence and Arc transactions.</p></div>
+  </div>
+  <div class="rule"></div>
+  <p class="lede" style="font-size:22px">This separation is the product: agents can act inside explicit limits, while evidence and payment authority remain distinct.</p>
+  <div class="foot"><span>Commercial memory loop</span><span>05</span></div>
+</section>
+
+<section class="slide" id="s6">
+  <div class="kicker">Why Circle + Arc</div>
+  <h2>Machine commerce needs stablecoin-native payment boundaries.</h2>
+  <div class="grid two" style="margin-top:34px">
+    <div class="card"><h3>Circle Facilitator / x402</h3><p>Exact EIP-3009 payment for machine-consumable actions without bespoke checkout or session auth.</p></div>
+    <div class="card"><h3>Agent Wallets + policies</h3><p>Caps, destination controls, and explicit boundaries for agents that are allowed to spend.</p></div>
+    <div class="card"><h3>Arc settlement</h3><p>USDC-denominated settlement with predictable finality for placement, delivery, split, and refund evidence.</p></div>
+    <div class="card"><h3>Gateway / Nanopayments</h3><p>A natural next rail for sub-cent metering and high-frequency machine actions.</p></div>
+  </div>
+  <p class="quote">A card checkout can sell a placement. It cannot define the payment boundary of an autonomous economic actor.</p>
+  <div class="foot"><span>Architectural dependency</span><span>06</span></div>
+</section>
+
+<section class="slide" id="s7">
+  <div class="kicker">Business model</div>
+  <h2>Paid placements are the business. Free attribution is the cold-start wedge.</h2>
+  <table class="table">
+    <thead><tr><th>Participant</th><th>Share</th><th>Why it works</th></tr></thead>
+    <tbody>
+      <tr><td>Supplier</td><td class="mono accent">60%</td><td>Artists and brands earn from distribution without bespoke negotiation.</td></tr>
+      <tr><td>Channel</td><td class="mono accent">30%</td><td>Operators are paid for verified distribution and have a reason to run relevant placements.</td></tr>
+      <tr><td>VERSIONS</td><td class="mono accent">10%</td><td>The platform monetizes matching, tracking, settlement, and commercial memory.</td></tr>
+    </tbody>
+  </table>
+  <div class="grid two" style="margin-top:28px">
+    <div class="card"><h3>Near-term revenue</h3><p>Platform share of paid placement spend.</p></div>
+    <div class="card"><h3>Expansion surface</h3><p>Machine-metered scoring, proof enrichment, delivery measurement, and agentic checkout infrastructure.</p></div>
+  </div>
+  <div class="foot"><span>Flat split, externally inspectable</span><span>07</span></div>
+</section>
+
+<section class="slide" id="s8">
+  <div class="kicker">Market motion</div>
+  <h2>Win one ethos-shaped slice before widening the marketplace.</h2>
+  <div class="grid three" style="margin-top:34px">
+    <div class="card"><div class="metric">30–50</div><div class="label">target beachhead listings</div><p>Start with coherent lo-fi / study / night-drive supply across music and products.</p></div>
+    <div class="card"><div class="metric">3–5</div><div class="label">verified channels</div><p>Reach must come from platform APIs; self-reported reach never unlocks paid slots.</p></div>
+    <div class="card"><div class="metric">5</div><div class="label">paid pilot placements</div><p>Measure delivery, proof pass rate, spend, refunds, and repeat intent.</p></div>
+  </div>
+  <ul class="list" style="margin-top:34px">
+    <li>The house channel dogfoods the same rail but is explicitly excluded from external-demand claims.</li>
+    <li>Free uses create the logged-use graph that makes paid placement sales credible.</li>
+    <li>Every aggregate keeps the reporter split: channel-reported delivery is never laundered into platform verification.</li>
+  </ul>
+  <div class="foot"><span>Beachhead discipline</span><span>08</span></div>
+</section>
+
+<section class="slide" id="s9">
+  <div class="kicker">Twelve-week grant milestones</div>
+  <h2>Three externally verifiable milestones.</h2>
+  <div class="grid three" style="margin-top:34px">
+    <div class="card"><div class="metric">1</div><h3>Production-grade payment rail</h3><p>Authenticated Circle seller mode, reconciliation, independent clients, reviewed mainnet operation, and Nanopayments where economically useful.</p></div>
+    <div class="card"><div class="metric">2</div><h3>Agent policy boundary</h3><p>Agent wallet or wallet controls demonstrate capped purchases and rejection outside policy.</p></div>
+    <div class="card"><div class="metric">3</div><h3>External pilot</h3><p>Three suppliers, three channel operators, five paid placements, public proof and participant feedback.</p></div>
+  </div>
+  <div class="ask-box"><p>Completion means public artifacts: transactions, verifier output, rejection evidence, pilot metrics, and reproducible code — not internal claims.</p></div>
+  <div class="foot"><span>Milestone-based scope</span><span>09</span></div>
+</section>
+
+<section class="slide dark" id="s10">
+  <div class="kicker">Ask</div>
+  <h2>Fund the missing economic authority layer for agentic media distribution.</h2>
+  <p class="lede">VERSIONS already shows the inspection, settlement, and verification layers. Circle funding accelerates authenticated machine payments, Agent Wallet policy controls, and the first external pilot cohort.</p>
+  <div class="grid three" style="margin-top:34px">
+    <div class="card"><h3>Use of funds</h3><p>Circle integration hardening, pilot incentives, verifier/evidence tooling, and developer documentation.</p></div>
+    <div class="card"><h3>What exists now</h3><p>Live product, public repo, mainnet settlement proof, independent verifier, deployed testnet x402 payment.</p></div>
+    <div class="card"><h3>What exists after 12 weeks</h3><p>Policy-bound agent payment evidence and external pilot usage with public commercial receipts.</p></div>
+  </div>
+  <div class="rule"></div>
+  <p class="small">Team/entity details to confirm before submission · Public repository: github.com/thisyearnofear/versions · Product: versions.persidian.com</p>
+  <div class="foot"><span>VERSIONS · Circle Developer Grants draft</span><span>10</span></div>
+</section>
+
+</body>
+</html>
