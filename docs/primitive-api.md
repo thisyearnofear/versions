@@ -132,6 +132,52 @@ Guards: listing must be `active` + `paid`, channel must be `verified`, CPM budge
 - Rate-limited by `RATE_LIMIT_USAGE_MAX`.
 - `GET /usage[?listingId|channelId|slotId|since]` → scoped rows or `{ summary: { total_events, by_reporter, spend_usdc, … } }` and `attributionCompliance(listingId)`. Aggregates must quote the `by_reporter` split alongside any total.
 
+### `POST /x402/placement-score` — paid machine placement scoring
+
+Status: implemented in source with Arc testnet Circle Facilitator evidence;
+production HTTP rollout is pending the additive schema/env checklist in
+[arc.md](./arc.md). Do not treat older `/api/x402/tip` or `/api/x402/score`
+references as live.
+
+This endpoint is for machine buyers, not browser sessions. No NextAuth session
+is required because the x402 payment payload is the authority boundary.
+
+Request body (strict):
+
+```json
+{
+  "query": "lo-fi night drive",
+  "channelId": "optional",
+  "kind": "music | placement | null",
+  "tier": "free | paid | null",
+  "limit": 5,
+  "targetImpressions": 10000,
+  "budgetUsdc": "50"
+}
+```
+
+Payment flow:
+
+1. A request without `PAYMENT-SIGNATURE` returns HTTP 402 plus x402 v2
+   `PAYMENT-REQUIRED`; the exact requirements default to `50000` micro-USDC
+   (`$0.05`) on Arc testnet unless env overrides them.
+2. The buyer signs an EIP-3009 `TransferWithAuthorization` and retries the
+   **same input** with the base64 x402 payload in `PAYMENT-SIGNATURE`.
+3. The server validates endpoint/resource binding, amount, network, asset,
+   recipient, authorization window, and deterministic payment identifier.
+4. Circle Facilitator Service settles the exact payment. A durable
+   `x402_payment_claims` row makes same-input retries idempotent and rejects
+   cross-input payment reuse.
+5. Only completed settlement returns HTTP 200 with recommendations plus a
+   payment receipt. `settlement_pending` returns HTTP 402 and never fulfills;
+   facilitator transport/auth failures return HTTP 502 without marking the
+   payment terminally failed.
+
+The score response includes normalized `fit_score` (0–100), price arithmetic
+(`free`/`flat`/`cpm`), budget fit, attribution/disclosure evidence, and the
+safe next action. It does **not** grant purchase authority: paid placement
+reservation still requires the authenticated verified-channel product flow.
+
 ---
 
 ## Legacy: brief → licensed take (kept)

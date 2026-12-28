@@ -7,7 +7,9 @@
 | [arc.md](./arc.md) | USDC, x402, ERC-8183/8004, App Kit + slot settlement |
 | [morse.md](./morse.md) | Walrus-through-Morse publication layer for listing manifests + slot receipts |
 | [arc-walrus-challenge.md](./arc-walrus-challenge.md) | Final Arc + Walrus submission package, canonical proof, video link, and evidence runbook |
-| [primitive-api.md](./primitive-api.md) | Marketplace HTTP contract (listings / channels / slots / usage) + legacy brief→license |
+| [opportunities.md](./opportunities.md) | Post-submission funding and ecosystem opportunity map: Circle grants, Eternal, agentic web, Walrus paths |
+| [circle-grant.md](./circle-grant.md) | Circle Developer Grants fit, readiness plan, milestone shape, and Builders Fund sequencing |
+| [primitive-api.md](./primitive-api.md) | Marketplace HTTP contract (listings / channels / slots / usage / x402 scoring) + legacy brief→license |
 | [interface.md](./interface.md) | **Surface spec** — marketplace read, surface contracts, onboarding ladder, copy rules |
 | [search.md](./search.md) | Browse, supply, matching, channel ethos |
 | [guided-demo-and-billing.md](./guided-demo-and-billing.md) | Catalog provenance, usage proof, settlement safety |

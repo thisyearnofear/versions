@@ -271,3 +271,25 @@ export const SlotCreateSchema = z
 export type SlotCreateValidated = z.infer<typeof SlotCreateSchema>;
 
 export type { VersionType, Energy, Tempo };
+// ── x402 placement scoring validation ─────────────────
+// Machine buyers pay for decision-ready placement recommendations. Query is
+// required even when channelId is present so the paid response is bound to a
+// concrete campaign/context rather than becoming an unbounded inventory dump.
+export const PlacementScoreRequestSchema = z
+  .object({
+    query: z.string().trim().min(3).max(500),
+    channelId: z.string().trim().min(1).max(100).optional().nullable(),
+    kind: z.enum(['music', 'placement']).optional().nullable(),
+    tier: z.enum(['free', 'paid']).optional().nullable(),
+    limit: z.number().int().min(1).max(10).default(5),
+    targetImpressions: z.number().int().min(1).max(100_000_000).optional().nullable(),
+    budgetUsdc: z
+      .string()
+      .trim()
+      .max(20)
+      .regex(/^\d+(\.\d{1,6})?$/, 'budgetUsdc must be a decimal USDC amount with at most 6 decimals')
+      .optional()
+      .nullable(),
+  })
+  .strict();
+export type PlacementScoreRequestValidated = z.infer<typeof PlacementScoreRequestSchema>;

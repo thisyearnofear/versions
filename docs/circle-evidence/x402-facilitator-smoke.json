@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-28T00:17:59.281Z",
+  "network": "eip155:5042002",
+  "asset": "0x3600000000000000000000000000000000000000",
+  "amountMicroUsdc": "50000",
+  "buyer": "0x719c87b008Cb7FeEe154015ffd2801e898DAdF2C",
+  "buyerBalanceBefore": "19950000",
+  "buyerBalanceAfter": "19900000",
+  "payTo": "0x3e8485abe74e83B83CA74582225d2650b4f2DA98",
+  "sellerBalanceAfter": "50000",
+  "paymentId": "x402ps_71ffef0b72326817ff5369eccb3545807111eff06899dfdcf9053dd85ef180fd",
+  "result": {
+    "ok": true,
+    "outcome": {
+      "success": true,
+      "payer": "0x719c87b008cb7feee154015ffd2801e898dadf2c",
+      "transaction": "0xf43481ea7a0a9f0a009c628aeeb392f1ce9daca65ce6e8b6b7c4e864cf3a713e",
+      "network": "eip155:5042002",
+      "amount": "50000",
+      "extensions": {
+        "settlement-status": {
+          "status": "completed",
+          "paymentId": "ee3aafab-6fae-4657-a723-75d96f477cea",
+          "statusUrl": "https://api.circle.com/v1/facilitator/x402/status/ee3aafab-6fae-4657-a723-75d96f477cea"
+        }
+      }
+    },
+    "paymentId": "x402ps_71ffef0b72326817ff5369eccb3545807111eff06899dfdcf9053dd85ef180fd"
+  }
+}

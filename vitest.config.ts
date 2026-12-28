@@ -21,11 +21,7 @@ export default defineConfig({
     // `_pg.waitReady` (~30s of CPU thrash). Capping to 4 keeps wall
     // time well within the 30s hook timeout while still running the
     // rest of the suite in parallel.
-    poolOptions: {
-      forks: {
-        maxForks: 2,
-      },
-    },
+    maxWorkers: 2,
     hookTimeout: 60000,
     testTimeout: 30000,
   },

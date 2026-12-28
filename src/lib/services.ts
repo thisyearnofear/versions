@@ -40,6 +40,8 @@ import { createMarketplaceService, type MarketplaceService } from '../services/m
 import { createChannelProbeAdapter } from '../adapters/youtube';
 import { createMorseAdapter } from '../adapters/morse';
 import { createMorseService, type MorseService } from '../services/morse';
+import { createCircleFacilitatorService, X402_MOCK_PAY_TO, type CircleFacilitatorService } from '../services/circle-facilitator';
+import { createPlacementScoreService, type PlacementScoreService } from '../services/placement-score';
 import { log } from './logger';
 
 // MODULAR: deterministic agent wallets when env is missing. With
@@ -71,12 +73,15 @@ export interface ServiceRegistry {
   slots: SlotsService;
   usage: UsageService;
   marketplace: MarketplaceService;
+  placementScore: PlacementScoreService;
+  circleFacilitator: CircleFacilitatorService;
   morse: MorseService;
   audioLimiter: RateLimiter;
   generalLimiter: RateLimiter;
   usageLimiter: RateLimiter;
   slotCreateLimiter: RateLimiter;
   slotPayLimiter: RateLimiter;
+  x402Limiter: RateLimiter;
   ipfs: PinataClient;
   config: {
     platformWallet: string | null;
@@ -96,6 +101,14 @@ export interface ServiceRegistry {
     channelProbeMock: boolean;
     morseMock: boolean;
     morseNetwork: string;
+    x402: {
+      network: string;
+      asset: string;
+      payTo: string | null;
+      configured: boolean;
+      authMode: 'circle-api-key' | 'keyless-trial' | 'mock' | 'unconfigured';
+      placementScorePriceMicroUsdc: string;
+    };
     uploadDir: string;
     ipfsConfigured: boolean;
   };
@@ -239,6 +252,34 @@ function build(): ServiceRegistry {
   const usage = createUsageService(slots);
   // MODULAR: marketplace search — listings + channel ethos share one vector space.
   const marketplace = createMarketplaceService({ embedding: embeddingAdapter });
+  const placementScore = createPlacementScoreService({ marketplace });
+  // MODULAR: Circle Facilitator x402 seller. Production defaults to Arc
+  // testnet until X402_NETWORK is set explicitly. This is a new money
+  // boundary, so accidental configuration must never default into real-mainnet
+  // payment acceptance. Circle owns the chain interaction, so this rail does
+  // not depend on ARC_RPC_URL. With no seller key it falls back to
+  // deterministic mock mode for zero-key local
+  // development; X402_MOCK=false makes that fail closed instead.
+  const x402SellerKey = process.env.X402_SELLER_PRIVATE_KEY || process.env.PLATFORM_WALLET_PRIVATE_KEY;
+  const x402Mock = process.env.X402_MOCK
+    ? process.env.X402_MOCK === 'true'
+    : !x402SellerKey;
+  const x402Network = process.env.X402_NETWORK || 'eip155:5042002';
+  const x402Asset = (process.env.X402_USDC_CONTRACT || arcUsdcContract || '0x3600000000000000000000000000000000000000') as `0x${string}`;
+  const x402PayTo =
+    process.env.X402_PAY_TO ||
+    (x402Mock && !x402SellerKey ? X402_MOCK_PAY_TO : platformWallet);
+  const circleFacilitator = createCircleFacilitatorService({
+    network: x402Network,
+    asset: x402Asset,
+    payTo: x402PayTo,
+    sellerPrivateKey: x402SellerKey,
+    circleApiKey: process.env.CIRCLE_API_KEY,
+    facilitatorBaseUrl: process.env.CIRCLE_FACILITATOR_BASE_URL,
+    requestTimeoutMs: Number(process.env.UPSTREAM_TIMEOUT_MS) || 12_000,
+    mock: x402Mock,
+  });
+  const x402PlacementScorePriceMicroUsdc = process.env.X402_PLACEMENT_SCORE_PRICE_MICRO_USDC || '50000';
   const sweeper = createSweeper({ settlement, tips });
   const ipfs = createIpfsFromEnv();
 
@@ -263,6 +304,8 @@ function build(): ServiceRegistry {
     label: 'slot_create',
   });
   const slotPayLimiter = createRateLimiter({ windowMs, max: slotPayMax, label: 'slot_pay' });
+  const x402Max = Number(process.env.RATE_LIMIT_X402_MAX) || 20;
+  const x402Limiter = createRateLimiter({ windowMs, max: x402Max, label: 'x402' });
 
   // MODULAR: uploads directory. Default /tmp/uploads when env is
   // missing; in production set UPLOAD_DIR to a persistent path.
@@ -292,6 +335,8 @@ function build(): ServiceRegistry {
     slots,
     usage,
     marketplace,
+    placementScore,
+    circleFacilitator,
     morse,
     sweeper,
     audioLimiter,
@@ -299,6 +344,7 @@ function build(): ServiceRegistry {
     usageLimiter,
     slotCreateLimiter,
     slotPayLimiter,
+    x402Limiter,
     ipfs,
     config: {
       platformWallet,
@@ -320,6 +366,14 @@ function build(): ServiceRegistry {
       channelProbeMock: channelProbe.mock,
       morseMock: morse.mock,
       morseNetwork: morse.network,
+      x402: {
+        network: x402Network,
+        asset: x402Asset,
+        payTo: x402PayTo,
+        configured: circleFacilitator.status().configured,
+        authMode: circleFacilitator.status().authMode,
+        placementScorePriceMicroUsdc: x402PlacementScorePriceMicroUsdc,
+      },
       uploadDir,
       ipfsConfigured: ipfs.isConfigured(),
     },
@@ -398,8 +452,13 @@ export function jsonResponse(
   });
 }
 
-export function successResponse(status: number, data: unknown, requestId: string): Response {
-  return jsonResponse(status, { success: true, data }, requestId);
+export function successResponse(
+  status: number,
+  data: unknown,
+  requestId: string,
+  extraHeaders: Record<string, string> = {},
+): Response {
+  return jsonResponse(status, { success: true, data }, requestId, extraHeaders);
 }
 
 export function errorResponse(

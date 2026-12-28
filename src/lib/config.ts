@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+const evmAddressSchema = z.string().regex(/^0x[0-9a-fA-F]{40}$/, 'must be a 0x-prefixed 20-byte EVM address');
+const privateKeySchema = z.string().regex(/^(0x)?[0-9a-fA-F]{64}$/, 'must be a 32-byte hex private key');
+
 const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   NEXTAUTH_SECRET: z.string().min(32),
@@ -13,6 +16,22 @@ const envSchema = z.object({
   // settlement falls back to mock mode (deterministic hash) so tests
   // and demos run without a hot wallet.
   PLATFORM_WALLET_PRIVATE_KEY: z.string().optional(),
+
+  // Circle x402 / Facilitator Service. The paid machine API can start in the
+  // keyless trial with only a seller key; CIRCLE_API_KEY upgrades it to an
+  // authenticated Circle seller account. X402_SELLER_PRIVATE_KEY may be a
+  // dedicated payout key; PLATFORM_WALLET_PRIVATE_KEY is the compatibility
+  // fallback used by the current single-treasury deployment.
+  CIRCLE_API_KEY: z.string().optional(),
+  CIRCLE_FACILITATOR_BASE_URL: z.string().url().optional(),
+  X402_NETWORK: z.string().regex(/^eip155:\d+$/, 'must be a CAIP-2 eip155 network').optional(),
+  X402_USDC_CONTRACT: evmAddressSchema.optional(),
+  X402_PAY_TO: evmAddressSchema.optional(),
+  X402_SELLER_PRIVATE_KEY: privateKeySchema.optional(),
+  X402_PLACEMENT_SCORE_PRICE_MICRO_USDC: z.string().regex(/^\d+$/).optional(),
+  X402_MOCK: z.enum(['true', 'false']).optional(),
+  X402_MAX_TIMEOUT_SECONDS: z.coerce.number().int().positive().max(3600).optional(),
+  RATE_LIMIT_X402_MAX: z.coerce.number().int().positive().optional(),
 
   // LLM
   LLM_API_URL: z.string().url().optional(),

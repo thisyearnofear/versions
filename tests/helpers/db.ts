@@ -471,6 +471,32 @@ CREATE INDEX IF NOT EXISTS idx_x402_proofs_tipper ON x402_proofs(tipper_wallet);
 CREATE INDEX IF NOT EXISTS idx_x402_proofs_artist ON x402_proofs(artist_wallet);
 CREATE INDEX IF NOT EXISTS idx_x402_proofs_status ON x402_proofs(status, created_at);
 
+CREATE TABLE IF NOT EXISTS x402_payment_claims (
+  payment_id TEXT PRIMARY KEY,
+  payer_wallet TEXT NOT NULL,
+  resource_url TEXT NOT NULL,
+  request_hash TEXT NOT NULL,
+  payload_hash TEXT NOT NULL,
+  authorization_nonce TEXT NOT NULL,
+  scheme TEXT NOT NULL,
+  network TEXT NOT NULL,
+  asset TEXT NOT NULL,
+  pay_to TEXT NOT NULL,
+  amount_micro_usdc TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'processing',
+  facilitator_transaction TEXT,
+  facilitator_payment_id TEXT,
+  facilitator_status_url TEXT,
+  response_body JSONB,
+  error_reason TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  settled_at TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_x402_payment_claims_payer ON x402_payment_claims(payer_wallet);
+CREATE INDEX IF NOT EXISTS idx_x402_payment_claims_status ON x402_payment_claims(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_x402_payment_claims_nonce ON x402_payment_claims(authorization_nonce);
+
 CREATE TABLE IF NOT EXISTS telemetry_events (
   id TEXT PRIMARY KEY,
   session TEXT NOT NULL,
@@ -679,6 +705,7 @@ export async function resetTestDb(): Promise<void> {
     'supervisor_profiles',
     'version_embeddings',
     'telemetry_events',
+    'x402_payment_claims',
     'x402_proofs',
     'listen_events',
     'ar_play_events',

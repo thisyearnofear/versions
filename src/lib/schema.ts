@@ -713,6 +713,40 @@ export const x402Proofs = pgTable('x402_proofs', {
   index('idx_x402_proofs_status').on(table.status, table.createdAt),
 ]);
 
+// ── x402 Payment Claims (Circle-facilitated resource payments) ─────────────
+// MODULAR: one row per buyer authorization/payment identifier. This is the
+// replay boundary for x402-paid API resources: the same signed payment may
+// retry the same request, but it cannot be reused as a blanket API key for
+// different inputs. Circle owns settlement idempotency; this table owns
+// resource-level replay semantics.
+
+export const x402PaymentClaims = pgTable('x402_payment_claims', {
+  paymentId: text('payment_id').primaryKey(),
+  payerWallet: text('payer_wallet').notNull(),
+  resourceUrl: text('resource_url').notNull(),
+  requestHash: text('request_hash').notNull(),
+  payloadHash: text('payload_hash').notNull(),
+  authorizationNonce: text('authorization_nonce').notNull(),
+  scheme: text('scheme').notNull(),
+  network: text('network').notNull(),
+  asset: text('asset').notNull(),
+  payTo: text('pay_to').notNull(),
+  amountMicroUsdc: text('amount_micro_usdc').notNull(),
+  status: text('status').notNull().default('processing'), // processing|settled|failed
+  facilitatorTransaction: text('facilitator_transaction'),
+  facilitatorPaymentId: text('facilitator_payment_id'),
+  facilitatorStatusUrl: text('facilitator_status_url'),
+  responseBody: jsonb('response_body'),
+  errorReason: text('error_reason'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  settledAt: timestamp('settled_at'),
+}, (table) => [
+  index('idx_x402_payment_claims_payer').on(table.payerWallet),
+  index('idx_x402_payment_claims_status').on(table.status, table.createdAt),
+  index('idx_x402_payment_claims_nonce').on(table.authorizationNonce),
+]);
+
 // ── Telemetry Events (client-side funnel analytics) ───
 // MODULAR: persisted client-side analytics events. The /api/telemetry
 // beacon writes rows here so the funnel can be queried via the
