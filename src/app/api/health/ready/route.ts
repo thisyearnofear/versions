@@ -122,6 +122,7 @@ export async function GET(req: NextRequest): Promise<Response> {
             asset: svc.config.x402.asset,
             payTo: svc.config.x402.payTo,
             placementScorePriceMicroUsdc: svc.config.x402.placementScorePriceMicroUsdc,
+            publicBaseUrl: svc.config.x402.publicBaseUrl,
             endpoints: ['/api/v1/x402/placement-score'],
           },
         },

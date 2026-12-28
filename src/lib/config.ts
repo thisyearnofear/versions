@@ -31,6 +31,8 @@ const envSchema = z.object({
   X402_PLACEMENT_SCORE_PRICE_MICRO_USDC: z.string().regex(/^\d+$/).optional(),
   X402_MOCK: z.enum(['true', 'false']).optional(),
   X402_MAX_TIMEOUT_SECONDS: z.coerce.number().int().positive().max(3600).optional(),
+  X402_PUBLIC_BASE_URL: z.string().url().optional(),
+  NEXT_PUBLIC_APP_URL: z.string().url().optional(),
   RATE_LIMIT_X402_MAX: z.coerce.number().int().positive().optional(),
 
   // LLM

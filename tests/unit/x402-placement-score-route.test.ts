@@ -8,6 +8,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 process.env.X402_NETWORK = 'eip155:5042002';
 process.env.X402_USDC_CONTRACT = '0x3600000000000000000000000000000000000000';
 process.env.X402_PLACEMENT_SCORE_PRICE_MICRO_USDC = '50000';
+process.env.X402_PUBLIC_BASE_URL = 'https://versions.persidian.com';
 delete process.env.ARC_RPC_URL;
 delete process.env.PLATFORM_WALLET;
 delete process.env.PLATFORM_WALLET_PRIVATE_KEY;
@@ -94,6 +95,7 @@ describe('POST /api/v1/x402/placement-score', () => {
     const unpaidBody = await unpaid.json();
     expect(unpaidBody.error.code).toBe('PAYMENT_REQUIRED');
     const required = decodeHeader<X402PaymentRequired>(unpaid.headers.get('payment-required'));
+    expect(required.resource.url).toBe('https://versions.persidian.com/api/v1/x402/placement-score');
     expect(required.accepts[0]).toMatchObject({
       scheme: 'exact',
       network: 'eip155:5042002',

@@ -108,6 +108,7 @@ export interface ServiceRegistry {
       configured: boolean;
       authMode: 'circle-api-key' | 'keyless-trial' | 'mock' | 'unconfigured';
       placementScorePriceMicroUsdc: string;
+      publicBaseUrl: string | null;
     };
     uploadDir: string;
     ipfsConfigured: boolean;
@@ -280,6 +281,7 @@ function build(): ServiceRegistry {
     mock: x402Mock,
   });
   const x402PlacementScorePriceMicroUsdc = process.env.X402_PLACEMENT_SCORE_PRICE_MICRO_USDC || '50000';
+  const x402PublicBaseUrl = process.env.X402_PUBLIC_BASE_URL || process.env.NEXT_PUBLIC_APP_URL || null;
   const sweeper = createSweeper({ settlement, tips });
   const ipfs = createIpfsFromEnv();
 
@@ -373,6 +375,7 @@ function build(): ServiceRegistry {
         configured: circleFacilitator.status().configured,
         authMode: circleFacilitator.status().authMode,
         placementScorePriceMicroUsdc: x402PlacementScorePriceMicroUsdc,
+        publicBaseUrl: x402PublicBaseUrl,
       },
       uploadDir,
       ipfsConfigured: ipfs.isConfigured(),

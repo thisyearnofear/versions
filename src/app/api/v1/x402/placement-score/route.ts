@@ -46,10 +46,34 @@ function x402Headers(extra: Record<string, string> = {}): Record<string, string>
   };
 }
 
+function firstForwardedValue(value: string | null): string | null {
+  const first = value?.split(',')[0]?.trim();
+  return first || null;
+}
+
+function canonicalOrigin(req: NextRequest): string {
+  const configured = services().config.x402.publicBaseUrl;
+  if (configured) return new URL(configured).origin;
+
+  const host = firstForwardedValue(req.headers.get('x-forwarded-host')) ?? firstForwardedValue(req.headers.get('host'));
+  if (host && /^[a-z0-9.-]+(?::\d+)?$/i.test(host)) {
+    const forwardedProto = firstForwardedValue(req.headers.get('x-forwarded-proto'))?.toLowerCase();
+    const localHost = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?$/i.test(host);
+    const proto = forwardedProto === 'http' || forwardedProto === 'https'
+      ? forwardedProto
+      : localHost
+        ? 'http'
+        : 'https';
+    return `${proto}://${host}`;
+  }
+
+  return new URL(req.url).origin;
+}
+
 function resourceFor(req: NextRequest): X402ResourceInfo {
   const url = new URL(req.url);
   return {
-    url: `${url.origin}${url.pathname}`,
+    url: `${canonicalOrigin(req)}${url.pathname}`,
     description: 'Decision-ready placement scoring and price normalization for a channel or campaign query',
     mimeType: 'application/json',
     serviceName: 'VERSIONS placement scoring',

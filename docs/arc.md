@@ -155,6 +155,7 @@ though the marketplace settlement rail already uses Arc mainnet:
    X402_PAY_TO=<dedicated-testnet-payout-address>
    X402_SELLER_PRIVATE_KEY=<dedicated-testnet-payout-key>
    X402_MOCK=false
+   X402_PUBLIC_BASE_URL=https://versions.persidian.com
    X402_PLACEMENT_SCORE_PRICE_MICRO_USDC=50000
    ```
 
