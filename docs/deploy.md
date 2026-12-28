@@ -319,6 +319,24 @@ Rerun anytime: `DATABASE_URL="$(docker inspect …)" npm run seed:marketplace`
 (or `npm run seed:all` for legacy + marketplace). Widen next with a second
 ethos (e.g. thriller tension / morning routine) rather than scattering tags.
 
+### Founding-pilot intake schema — applied 2026-12-28
+
+The additive `pilot_applications` table was applied in production before the
+application deploy so `/pilot` submissions never depend on a missing relation.
+This table is CRM-only: it records consented supplier/channel/developer
+interest and never creates listings, channels, usage events, or payments.
+
+- Pre-change backup: `/home/linuxuser/backups/versions/versions-before-schema-20261228T060437Z.dump` (334954 bytes).
+- Applied SQL: `drizzle/20261228060000_pilot_applications/migration.sql` only,
+  piped through the production `psql` path in one transaction. `drizzle-kit push`
+  was not used because the production database has no migration ledger and prior
+  pushes exposed unrelated pre-existing drift.
+- Post-change verification: `to_regclass('public.pilot_applications')` present,
+  all three expected indexes present, and both role/status CHECK constraints
+  present.
+- Operational rule: deploys that introduce a schema-dependent public route must
+  apply the reviewed additive schema first, then deploy the application image.
+
 ### Applied schema changes — `0008_nasty_calypso.sql` and `0009_furry_colonel_america.sql`
 
 These additive changes were applied in production on 2026-08-17 after the
