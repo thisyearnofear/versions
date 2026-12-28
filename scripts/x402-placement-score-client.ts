@@ -15,8 +15,7 @@
 import { writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { privateKeyToAccount } from 'viem/accounts';
-import { createPublicClient, decodeEventLog, http, parseAbi, type Chain } from 'viem';
-import { arc, arcTestnet } from 'viem/chains';
+import { decodeEventLog } from 'viem';
 import {
   decodeX402Header,
   encodeX402Header,
@@ -28,6 +27,12 @@ import {
   type X402ResourceInfo,
   type X402SettlementResponse,
 } from '../src/lib/x402-v2';
+import {
+  ERC20EvidenceAbi,
+  TRANSFER_EVENT_TOPIC,
+  arcChainForNetwork,
+  createX402EvidenceClient,
+} from './x402-chain';
 
 function requireKey(name: string): `0x${string}` {
   const value = process.env[name];
@@ -42,19 +47,6 @@ function stringExtra(requirements: X402PaymentRequirements, key: string, fallbac
   return typeof value === 'string' && value ? value : fallback;
 }
 
-const TRANSFER_EVENT_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
-
-const ERC20EvidenceAbi = parseAbi([
-  'function balanceOf(address) view returns (uint256)',
-  'event Transfer(address indexed from, address indexed to, uint256 value)',
-]);
-
-function arcChainForNetwork(network: string): Chain | null {
-  const chainId = networkChainId(network);
-  if (chainId === arc.id) return arc;
-  if (chainId === arcTestnet.id) return arcTestnet;
-  return null;
-}
 
 async function balanceSnapshot(args: {
   network: string;
@@ -65,8 +57,9 @@ async function balanceSnapshot(args: {
   const chain = arcChainForNetwork(args.network);
   if (!chain) return { supported: false, reason: 'chain evidence currently supports Arc networks only' };
   try {
-    const client = createPublicClient({ chain, transport: http() });
-    const [buyerBalance, payToBalance] = await Promise.all([
+    const client = createX402EvidenceClient(chain);
+    const [blockNumber, buyerBalance, payToBalance] = await Promise.all([
+      client.getBlockNumber(),
       client.readContract({
         address: args.asset as `0x${string}`,
         abi: ERC20EvidenceAbi,
@@ -82,6 +75,7 @@ async function balanceSnapshot(args: {
     ]);
     return {
       supported: true,
+      blockNumber: blockNumber.toString(),
       buyerBalance: buyerBalance.toString(),
       payToBalance: payToBalance.toString(),
     };
@@ -101,7 +95,7 @@ async function verifyTransferOnChain(args: {
   const chain = arcChainForNetwork(args.network);
   if (!chain) return { supported: false, reason: 'chain evidence currently supports Arc networks only' };
   try {
-    const client = createPublicClient({ chain, transport: http() });
+    const client = createX402EvidenceClient(chain);
     const [receipt, buyerBalance, payToBalance] = await Promise.all([
       client.getTransactionReceipt({ hash: args.transaction as `0x${string}` }),
       client.readContract({

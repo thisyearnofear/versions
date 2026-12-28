@@ -1,0 +1,75 @@
+{
+  "verifiedAt": "2026-12-28T05:07:12.051Z",
+  "artifact": "docs/circle-evidence/x402-placement-score-client.json",
+  "chainQueried": true,
+  "passed": 13,
+  "total": 13,
+  "ok": true,
+  "checks": [
+    {
+      "name": "artifact-settlement-success",
+      "pass": true,
+      "detail": "success=true"
+    },
+    {
+      "name": "artifact-network-arc",
+      "pass": true,
+      "detail": "network=eip155:5042002"
+    },
+    {
+      "name": "artifact-transaction-shape",
+      "pass": true,
+      "detail": "0xabed95ea6493d2914e1a3d139d731ab269af233b05cdbffac257c119cccacf06"
+    },
+    {
+      "name": "artifact-amount-shape",
+      "pass": true,
+      "detail": "amount=50000"
+    },
+    {
+      "name": "artifact-asset-shape",
+      "pass": true,
+      "detail": "asset=0x3600000000000000000000000000000000000000"
+    },
+    {
+      "name": "artifact-payto-shape",
+      "pass": true,
+      "detail": "payTo=0xD54Ceb40C7C402A58CF1239580a0A831419AE79d"
+    },
+    {
+      "name": "chain-transaction-success",
+      "pass": true,
+      "detail": "status=success"
+    },
+    {
+      "name": "chain-block-matches-artifact",
+      "pass": true,
+      "detail": "artifact=79647671 chain=79647671"
+    },
+    {
+      "name": "chain-transfer-found",
+      "pass": true,
+      "detail": "matches=1"
+    },
+    {
+      "name": "artifact-transfer-matches-chain",
+      "pass": true,
+      "detail": "0xA55134911CDBD9A33641AD39530B514003EeD9e3 → 0xD54Ceb40C7C402A58CF1239580a0A831419AE79d: 50000"
+    },
+    {
+      "name": "artifact-buyer-balance-arithmetic",
+      "pass": true,
+      "detail": "20000000 - 50000 = 19950000"
+    },
+    {
+      "name": "artifact-payto-balance-arithmetic",
+      "pass": true,
+      "detail": "0 + 50000 = 50000"
+    },
+    {
+      "name": "artifact-before-block-is-parent",
+      "pass": true,
+      "detail": "before=79647670 settlement=79647671"
+    }
+  ]
+}

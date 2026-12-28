@@ -81,7 +81,9 @@ The first Circle-specific hardening baseline is now complete:
   `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d`; buyer balance moved
   `20000000 → 19950000` and payout balance `0 → 50000` micro-USDC.
 - Production HTTP client evidence is committed at
-  [circle-evidence/x402-placement-score-client.json](./circle-evidence/x402-placement-score-client.json).
+  [circle-evidence/x402-placement-score-client.json](./circle-evidence/x402-placement-score-client.json);
+  a read-only live-chain verifier passes 13/13 checks at
+  [circle-evidence/x402-evidence-verification.json](./circle-evidence/x402-evidence-verification.json).
 - A separate facilitator-level smoke is committed at
   [circle-evidence/x402-facilitator-smoke.json](./circle-evidence/x402-facilitator-smoke.json).
 - The production `x402_payment_claims` ledger is present and the smoke payment

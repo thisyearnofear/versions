@@ -171,7 +171,15 @@ An independent machine client then completed the public
 Artifact:
 [circle-evidence/x402-placement-score-client.json](./circle-evidence/x402-placement-score-client.json).
 
-Reproduce with a faucet-funded test buyer (never commit the key):
+A read-only live-chain verification of that artifact passes 13/13 checks:
+[circle-evidence/x402-evidence-verification.json](./circle-evidence/x402-evidence-verification.json).
+Re-run it without a buyer key or spend:
+
+```bash
+npx tsx scripts/x402-verify-evidence.ts docs/circle-evidence/x402-placement-score-client.json
+```
+
+Reproduce the paid flow with a faucet-funded test buyer (never commit the key):
 
 ```bash
 X402_BUYER_PRIVATE_KEY=0x... \
