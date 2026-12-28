@@ -344,6 +344,88 @@ placement, public proof of delivery/settlement/refund, and no obligation to
 continue. Do not ask prospects to understand Walrus, x402, or the full agentic
 thesis before they see a placement outcome.
 
+## Circle Agent Wallet runbook — prepared, not executed
+
+Circle's current docs change the shape of the next milestone in our favour:
+Agent Wallets are operated through Circle CLI rather than a large custom wallet
+integration, and `circle services pay` can call x402-compatible HTTP services
+with a method and JSON body. The important constraint is that custom spending
+policies are **mainnet-only**. Testnet can rehearse wallet operation, but it
+cannot prove the policy boundary.
+
+Do not execute this runbook without explicit user approval. Authentication uses
+email OTP, policy changes trigger a second OTP, and the meaningful policy
+demonstration requires real mainnet USDC. Never give an agent unrestricted
+inbox access; enter OTP codes manually.
+
+### Testnet rehearsal (no policy proof)
+
+```bash
+npm install -g @circle-fin/cli
+CIRCLE_ACCEPT_TERMS=1 circle wallet login you@example.com --testnet --init
+circle wallet login --request <request-id> --otp <full-otp>
+circle wallet list --type agent --chain ARC-TESTNET
+circle wallet fund --address 0xAgentWallet --chain ARC-TESTNET
+circle wallet balance --address 0xAgentWallet --chain ARC-TESTNET
+
+circle services inspect https://versions.persidian.com/api/v1/x402/placement-score \
+  -X POST -d '{"query":"lo-fi night drive","kind":"all","tier":"all","limit":3}'
+
+circle services pay https://versions.persidian.com/api/v1/x402/placement-score \
+  --address 0xAgentWallet \
+  --chain ARC-TESTNET \
+  --max-amount 0.05 \
+  -X POST \
+  -d '{"query":"lo-fi night drive","kind":"all","tier":"all","limit":3}'
+```
+
+If Circle CLI does not support the endpoint's exact-payment scheme, that is a
+useful negative finding: implement Gateway Nanopayments or keep using the
+independent EIP-3009 client for exact payments, and record the CLI debug log
+from `~/.circle-cli/payments/` without exposing credentials.
+
+### Mainnet policy demonstration (requires explicit approval)
+
+Use a dedicated mainnet agent wallet, fund it with the smallest practical
+amount, and configure strict caps before any payment:
+
+```bash
+circle wallet login you@example.com
+circle wallet list --type agent --chain ARC
+
+circle wallet limit set \
+  --address 0xAgentWallet \
+  --chain ARC \
+  --policy-type stablecoin \
+  --per-tx 0.10 \
+  --daily 0.25 \
+  --weekly 0.50 \
+  --monthly 1.00
+
+circle wallet limit set \
+  --address 0xAgentWallet \
+  --chain ARC \
+  --policy-type stablecoin \
+  --rule-type recipient-allowlist \
+  --targets "[0xMainnetX402PayTo]"
+
+circle wallet limit --address 0xAgentWallet --chain ARC
+```
+
+Evidence required for milestone completion:
+
+1. policy configuration output showing caps and recipient rule;
+2. a rejected payment or transfer outside the cap/allowlist;
+3. a successful paid placement-scoring call inside policy;
+4. the endpoint's HTTP/payment artifact;
+5. the read-only Arc evidence verifier output;
+6. a written rollback/withdrawal note.
+
+Replace `0xMainnetX402PayTo` with a newly generated dedicated mainnet payout
+address before running the demonstration. The current production x402 evidence
+uses testnet payout address `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d`; do
+not reuse it merely because it appears in this document.
+
 ## Sources checked
 
 - Circle Developer Grants: <https://www.circle.com/grant>
