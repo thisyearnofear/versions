@@ -274,7 +274,9 @@
     "assetTransferMethod": "eip3009",
     "priceMicroUsdc": "50000",
     "priceUsdc": "0.05",
+    "maxTimeoutSeconds": 300,
     "payTo": "0xD54Ceb40C7C402A58CF1239580a0A831419AE79d",
+    "docsUrl": "https://versions.persidian.com/x402",
     "settlement": "Circle Facilitator Service",
     "evidence": {
       "transaction": "0xabed95ea6493d2914e1a3d139d731ab269af233b05cdbffac257c119cccacf06",

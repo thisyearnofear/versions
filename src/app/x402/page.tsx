@@ -22,6 +22,7 @@ const FACTS = [
   ["Price", "$0.05 USDC per scored request"],
   ["Network", "Arc testnet · eip155:5042002"],
   ["Payment rail", "x402 v2 exact · EIP-3009 · Circle Facilitator"],
+  ["Payment window", "300 seconds per authorization"],
   ["Settlement", "No paid response is returned before settlement succeeds"],
   ["Spec", "OpenAPI 3.1 JSON"],
 ] as const;

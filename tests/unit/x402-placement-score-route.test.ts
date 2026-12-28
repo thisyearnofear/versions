@@ -101,6 +101,7 @@ describe('POST /api/v1/x402/placement-score', () => {
       network: 'eip155:5042002',
       amount: '50000',
       payTo: X402_MOCK_PAY_TO,
+      maxTimeoutSeconds: 300,
     });
 
     const paymentPayload = await signExactPayment({

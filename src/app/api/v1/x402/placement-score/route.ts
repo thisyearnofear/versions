@@ -89,7 +89,7 @@ function requirementsFor(payTo: string): X402PaymentRequirements {
     amount: cfg.placementScorePriceMicroUsdc,
     asset: cfg.asset as `0x${string}`,
     payTo: payTo as `0x${string}`,
-    maxTimeoutSeconds: Number(process.env.X402_MAX_TIMEOUT_SECONDS) || 12,
+    maxTimeoutSeconds: Number(process.env.X402_MAX_TIMEOUT_SECONDS) || 300,
     extra: {
       name: 'USDC',
       version: '2',

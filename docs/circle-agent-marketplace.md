@@ -69,11 +69,20 @@ real placement inventory and evidence links.
 - This service supports vanilla x402 exact EIP-3009 payments. It does **not**
   currently advertise Circle Gateway `GatewayWalletBatched` acceptance.
 
+## Marketplace compatibility hardening
+
+2026-12-28: compared the live Circle Discovery API before submission. Vanilla
+x402-only and single-network services are represented, but every sampled
+`exact` payment requirement used `maxTimeoutSeconds >= 300`; VERSIONS used 12.
+The default authorization window was therefore raised to 300 seconds and locked
+in the route test. Existing paid evidence remains historically accurate: it was
+produced while the endpoint advertised the shorter 12-second window.
+
 ## Submission checklist
 
-- [ ] Confirm whether the payout address should remain the Arc-testnet payout
-  `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d` or whether Circle requires a
-  different mainnet-capable seller wallet before review.
+- [x] Use the Arc-testnet payout address
+  `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d`; confirmed by the owner for this
+  pilot marketplace listing.
 - [ ] Confirm category choice (`INFRASTRUCTURE` proposed; `CREATIVE` is the only
   plausible alternative but is less accurate for a scoring API).
 - [ ] Re-run the unpaid 402 probe and paid evidence verifier immediately before
