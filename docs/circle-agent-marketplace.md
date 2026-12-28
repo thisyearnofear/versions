@@ -1,9 +1,13 @@
 # Circle Agent Marketplace listing package
 
-**Status: prepared, not submitted.** This package contains the service metadata,
-public OpenAPI spec, evidence links, and honest limitations needed for the
-manual Circle Agent Marketplace intake at
-<https://forms.gle/7YFzvdmMcn1JH5tF6>.
+**Status: submitted for review on 2026-12-28.** This package contains the
+service metadata, public OpenAPI spec, evidence links, and honest limitations
+used for the manual Circle Agent Marketplace intake at
+<https://forms.gle/7YFzvdmMcn1JH5tF6>. The form confirmation was
+`Your response has been recorded.` Marketing authorization was declined; the
+listing itself was submitted under the owner's Google identity with a copy of
+responses requested. The uploaded OpenAPI artifact was a reviewer-readable DOCX
+export embedding the live JSON spec and links.
 
 ## Service profile
 
@@ -83,12 +87,12 @@ produced while the endpoint advertised the shorter 12-second window.
 - [x] Use the Arc-testnet payout address
   `0xD54Ceb40C7C402A58CF1239580a0A831419AE79d`; confirmed by the owner for this
   pilot marketplace listing.
-- [ ] Confirm category choice (`INFRASTRUCTURE` proposed; `CREATIVE` is the only
-  plausible alternative but is less accurate for a scoring API).
-- [ ] Re-run the unpaid 402 probe and paid evidence verifier immediately before
-  submitting so the health check and evidence links are current.
-- [ ] Submit through the Circle intake form only after the user approves the
-  payout wallet and public service description.
+- [x] Use category `Infrastructure` for the scoring API.
+- [x] Re-run the unpaid production 402 probe and paid evidence verifier before
+  submission; the probe returned the expected 402 payment requirements and the
+  independent verifier passed 13/13 checks.
+- [x] Submit through the Circle intake form after owner approval of the payout
+  wallet, public service description, and submitter identity.
 
 ## Why this matters for the grant
 

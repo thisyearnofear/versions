@@ -210,9 +210,9 @@ Small real numbers are more valuable than large projection claims.
 - [ ] Technical video up to 5 minutes showing working product and code
 - [ ] Circle integration demonstrated on video
 - [x] Production HTTP x402 endpoint deployed and independently paid
-- [ ] Circle Agent Marketplace listing submitted — package is prepared in
-  [circle-agent-marketplace.md](./circle-agent-marketplace.md); payout-wallet
-  choice and manual form submission still require approval
+- [x] Circle Agent Marketplace listing submitted for review — package and
+  submission record are in
+  [circle-agent-marketplace.md](./circle-agent-marketplace.md)
 - [ ] Pilot pipeline and growth plan — public intake is `/pilot`; outreach
   assets are in [pilot-outreach.md](./pilot-outreach.md)
 - [ ] Consistent mainnet/testnet language
