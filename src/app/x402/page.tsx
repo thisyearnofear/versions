@@ -16,6 +16,8 @@ export const metadata: Metadata = {
 const ENDPOINT = "https://versions.persidian.com/api/v1/x402/placement-score";
 const OPENAPI = "https://versions.persidian.com/openapi/versions-placement-score.json";
 const EVIDENCE = "https://github.com/thisyearnofear/versions/blob/master/docs/circle-evidence/x402-placement-score-client.json";
+const BUYER_RECIPE = "https://github.com/thisyearnofear/versions/blob/master/docs/x402-buyer-recipe.md";
+const REFERENCE_BUYER = "https://github.com/thisyearnofear/versions/blob/master/scripts/x402-placement-score-client.ts";
 
 const FACTS = [
   ["Endpoint", "POST /api/v1/x402/placement-score"],
@@ -61,6 +63,9 @@ export default function X402Page() {
                     <a href={EVIDENCE} className="btn-secondary inline-flex" target="_blank" rel="noreferrer">
                       Paid-call evidence →
                     </a>
+                    <a href={BUYER_RECIPE} className="btn-secondary inline-flex" target="_blank" rel="noreferrer">
+                      Buyer-agent recipe →
+                    </a>
                     <Link href="/pilot" className="btn-secondary inline-flex">
                       Developer pilot applications →
                     </Link>
@@ -89,6 +94,50 @@ curl -i -X POST ${ENDPOINT} \\
                       The score is a ranking aid, not verified reach or predicted performance. Paid
                       slot purchase still requires the authenticated channel flow; this endpoint does
                       not grant purchase authority.
+                    </p>
+                  </div>
+                </div>
+              </FadeIn>
+            </div>
+
+            <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <FadeIn>
+                <div className="card-surface p-5">
+                  <p className="kicker">Buyer-agent test recipe</p>
+                  <ol className="mt-4 list-decimal space-y-3 pl-5 font-serif text-[14px] leading-snug text-[var(--color-ink-2)]">
+                    <li>Probe the endpoint unpaid and verify HTTP 402 plus x402 v2 payment requirements.</li>
+                    <li>Use a dedicated Arc-testnet buyer key with a client-side cap of 50000 micro-USDC.</li>
+                    <li>Sign EIP-3009, retry with PAYMENT-SIGNATURE, and reuse the same signed payment only if settlement is pending.</li>
+                    <li>Inspect the redacted artifact and independently verify the Arc transfer before trusting the response.</li>
+                  </ol>
+                  <div className="mt-5 flex flex-col gap-2">
+                    <a href={REFERENCE_BUYER} className="btn-secondary inline-flex" target="_blank" rel="noreferrer">
+                      Reference TypeScript buyer →
+                    </a>
+                  </div>
+                </div>
+              </FadeIn>
+
+              <FadeIn delay={0.08}>
+                <div className="card-surface overflow-hidden">
+                  <div className="border-b border-[var(--color-hair)] px-5 py-3">
+                    <p className="marketplace-label">Reference client command</p>
+                  </div>
+                  <pre className="overflow-x-auto p-5 font-mono text-[12px] leading-relaxed text-[var(--color-ink-2)]">
+{`X402_BUYER_PRIVATE_KEY=0x... \\
+X402_ENDPOINT=${ENDPOINT} \\
+X402_CLIENT_OUTPUT=/tmp/versions-x402-client-evidence.json \\
+X402_MAX_PRICE_MICRO_USDC=50000 \\
+npx tsx scripts/x402-placement-score-client.ts
+
+# No buyer key or spend needed to verify the existing artifact:
+npx tsx scripts/x402-verify-evidence.ts \\
+  docs/circle-evidence/x402-placement-score-client.json`}
+                  </pre>
+                  <div className="border-t border-[var(--color-hair)] px-5 py-4">
+                    <p className="font-serif text-[14px] leading-snug text-[var(--color-ink-2)]">
+                      Arc testnet only. The endpoint sells scoring; it does not reserve a slot,
+                      buy a placement, report delivery, or delegate settlement authority.
                     </p>
                   </div>
                 </div>

@@ -29,6 +29,7 @@ export embedding the live JSON spec and links.
 | Health check | `GET https://versions.persidian.com/api/health/ready` |
 | Example unpaid call | `curl -i -X POST https://versions.persidian.com/api/v1/x402/placement-score -H 'content-type: application/json' -d '{"query":"lo-fi night drive coffee focus","limit":3}'` |
 | Example paid evidence | <https://github.com/thisyearnofear/versions/blob/master/docs/circle-evidence/x402-placement-score-client.json> |
+| Buyer recipe | <https://github.com/thisyearnofear/versions/blob/master/docs/x402-buyer-recipe.md> |
 | Independent verifier | <https://github.com/thisyearnofear/versions/blob/master/docs/circle-evidence/x402-evidence-verification.json> |
 
 ## Short description for intake

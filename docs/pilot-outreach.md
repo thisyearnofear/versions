@@ -72,6 +72,10 @@ Best angle: “call the public marketplace reads for free; pay $0.05 USDC for
 ranked placement scoring on Arc testnet through the x402 endpoint and help us
 shape the buyer/evidence boundary.”
 
+Developer proof asset: [x402-buyer-recipe.md](./x402-buyer-recipe.md) gives
+buyer-agent builders a concrete probe, reference TypeScript client, safe retry
+rules, and no-spend verifier command.
+
 ## Email / DM templates
 
 ### Supplier — short cold email

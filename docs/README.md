@@ -10,6 +10,7 @@
 | [opportunities.md](./opportunities.md) | Post-submission funding and ecosystem opportunity map: Circle grants, Eternal, agentic web, Walrus paths |
 | [circle-grant.md](./circle-grant.md) | Circle Developer Grants fit, readiness plan, milestone shape, and Builders Fund sequencing |
 | [circle-agent-marketplace.md](./circle-agent-marketplace.md) | Circle Agent Marketplace listing package, OpenAPI/evidence links, and submission checklist |
+| [x402-buyer-recipe.md](./x402-buyer-recipe.md) | Buyer-agent test recipe for the Arc-testnet x402 placement-scoring endpoint |
 | [pilot-outreach.md](./pilot-outreach.md) | Founding-pilot positioning, prospect sources, outreach templates, and pipeline tracker |
 | [primitive-api.md](./primitive-api.md) | Marketplace HTTP contract (listings / channels / slots / usage / x402 scoring) + legacy brief→license |
 | [interface.md](./interface.md) | **Surface spec** — marketplace read, surface contracts, onboarding ladder, copy rules |
